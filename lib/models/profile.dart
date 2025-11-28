@@ -1,3 +1,5 @@
+// ignore_for_file: non_constant_identifier_names, camel_case_types
+
 class Profile {
   final String profile_id;
   final String name;
@@ -6,5 +8,12 @@ class Profile {
   final String created_timestamp;
   final String modified_timestamp;
 
-  const Profile({required this.profile_id, required this.name, required this.day_begin, required this.is_private, required this.created_timestamp, required this.modified_timestamp})
+  const Profile({
+    required this.profile_id,
+    required this.name,
+    required this.day_begin,
+    required this.is_private,
+    required this.created_timestamp,
+    required this.modified_timestamp,
+  });
 }
