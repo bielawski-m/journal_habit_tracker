@@ -1,6 +1,5 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import 'package:flutter/material.dart';
 
 class DatabaseService {
   static final DatabaseService _databaseService = DatabaseService._internal();
@@ -32,7 +31,6 @@ class DatabaseService {
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    debugPrint(db.path);
     await db.execute('''CREATE TABLE entry_attachments(
       attachment_id TEXT PRIMARY KEY, 
       entry_id TEXT, 

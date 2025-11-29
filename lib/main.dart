@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  debugPrint(DateTime.now().toString());
   runApp(const MainApp());
 }
 
