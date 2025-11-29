@@ -19,7 +19,7 @@ class DatabaseService {
     final path = join(databasePath, 'database.db');
 
     return await openDatabase(
-      databasePath,
+      path,
       onCreate: _onCreate,
       onConfigure: _onConfigure,
       version: 1,
