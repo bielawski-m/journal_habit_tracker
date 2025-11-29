@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/screens/account_login.dart';
 
 void main() {
   runApp(const MainApp());
@@ -9,8 +10,10 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('hello world!'))),
+    return MaterialApp(
+      title: 'Tracker',
+      debugShowCheckedModeBanner: false,
+      home: AccountLogin(),
     );
   }
 }
