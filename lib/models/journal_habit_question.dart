@@ -4,7 +4,7 @@ class Journal_Habit_Question {
   final String question_id;
   final String habit_id;
   final String question_text;
-  final Int question_order;
+  final int question_order;
 
   const Journal_Habit_Question({
     required this.question_id,
