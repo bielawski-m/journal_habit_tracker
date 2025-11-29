@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:flutter/material.dart';
 
 class DatabaseService {
   static final DatabaseService _databaseService = DatabaseService._internal();
@@ -31,7 +32,7 @@ class DatabaseService {
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    //TODO add foreign key functionality
+    debugPrint(db.path);
     await db.execute('''CREATE TABLE entry_attachments(
       attachment_id TEXT PRIMARY KEY, 
       entry_id TEXT, 
@@ -118,7 +119,7 @@ class DatabaseService {
       day_begin INTEGER, 
       is_private INTEGER, 
       created_timestamp TEXT, 
-      modified_timestamp TEXT,
+      modified_timestamp TEXT
       )''');
     await db.execute('''CREATE TABLE repeating_action_entries(
       entry_id TEXT PRIMARY KEY, 
@@ -144,7 +145,7 @@ class DatabaseService {
       attribute_name TEXT, 
       attribute_id TEXT, 
       action TEXT, 
-      action_timestamp TEXT,
+      action_timestamp TEXT
       )''');
   }
 }
