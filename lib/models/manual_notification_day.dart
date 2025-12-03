@@ -1,11 +1,26 @@
 // ignore_for_file: non_constant_identifier_names, camel_case_types
 
-class Manual_Notification_Day {
+import 'package:habit_journal_tracker/models/data_model.dart';
+
+class Manual_Notification_Day implements DataModel {
   final String notification_id;
   final String day_of_week;
 
-  const Manual_Notification_Day({
+  Manual_Notification_Day({
     required this.notification_id,
     required this.day_of_week,
   });
+
+  @override
+  Map<String, Object?> toMap() {
+    return {'notification_id': notification_id, 'day_of_week': day_of_week};
+  }
+
+  @override
+  Manual_Notification_Day fromMap(Map<String, dynamic> map) {
+    return Manual_Notification_Day(
+      notification_id: map['notification_id'],
+      day_of_week: map['day_of_week'],
+    );
+  }
 }
