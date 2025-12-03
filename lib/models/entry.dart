@@ -1,15 +1,37 @@
 // ignore_for_file: non_constant_identifier_names, camel_case_types
 
-class Entry {
+import 'package:habit_journal_tracker/models/data_model.dart';
+
+class Entry implements DataModel {
   final String entry_id;
   final String habit_id;
   final String created_timestamp;
   final String modified_timestamp;
 
-  const Entry({
+  Entry({
     required this.entry_id,
     required this.habit_id,
     required this.created_timestamp,
     required this.modified_timestamp,
   });
+
+  @override
+  Map<String, Object?> toMap() {
+    return {
+      'entry_id': entry_id,
+      'habit_id': habit_id,
+      'created_timestamp': created_timestamp,
+      'modified_timestamp': modified_timestamp,
+    };
+  }
+
+  @override
+  Entry fromMap(Map<String, dynamic> map) {
+    return Entry(
+      entry_id: map['entry_id'],
+      habit_id: map['habit_id'],
+      created_timestamp: map['created_timestamp'],
+      modified_timestamp: map['modified_timestamp'],
+    );
+  }
 }
