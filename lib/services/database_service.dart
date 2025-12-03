@@ -1,5 +1,7 @@
+import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import '../models/data_model.dart';
 
 class DatabaseService {
   static final DatabaseService _databaseService = DatabaseService._internal();
@@ -145,5 +147,20 @@ class DatabaseService {
       action TEXT, 
       action_timestamp TEXT
       )''');
+  }
+
+  Future<List<DataModel>> getAllRows(Database db, String table) async {
+    //TODO: fix to function - a way to retreive all instances of a class as a list of objects
+
+    List<DataModel> list = List.empty();
+    list.add(
+      Entry(
+        entry_id: '1',
+        habit_id: '1',
+        created_timestamp: '1',
+        modified_timestamp: '1',
+      ),
+    );
+    return list;
   }
 }
