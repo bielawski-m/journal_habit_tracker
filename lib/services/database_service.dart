@@ -1,4 +1,3 @@
-import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/data_model.dart';
