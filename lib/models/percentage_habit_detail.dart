@@ -17,7 +17,7 @@ class Percentage_Habit_Detail implements DataModel {
   }
 
   @override
-  Percentage_Habit_Detail fromMap(Map<String, dynamic> map) {
+  factory Percentage_Habit_Detail.fromMap(Map<String, dynamic> map) {
     return Percentage_Habit_Detail(
       habit_id: map['habit_id'],
       percentage_out_of: map['percentage_out_of'],

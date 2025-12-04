@@ -26,7 +26,7 @@ class Journal_Question_Entry implements DataModel {
   }
 
   @override
-  Journal_Question_Entry fromMap(Map<String, dynamic> map) {
+  factory Journal_Question_Entry.fromMap(Map<String, dynamic> map) {
     return Journal_Question_Entry(
       entry_id: map['entry_id'],
       question_id: map['question_id'],

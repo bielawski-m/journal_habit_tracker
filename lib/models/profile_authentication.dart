@@ -26,7 +26,7 @@ class Profile_Authentication implements DataModel {
   }
 
   @override
-  Profile_Authentication fromMap(Map<String, dynamic> map) {
+  factory Profile_Authentication.fromMap(Map<String, dynamic> map) {
     return Profile_Authentication(
       profile_id: map['profile_id'],
       password_hash: map['password_hash'],

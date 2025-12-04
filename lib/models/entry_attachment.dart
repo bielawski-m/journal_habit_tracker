@@ -26,7 +26,7 @@ class Entry_Attachment implements DataModel {
   }
 
   @override
-  Entry_Attachment fromMap(Map<String, dynamic> map) {
+  factory Entry_Attachment.fromMap(Map<String, dynamic> map) {
     return Entry_Attachment(
       attachment_id: map['attachment_id'],
       entry_id: map['entry_id'],

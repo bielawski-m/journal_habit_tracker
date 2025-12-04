@@ -17,7 +17,7 @@ class Google_Calendar_Habit implements DataModel {
   }
 
   @override
-  Google_Calendar_Habit fromMap(Map<String, dynamic> map) {
+  factory Google_Calendar_Habit.fromMap(Map<String, dynamic> map) {
     return Google_Calendar_Habit(
       habit_id: map['habit_id'],
       calendar_task_id: map['calendar_task_id'],

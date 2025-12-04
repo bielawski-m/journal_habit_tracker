@@ -17,7 +17,7 @@ class Repeating_Action_Entry implements DataModel {
   }
 
   @override
-  Repeating_Action_Entry fromMap(Map<String, dynamic> map) {
+  factory Repeating_Action_Entry.fromMap(Map<String, dynamic> map) {
     return Repeating_Action_Entry(
       entry_id: map['entry_id'],
       habit_completed: map['habit_completed'],

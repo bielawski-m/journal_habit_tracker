@@ -17,7 +17,7 @@ class Manual_Notification_Day implements DataModel {
   }
 
   @override
-  Manual_Notification_Day fromMap(Map<String, dynamic> map) {
+  factory Manual_Notification_Day.fromMap(Map<String, dynamic> map) {
     return Manual_Notification_Day(
       notification_id: map['notification_id'],
       day_of_week: map['day_of_week'],

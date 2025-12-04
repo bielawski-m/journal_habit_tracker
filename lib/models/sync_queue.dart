@@ -32,7 +32,7 @@ class Sync_Queue implements DataModel {
   }
 
   @override
-  Sync_Queue fromMap(Map<String, dynamic> map) {
+  factory Sync_Queue.fromMap(Map<String, dynamic> map) {
     return Sync_Queue(
       queue_id: map['queue_id'],
       table_name: map['table_name'],

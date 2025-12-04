@@ -23,7 +23,7 @@ class Routine_Task implements DataModel {
   }
 
   @override
-  Routine_Task fromMap(Map<String, dynamic> map) {
+  factory Routine_Task.fromMap(Map<String, dynamic> map) {
     return Routine_Task(
       routine_id: map['routine_id'],
       habit_id: map['habit_id'],
