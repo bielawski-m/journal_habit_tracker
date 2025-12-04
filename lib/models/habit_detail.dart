@@ -32,7 +32,7 @@ class Habit_Detail implements DataModel {
   }
 
   @override
-  Habit_Detail fromMap(Map<String, dynamic> map) {
+  factory Habit_Detail.fromMap(Map<String, dynamic> map) {
     return Habit_Detail(
       habit_id: map['habit_id'],
       is_widgetable: map['is_widgetable'],

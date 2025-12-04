@@ -32,7 +32,7 @@ class Profile implements DataModel {
   }
 
   @override
-  Profile fromMap(Map<String, dynamic> map) {
+  factory Profile.fromMap(Map<String, dynamic> map) {
     return Profile(
       profile_id: map['profile_id'],
       name: map['name'],

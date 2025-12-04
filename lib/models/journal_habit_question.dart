@@ -26,7 +26,7 @@ class Journal_Habit_Question implements DataModel {
   }
 
   @override
-  Journal_Habit_Question fromMap(Map<String, dynamic> map) {
+  factory Journal_Habit_Question.fromMap(Map<String, dynamic> map) {
     return Journal_Habit_Question(
       question_id: map['question_id'],
       habit_id: map['habit_id'],

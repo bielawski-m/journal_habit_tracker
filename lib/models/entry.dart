@@ -26,7 +26,7 @@ class Entry implements DataModel {
   }
 
   @override
-  Entry fromMap(Map<String, dynamic> map) {
+  factory Entry.fromMap(Map<String, dynamic> map) {
     return Entry(
       entry_id: map['entry_id'],
       habit_id: map['habit_id'],

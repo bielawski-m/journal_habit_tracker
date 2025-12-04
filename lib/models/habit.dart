@@ -35,7 +35,7 @@ class Habit implements DataModel {
   }
 
   @override
-  Habit fromMap(Map<String, dynamic> map) {
+  factory Habit.fromMap(Map<String, dynamic> map) {
     return Habit(
       habit_id: map['habit_id'],
       profile_id: map['profile_id'],

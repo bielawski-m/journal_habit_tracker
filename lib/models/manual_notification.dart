@@ -23,7 +23,7 @@ class Manual_Notification implements DataModel {
   }
 
   @override
-  Manual_Notification fromMap(Map<String, dynamic> map) {
+  factory Manual_Notification.fromMap(Map<String, dynamic> map) {
     return Manual_Notification(
       notification_id: map['notification_id'],
       habit_id: map['habit_id'],
