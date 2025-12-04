@@ -149,7 +149,7 @@ class DatabaseService {
       )''');
   }
 
-  Future<List<DataModel>> getAllRows(String table) async {
+  Future<List<DataModel>> getTableList(String table) async {
     final db = await _databaseService.database;
     final List<Map<String, dynamic>> maps = await db.query(table);
     return List.generate(
