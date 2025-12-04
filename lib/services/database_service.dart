@@ -148,12 +148,18 @@ class DatabaseService {
       )''');
   }
 
-  Future<List<DataModel>> getTableList(String table) async {
+  Future<List<DataModel>> getTableRowsList(String table) async {
     final db = await _databaseService.database;
     final List<Map<String, dynamic>> maps = await db.query(table);
     return List.generate(
       maps.length,
       (index) => DataModel.fromMap(maps[index]),
     );
+  }
+
+  Future<int> getTableRowAmount(String table) async {
+    final db = await _databaseService.database;
+    final List<Map<String, dynamic>> maps = await db.query(table);
+    return maps.length;
   }
 }
