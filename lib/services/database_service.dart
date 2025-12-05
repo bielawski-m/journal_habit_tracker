@@ -148,6 +148,8 @@ class DatabaseService {
       )''');
   }
 
+  //TODO only thing that uses datamodels and datamodels cause the error -> change to give back mappable then convert to object list after instead
+  //uses returns back a list of datamodels -> quite a list of abstract objects (cant exist?), not a list of something that implements datamodel
   Future<List<DataModel>> getTableRowsList(String table) async {
     final db = await _databaseService.database;
     final List<Map<String, dynamic>> maps = await db.query(table);
@@ -157,9 +159,12 @@ class DatabaseService {
     );
   }
 
-  Future<int> getTableRowAmount(String table) async {
+  Future<int?> getTableRowAmount(String table) async {
     final db = await _databaseService.database;
-    final List<Map<String, dynamic>> maps = await db.query(table);
-    return maps.length;
+    var rows = await db.rawQuery('''SELECT COUNT(*)
+    FROM $table
+''');
+    int? count = Sqflite.firstIntValue(rows);
+    return count;
   }
 }
