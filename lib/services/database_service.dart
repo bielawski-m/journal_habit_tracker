@@ -1,6 +1,6 @@
+import 'package:habit_journal_tracker/models/data_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../models/data_model.dart';
 
 class DatabaseService {
   static final DatabaseService _databaseService = DatabaseService._internal();
@@ -150,13 +150,28 @@ class DatabaseService {
 
   //TODO only thing that uses datamodels and datamodels cause the error -> change to give back mappable then convert to object list after instead
   //uses returns back a list of datamodels -> quite a list of abstract objects (cant exist?), not a list of something that implements datamodel
-  Future<List<DataModel>> getTableRowsList(String table) async {
+  Future<List<Map<String, dynamic>>> getTableRowsMap(String table) async {
+    final db = await _databaseService.database;
+    return await db.query(table);
+  }
+
+  // Future<List<DataModel>> getTableRowsList(String table) async {
+  //   final db = await _databaseService.database;
+  //   final List<Map<String, dynamic>> maps = await db.query(table);
+  //   return List.generate(
+  //     maps.length,
+  //     (index) => DataModel.fromMap(maps[index]),
+  //   );
+  // }
+
+  // working with this to get old implementation
+  Future<List<T>> getTableRowsList<T extends DataModel>(
+    var t1,
+    String table,
+  ) async {
     final db = await _databaseService.database;
     final List<Map<String, dynamic>> maps = await db.query(table);
-    return List.generate(
-      maps.length,
-      (index) => DataModel.fromMap(maps[index]),
-    );
+    return List.generate(maps.length, (index) => t1.fromMap(maps[index]));
   }
 
   Future<int?> getTableRowAmount(String table) async {

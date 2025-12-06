@@ -17,3 +17,5 @@ class MainApp extends StatelessWidget {
     );
   }
 }
+
+// running on laptop -> cd into android then 'flutter run'
