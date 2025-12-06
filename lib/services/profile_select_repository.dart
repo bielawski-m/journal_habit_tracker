@@ -9,7 +9,15 @@ class ProfileSelectRepository {
       final profileRowCount = await databaseService.getTableRowAmount(
         'profiles',
       );
-      final profileRowData = await databaseService.getTableRowsList('profiles');
+      // final profileRowsMap = await databaseService.getTableRowsMap('profiles');
+      // final profileRowData = List.generate(
+      //   profileRowCount ?? 0,
+      //   (index) => Profile.fromMap(profileRowsMap[index]),
+      // );
+      final profileRowData = await databaseService.getTableRowsList(
+        Profile,
+        'profiles',
+      );
 
       return {
         "profileRowCount": profileRowCount,
@@ -42,6 +50,6 @@ class ProfileSelectRepository {
     FROM profiles
 ''');
     int? count = Sqflite.firstIntValue(rows);
-    print(count);
+    print("profile count: $count");
   }
 }
