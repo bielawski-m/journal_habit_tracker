@@ -19,7 +19,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
   void initState() {
     super.initState();
     //TODO delete dummy test
-    ProfileSelectRepository().addDummyProfileData();
+    // ProfileSelectRepository().addDummyProfileData();
     profileData = ProfileSelectRepository().loadProfileData();
   }
 
