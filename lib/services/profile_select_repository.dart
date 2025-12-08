@@ -9,13 +9,8 @@ class ProfileSelectRepository {
       final profileRowCount = await databaseService.getTableRowAmount(
         'profiles',
       );
-      // final profileRowsMap = await databaseService.getTableRowsMap('profiles');
-      // final profileRowData = List.generate(
-      //   profileRowCount ?? 0,
-      //   (index) => Profile.fromMap(profileRowsMap[index]),
-      // );
       final profileRowData = await databaseService.getTableRowsList(
-        Profile,
+        Profile.fromMap,
         'profiles',
       );
 
@@ -31,25 +26,33 @@ class ProfileSelectRepository {
   }
 
   Future<void> addDummyProfileData() async {
-    final db = await DatabaseService().database;
-    var jerry = Profile(
-      profile_id: '1',
-      name: 'jerry8',
-      day_begin: 0,
-      is_private: 0,
-      created_timestamp: DateTime.now().toIso8601String(),
-      modified_timestamp: DateTime.now().toIso8601String(),
-    );
-    await db.insert(
-      'profiles',
-      jerry.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-
-    var rows = await db.rawQuery('''SELECT COUNT(*)
-    FROM profiles
-''');
-    int? count = Sqflite.firstIntValue(rows);
-    print("profile count: $count");
+    // final db = await DatabaseService().database;
+    // var jerry = Profile(
+    //   profile_id: '1',
+    //   name: 'jerry8',
+    //   day_begin: 0,
+    //   is_private: 0,
+    //   created_timestamp: DateTime.now().toIso8601String(),
+    //   modified_timestamp: DateTime.now().toIso8601String(),
+    // );
+    // var barry = Profile(
+    //   profile_id: '2',
+    //   name: 'barry9',
+    //   day_begin: 0,
+    //   is_private: 0,
+    //   created_timestamp: DateTime.now().toIso8601String(),
+    //   modified_timestamp: DateTime.now().toIso8601String(),
+    // );
+    // await db.insert(
+    //   'profiles',
+    //   jerry.toMap(),
+    //   conflictAlgorithm: ConflictAlgorithm.replace,
+    // );
+    // await db.insert(
+    //   'profiles',
+    //   barry.toMap(),
+    //   conflictAlgorithm: ConflictAlgorithm.replace,
+    // );
+    // await db.delete('profiles', where: 'profile_id = 2');
   }
 }
