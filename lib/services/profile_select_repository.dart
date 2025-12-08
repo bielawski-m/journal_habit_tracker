@@ -54,6 +54,5 @@ class ProfileSelectRepository {
       barry.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
-    await db.delete('profiles', where: 'profile_id = 2');
   }
 }
