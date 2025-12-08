@@ -148,30 +148,19 @@ class DatabaseService {
       )''');
   }
 
-  //TODO only thing that uses datamodels and datamodels cause the error -> change to give back mappable then convert to object list after instead
-  //uses returns back a list of datamodels -> quite a list of abstract objects (cant exist?), not a list of something that implements datamodel
   Future<List<Map<String, dynamic>>> getTableRowsMap(String table) async {
     final db = await _databaseService.database;
     return await db.query(table);
   }
 
-  // Future<List<DataModel>> getTableRowsList(String table) async {
-  //   final db = await _databaseService.database;
-  //   final List<Map<String, dynamic>> maps = await db.query(table);
-  //   return List.generate(
-  //     maps.length,
-  //     (index) => DataModel.fromMap(maps[index]),
-  //   );
-  // }
-
-  // working with this to get old implementation
   Future<List<T>> getTableRowsList<T extends DataModel>(
-    var t1,
+    T Function(Map<String, dynamic>) fromMap,
     String table,
   ) async {
     final db = await _databaseService.database;
     final List<Map<String, dynamic>> maps = await db.query(table);
-    return List.generate(maps.length, (index) => t1.fromMap(maps[index]));
+
+    return maps.map(fromMap).toList();
   }
 
   Future<int?> getTableRowAmount(String table) async {
