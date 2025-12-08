@@ -26,33 +26,33 @@ class ProfileSelectRepository {
     }
   }
 
-  Future<void> addDummyProfileData() async {
-    final db = await DatabaseService().database;
-    var jerry = Profile(
-      profile_id: '1',
-      name: 'jerry8',
-      day_begin: 0,
-      is_private: 0,
-      created_timestamp: DateTime.now().toIso8601String(),
-      modified_timestamp: DateTime.now().toIso8601String(),
-    );
-    var barry = Profile(
-      profile_id: '2',
-      name: 'barry9',
-      day_begin: 0,
-      is_private: 0,
-      created_timestamp: DateTime.now().toIso8601String(),
-      modified_timestamp: DateTime.now().toIso8601String(),
-    );
-    await db.insert(
-      'profiles',
-      jerry.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-    await db.insert(
-      'profiles',
-      barry.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
+  // Future<void> addDummyProfileData() async {
+  //   final db = await DatabaseService().database;
+  //   var jerry = Profile(
+  //     profile_id: '1',
+  //     name: 'jerry8',
+  //     day_begin: 0,
+  //     is_private: 0,
+  //     created_timestamp: DateTime.now().toIso8601String(),
+  //     modified_timestamp: DateTime.now().toIso8601String(),
+  //   );
+  //   var barry = Profile(
+  //     profile_id: '2',
+  //     name: 'barry9',
+  //     day_begin: 0,
+  //     is_private: 0,
+  //     created_timestamp: DateTime.now().toIso8601String(),
+  //     modified_timestamp: DateTime.now().toIso8601String(),
+  //   );
+  //   await db.insert(
+  //     'profiles',
+  //     jerry.toMap(),
+  //     conflictAlgorithm: ConflictAlgorithm.replace,
+  //   );
+  //   await db.insert(
+  //     'profiles',
+  //     barry.toMap(),
+  //     conflictAlgorithm: ConflictAlgorithm.replace,
+  //   );
+  // }
 }
