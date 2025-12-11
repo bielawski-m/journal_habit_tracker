@@ -1,50 +1,92 @@
-//TODO profile select screen -> do right now, make it work with sqflite
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/profile_select_repository.dart';
+import 'package:habit_journal_tracker/screens/profile_create.dart';
 
 class ProfileSelect extends StatefulWidget {
   const ProfileSelect({super.key});
-  // final DatabaseService _databaseService = DatabaseService();
+
   @override
   State<ProfileSelect> createState() => _ProfileSelectState();
 }
 
 class _ProfileSelectState extends State<ProfileSelect> {
-  // final DatabaseService _databaseService = DatabaseService();
-  late Future<Map<String, dynamic>> profileData;
-  //TODO -> get all profile rows
-  //TODO -> make a make a new profile button
+  final ProfileSelectRepository _repository = ProfileSelectRepository();
+
+  late Future<List<Profile>> _profilesFuture;
 
   @override
   void initState() {
     super.initState();
-    //TODO delete dummy test
-    // ProfileSelectRepository().addDummyProfileData();
-    profileData = ProfileSelectRepository().loadProfileData();
+    _profilesFuture = _loadProfiles();
+  }
+
+  Future<List<Profile>> _loadProfiles() async {
+    final data = await _repository.loadProfileData();
+    return data["profileRowData"] as List<Profile>;
+  }
+
+  void _onNewProfilePressed() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final created = Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ProfileCreate(),
+          fullscreenDialog: true,
+        ),
+      );
+      if (created == true) {
+        //TODO rebuild screen with new data - fetch data from list profile again
+      }
+    });
+  }
+
+  void _onProfileOpened() {
+    //TODO Implement navigation to open a profile -> check whether private or not
+    //password if private, then home
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Profile Select'), centerTitle: true),
-      body: FutureBuilder(
-        future: profileData,
+      appBar: AppBar(title: const Text('Select Profile')),
+      body: FutureBuilder<List<Profile>>(
+        future: _profilesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
-            return Center(child: Text('error: ${snapshot.error}'));
+            return Center(child: Text('Error: \'${snapshot.error}\''));
           }
 
-          final data = snapshot.data!;
-          final rowCount = data['profileRowCount'];
-          final rowData = data['profileRowData'];
+          final profiles = snapshot.data ?? [];
 
-          // what appears when app loads
-          return Text('$rowCount, $rowData');
+          if (profiles.isEmpty) {
+            return const Center(child: Text('No profiles found.'));
+          }
+
+          return ListView.builder(
+            itemCount: profiles.length,
+            itemBuilder: (context, index) {
+              final profile = profiles[index];
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: ListTile(
+                  title: Text(profile.name),
+                  subtitle: Text('Created: ${profile.created_timestamp}'),
+                  onTap: () {
+                    _onProfileOpened();
+                  },
+                ),
+              );
+            },
+          );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _onNewProfilePressed,
+        child: const Icon(Icons.add),
       ),
     );
   }
