@@ -31,7 +31,6 @@ class ProfileSelectRepository {
     var jerry = Profile(
       profile_id: '1',
       name: 'jerry8',
-      day_begin: 0,
       is_private: 0,
       created_timestamp: DateTime.now().toIso8601String(),
       modified_timestamp: DateTime.now().toIso8601String(),
@@ -39,7 +38,6 @@ class ProfileSelectRepository {
     var barry = Profile(
       profile_id: '2',
       name: 'barry9',
-      day_begin: 0,
       is_private: 0,
       created_timestamp: DateTime.now().toIso8601String(),
       modified_timestamp: DateTime.now().toIso8601String(),
