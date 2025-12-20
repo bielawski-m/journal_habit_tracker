@@ -27,15 +27,16 @@ class _ProfileSelectState extends State<ProfileSelect> {
   }
 
   void _onNewProfilePressed() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final created = Navigator.of(context).pushReplacement(
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final created = await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => ProfileCreate(),
           fullscreenDialog: true,
         ),
       );
       if (created == true) {
-        //TODO rebuild screen with new data - fetch data from list profile again
+        _profilesFuture = _loadProfiles();
+        setState(() {});
       }
     });
   }
