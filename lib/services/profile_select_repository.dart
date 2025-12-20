@@ -24,4 +24,6 @@ class ProfileSelectRepository {
       rethrow;
     }
   }
+
+  void openProfile(Profile profile) {}
 }

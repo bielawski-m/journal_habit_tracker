@@ -1,3 +1,5 @@
+//TODO: implement profile_authentication buttons if profile is private
+
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/services/profile_create_repository.dart';
 
@@ -21,11 +23,6 @@ class _ProfileCreateState extends State<ProfileCreate> {
 
   @override
   Widget build(BuildContext context) {
-    void _OnProfileCreate(String name, bool isPrivate) {
-      _repository.createProfile(name, isPrivate);
-      Navigator.pop(context, true);
-    }
-
     void _showError() {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -33,6 +30,15 @@ class _ProfileCreateState extends State<ProfileCreate> {
           backgroundColor: Colors.red,
         ),
       );
+    }
+
+    void _OnProfileCreate(String name, bool isPrivate) {
+      if (name.isEmpty) {
+        _showError();
+        return;
+      }
+      _repository.createProfile(name, isPrivate);
+      Navigator.pop(context, true);
     }
 
     return Scaffold(
@@ -93,10 +99,6 @@ class _ProfileCreateState extends State<ProfileCreate> {
                 child: ElevatedButton(
                   onPressed: () {
                     String profileName = _nameController.text;
-                    if (profileName.isEmpty) {
-                      _showError();
-                      return;
-                    }
                     _OnProfileCreate(profileName, _isPrivate);
                   },
                   child: const Text('Create Profile'),

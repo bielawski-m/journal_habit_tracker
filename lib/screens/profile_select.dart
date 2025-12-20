@@ -41,9 +41,10 @@ class _ProfileSelectState extends State<ProfileSelect> {
     });
   }
 
-  void _onProfileOpened() {
+  void _onProfileOpened(Profile profile) {
     //TODO Implement navigation to open a profile -> check whether private or not
     //password if private, then home
+    _repository.openProfile(profile);
   }
 
   @override
@@ -77,7 +78,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
                   title: Text(profile.name),
                   subtitle: Text('Created: ${profile.created_timestamp}'),
                   onTap: () {
-                    _onProfileOpened();
+                    _onProfileOpened(profile);
                   },
                 ),
               );
