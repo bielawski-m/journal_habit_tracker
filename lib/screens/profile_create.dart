@@ -1,5 +1,3 @@
-//TODO: implement profile_authentication buttons if profile is private
-
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/services/profile_create_repository.dart';
 
@@ -13,7 +11,9 @@ class ProfileCreate extends StatefulWidget {
 class _ProfileCreateState extends State<ProfileCreate> {
   final ProfileCreateRepository _repository = ProfileCreateRepository();
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   bool _isPrivate = false;
+  bool _useFaceId = false;
 
   @override
   void dispose() {
@@ -32,17 +32,23 @@ class _ProfileCreateState extends State<ProfileCreate> {
       );
     }
 
-    void _OnProfileCreate(String name, bool isPrivate) {
+    void _OnProfileCreate() {
+      String name = _nameController.text;
+      bool isPrivate = _isPrivate;
+
       if (name.isEmpty) {
         _showError();
         return;
       }
+      //TODO: add functionality for creating private accounts in createProfile (profile_authentication table)
+      //TODO: add all required settings into ios/android folders for faceID to function
+      //-> test by adding camera to android emulator
       _repository.createProfile(name, isPrivate);
       Navigator.pop(context, true);
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New Profile'), centerTitle: true),
+      appBar: AppBar(title: const Text('New Profile')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -86,20 +92,68 @@ class _ProfileCreateState extends State<ProfileCreate> {
                       onChanged: (value) {
                         setState(() {
                           _isPrivate = value;
+                          if (!_isPrivate) {
+                            _useFaceId = false;
+                          }
                         });
                       },
                     ),
                   ],
                 ),
               ),
+              if (_isPrivate) ...[
+                const SizedBox(height: 24),
+                const Text(
+                  'Password',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter password',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Use Face ID',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(_useFaceId ? 'Enabled' : 'Disabled'),
+                      Switch(
+                        value: _useFaceId,
+                        onChanged: (value) {
+                          setState(() {
+                            _useFaceId = value;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const Spacer(),
               SizedBox(
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
                   onPressed: () {
-                    String profileName = _nameController.text;
-                    _OnProfileCreate(profileName, _isPrivate);
+                    _OnProfileCreate();
                   },
                   child: const Text('Create Profile'),
                 ),
