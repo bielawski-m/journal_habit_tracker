@@ -11,6 +11,8 @@ class _ProfileCreateState extends State<ProfileCreate> {
   @override
   Widget build(BuildContext context) {
     //TODO: implement a create profile screen
+    // input profile name (string)
+    // day begin (0-)
     return const Placeholder();
   }
 }
