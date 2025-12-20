@@ -48,7 +48,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Select Profile')),
+      appBar: AppBar(title: const Text('Select Profile'), centerTitle: true),
       body: FutureBuilder<List<Profile>>(
         future: _profilesFuture,
         builder: (context, snapshot) {
