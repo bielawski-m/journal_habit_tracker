@@ -23,27 +23,33 @@ class _ProfileCreateState extends State<ProfileCreate> {
 
   @override
   Widget build(BuildContext context) {
-    void _showError() {
+    void _showError(String text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Profile name cannot be empty."),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(text), backgroundColor: Colors.red),
       );
     }
 
     void _OnProfileCreate() {
       String name = _nameController.text;
       bool isPrivate = _isPrivate;
+      String? password = _passwordController.text;
+      bool? useFaceId = _useFaceId;
 
       if (name.isEmpty) {
-        _showError();
+        _showError('Profile name cannot be empty.');
         return;
       }
-      //TODO: add functionality for creating private accounts in createProfile (profile_authentication table)
+      if (isPrivate && password.isEmpty) {
+        _showError('Password cannot be empty.');
+        return;
+      }
       //TODO: add all required settings into ios/android folders for faceID to function
       //-> test by adding camera to android emulator
-      _repository.createProfile(name, isPrivate);
+      if (isPrivate == false) {
+        password = null;
+        useFaceId = null;
+      }
+      _repository.createProfile(name, isPrivate, password, useFaceId);
       Navigator.pop(context, true);
     }
 
