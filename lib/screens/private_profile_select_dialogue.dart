@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:habit_journal_tracker/services/pbkdf2_hash.dart';
 import 'package:habit_journal_tracker/services/private_profile_select_dialogue_repository.dart';
 
 /// UI-only dialog for unlocking a private profile
