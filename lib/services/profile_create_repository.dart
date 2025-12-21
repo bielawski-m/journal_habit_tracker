@@ -73,7 +73,6 @@ class ProfileCreateRepository {
     }
   }
 
-  //TODO reference in NEA file
   // https://ssojet.com/hashing/pbkdf2-in-dart/ -> mostly taken from here, turning salt into base64 string my own idea
   String generateSalt({int length = 16}) {
     final random = Random.secure();
@@ -84,7 +83,6 @@ class ProfileCreateRepository {
     return base64.encode(saltBytes);
   }
 
-  //TODO reference in NEA file
   // mostly inspired by https://mojoauth.com/hashing/pbkdf2-in-dart/, however it was outdated and i had to learn how to use the library myself
   String pbkdf2Hash(String password, String salt) {
     Uint8List saltList = Uint8List.fromList(base64Decode(salt));
