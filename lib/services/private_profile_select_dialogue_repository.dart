@@ -1,5 +1,7 @@
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:habit_journal_tracker/services/pbkdf2_hash.dart';
+import 'package:habit_journal_tracker/services/database_service.dart';
 
 class PrivateProfileSelectDialogueRepository {
   Future<bool> userFaceIDAuthenticate() async {
@@ -15,13 +17,24 @@ class PrivateProfileSelectDialogueRepository {
     Profile profile,
     String password,
   ) async {
-    /*TODO: functional password login */
-    // get profile_authentication salt/hash from profile via inner join
-    // pbkdf2 hash _passwordController.text with salt
-    // compare with profile_authentication password_hash
-    // -> if the same, return true
-    // -> if not the same, return false
-    profile.profile_id;
-    return false;
+    final db = await DatabaseService().database;
+    final profile_id = profile.profile_id;
+    final List<Map<String, dynamic>> queryResult = await db.rawQuery(
+      '''SELECT profile_authentications.password_hash, profile_authentications.password_salt
+    FROM profile_authentications
+    WHERE profile_authentications.profile_id = ?
+''',
+      [profile_id],
+    );
+    final result = queryResult.first;
+    final String passwordHash = result['password_hash'];
+    final String salt = result['password_salt'];
+    final pbkdf2 = PBKDF2_Hash();
+    final passwordAttemptHash = pbkdf2.pbkdf2Hash(password, salt);
+    if (passwordHash == passwordAttemptHash) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }
