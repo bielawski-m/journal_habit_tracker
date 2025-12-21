@@ -95,7 +95,13 @@ class _ProfileSelectState extends State<ProfileSelect> {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
                   title: Text(profile.name),
-                  subtitle: Text('Created: ${profile.created_timestamp}'),
+                  trailing: Icon(
+                    profile.is_private == 1 ? Icons.lock : Icons.lock_open,
+                    size: 20,
+                    color: profile.is_private == 1
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.grey,
+                  ),
                   onTap: () {
                     _onProfileOpened(profile);
                   },
