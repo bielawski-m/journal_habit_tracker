@@ -24,11 +24,4 @@ class ProfileSelectRepository {
       rethrow;
     }
   }
-
-  void openProfile(Profile profile) {
-    if (profile.is_private == 0) {
-      //
-      return;
-    }
-  }
 }
