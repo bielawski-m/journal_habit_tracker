@@ -12,7 +12,7 @@ import 'dart:math';
 import 'dart:convert';
 
 class ProfileCreateRepository {
-  void createProfile(
+  Future<void> createProfile(
     String name,
     bool isPrivate,
     String? password,
