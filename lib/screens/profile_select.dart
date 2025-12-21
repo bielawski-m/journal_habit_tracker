@@ -42,8 +42,9 @@ class _ProfileSelectState extends State<ProfileSelect> {
   }
 
   void _onProfileOpened(Profile profile) {
+    //TODO: test faceID profile open on iOS
     //TODO Implement navigation to open a profile -> check whether private or not
-    //password if private, then home
+    //password if private, then navigate to home
     _repository.openProfile(profile);
   }
 

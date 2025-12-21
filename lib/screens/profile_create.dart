@@ -43,7 +43,6 @@ class _ProfileCreateState extends State<ProfileCreate> {
         _showError('Password cannot be empty.');
         return;
       }
-      //TODO: test by adding camera to android emulator
       if (isPrivate == false) {
         password = null;
         useFaceId = null;
