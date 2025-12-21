@@ -43,8 +43,7 @@ class _ProfileCreateState extends State<ProfileCreate> {
         _showError('Password cannot be empty.');
         return;
       }
-      //TODO: add all required settings into ios/android folders for faceID to function
-      //-> test by adding camera to android emulator
+      //TODO: test by adding camera to android emulator
       if (isPrivate == false) {
         password = null;
         useFaceId = null;
@@ -54,7 +53,7 @@ class _ProfileCreateState extends State<ProfileCreate> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New Profile')),
+      appBar: AppBar(title: const Text('New Profile'), centerTitle: true),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
