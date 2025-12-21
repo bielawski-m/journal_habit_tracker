@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/screens/home_page.dart';
 import 'package:habit_journal_tracker/services/profile_select_repository.dart';
 import 'package:habit_journal_tracker/screens/profile_create.dart';
+import 'package:habit_journal_tracker/services/private_profile_select_dialogue.dart';
 
 class ProfileSelect extends StatefulWidget {
   const ProfileSelect({super.key});
@@ -41,11 +43,25 @@ class _ProfileSelectState extends State<ProfileSelect> {
     });
   }
 
-  void _onProfileOpened(Profile profile) {
-    //TODO: test faceID profile open on iOS
-    //TODO Implement navigation to open a profile -> check whether private or not
-    //password if private, then navigate to home
-    _repository.openProfile(profile);
+  void _onProfileOpened(Profile profile) async {
+    //TODO: test faceID profile open on device where biometrics work
+    if (profile.is_private == 1) {
+      final unlocked = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const PrivateProfileUnlockDialog(),
+      );
+      if (unlocked == false) {
+        return;
+      }
+    }
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => HomePage(profile: profile),
+        fullscreenDialog: true,
+      ),
+    );
   }
 
   @override
