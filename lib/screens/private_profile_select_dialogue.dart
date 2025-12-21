@@ -2,32 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:habit_journal_tracker/services/pbkdf2_hash.dart';
+import 'package:habit_journal_tracker/services/private_profile_select_dialogue_repository.dart';
 
 /// UI-only dialog for unlocking a private profile
 /// No authentication or backend logic included
 class PrivateProfileUnlockDialog extends StatelessWidget {
   PrivateProfileUnlockDialog({required this.profile, super.key});
+  final _repository = PrivateProfileSelectDialogueRepository();
   final TextEditingController _passwordController = TextEditingController();
   final Profile profile;
 
-  Future<bool> userFaceIDAuthenticate() async {
-    final LocalAuthentication auth = LocalAuthentication();
-    final bool isAuthenticated = await auth.authenticate(
-      localizedReason: 'Please authenticate to log in.',
-      biometricOnly: true,
-    );
-    return isAuthenticated;
+  Future<bool> userFaceIDAuthenticated() async {
+    bool authenticated = await _repository.userFaceIDAuthenticate();
+    return authenticated;
   }
 
   Future<bool> userPasswordAuthenticated() async {
-    /*TODO: functional password login */
-    // get profile_authentication salt/hash from profile via inner join
-    // pbkdf2 hash _passwordController.text with salt
-    // compare with profile_authentication password_hash
-    // -> if the same, return true
-    // -> if not the same, return false
-    profile.profile_id;
-    return false;
+    final password = _passwordController.text;
+    bool authenticated = await _repository.userPasswordAuthenticated(
+      profile,
+      password,
+    );
+    return authenticated;
   }
 
   @override
@@ -68,7 +64,7 @@ class PrivateProfileUnlockDialog extends StatelessWidget {
                 if (await LocalAuthentication().isDeviceSupported() == false) {
                   _showError('Device does not support biometrics.');
                 }
-                bool isAuthenticated = await userFaceIDAuthenticate();
+                bool isAuthenticated = await userFaceIDAuthenticated();
                 if (context.mounted) {
                   Navigator.of(context).pop(isAuthenticated);
                 }

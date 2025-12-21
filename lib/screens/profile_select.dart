@@ -3,7 +3,7 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/home_page.dart';
 import 'package:habit_journal_tracker/services/profile_select_repository.dart';
 import 'package:habit_journal_tracker/screens/profile_create.dart';
-import 'package:habit_journal_tracker/services/private_profile_select_dialogue.dart';
+import 'package:habit_journal_tracker/screens/private_profile_select_dialogue.dart';
 
 class ProfileSelect extends StatefulWidget {
   const ProfileSelect({super.key});
