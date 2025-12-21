@@ -56,12 +56,14 @@ class _ProfileSelectState extends State<ProfileSelect> {
       }
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => HomePage(profile: profile),
-        fullscreenDialog: true,
-      ),
-    );
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => HomePage(profile: profile),
+          fullscreenDialog: true,
+        ),
+      );
+    }
   }
 
   @override
