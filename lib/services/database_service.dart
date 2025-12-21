@@ -114,8 +114,7 @@ class DatabaseService {
       )''');
     await db.execute('''CREATE TABLE profiles(
       profile_id TEXT PRIMARY KEY, 
-      name TEXT, 
-      day_begin INTEGER, 
+      name TEXT,
       is_private INTEGER, 
       created_timestamp TEXT, 
       modified_timestamp TEXT
