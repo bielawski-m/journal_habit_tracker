@@ -49,7 +49,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
       final unlocked = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => const PrivateProfileUnlockDialog(),
+        builder: (_) => PrivateProfileUnlockDialog(profile: profile),
       );
       if (unlocked == false) {
         return;
