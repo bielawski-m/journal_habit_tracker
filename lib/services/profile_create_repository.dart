@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:flutter/foundation.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/profile_authentication.dart';

@@ -25,5 +25,10 @@ class ProfileSelectRepository {
     }
   }
 
-  void openProfile(Profile profile) {}
+  void openProfile(Profile profile) {
+    if (profile.is_private == 0) {
+      //
+      return;
+    }
+  }
 }
