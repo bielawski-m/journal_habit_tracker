@@ -79,9 +79,9 @@ class _ProfileEditState extends State<ProfileEdit> {
       Navigator.pop(context, true);
     }
 
-    void _OnProfileRemove() {
+    void _OnProfileDelete() {
       final _repository = ProfileEditRepository();
-      _repository.removeProfile(profile);
+      _repository.deleteProfile(profile);
       Navigator.pop(context, true);
     }
 
@@ -195,9 +195,9 @@ class _ProfileEditState extends State<ProfileEdit> {
                     side: const BorderSide(color: Colors.red),
                   ),
                   onPressed: () {
-                    _OnProfileRemove();
+                    _OnProfileDelete();
                   },
-                  child: const Text('Remove Profile'),
+                  child: const Text('Delete Profile'),
                 ),
               ),
 
