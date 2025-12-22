@@ -79,6 +79,12 @@ class _ProfileEditState extends State<ProfileEdit> {
       Navigator.pop(context, true);
     }
 
+    void _OnProfileRemove() {
+      final _repository = ProfileEditRepository();
+      _repository.removeProfile(profile);
+      Navigator.pop(context, true);
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Profile'), centerTitle: true),
       body: SafeArea(
@@ -179,6 +185,22 @@ class _ProfileEditState extends State<ProfileEdit> {
                   ),
                 ),
               ],
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(color: Colors.red),
+                  ),
+                  onPressed: () {
+                    _OnProfileRemove();
+                  },
+                  child: const Text('Remove Profile'),
+                ),
+              ),
+
               const Spacer(),
               SizedBox(
                 width: double.infinity,
