@@ -24,4 +24,25 @@ class ProfileSelectRepository {
       rethrow;
     }
   }
+
+  Future<bool> faceIDValid(Profile profile) async {
+    final db = await DatabaseService().database;
+    final profile_id = profile.profile_id;
+
+    final queryResult = await db.rawQuery(
+      '''SELECT profile_authentications.faceid_enabled
+    FROM profile_authentications
+    WHERE profile_id = ?
+''',
+      [profile_id],
+    );
+
+    final result = queryResult.first;
+    final faceid_enabled = result['faceid_enabled'];
+    if (faceid_enabled as int == 1) {
+      return true;
+    } else {
+      return false;
+    }
+  }
 }

@@ -6,10 +6,15 @@ import 'package:habit_journal_tracker/services/private_profile_select_dialogue_r
 /// UI-only dialog for unlocking a private profile
 /// No authentication or backend logic included
 class PrivateProfileUnlockDialog extends StatelessWidget {
-  PrivateProfileUnlockDialog({required this.profile, super.key});
+  PrivateProfileUnlockDialog({
+    required this.profile,
+    required this.faceIDValid,
+    super.key,
+  });
   final _repository = PrivateProfileSelectDialogueRepository();
   final TextEditingController _passwordController = TextEditingController();
   final Profile profile;
+  final bool faceIDValid;
 
   Future<bool> userFaceIDAuthenticated() async {
     bool authenticated = await _repository.userFaceIDAuthenticate();
@@ -59,15 +64,18 @@ class PrivateProfileUnlockDialog extends StatelessWidget {
             child: OutlinedButton.icon(
               icon: const Icon(Icons.face),
               label: const Text('Use Face ID'),
-              onPressed: () async {
-                if (await LocalAuthentication().isDeviceSupported() == false) {
-                  _showError('Device does not support biometrics.');
-                }
-                bool isAuthenticated = await userFaceIDAuthenticated();
-                if (context.mounted) {
-                  Navigator.of(context).pop(isAuthenticated);
-                }
-              },
+              onPressed: faceIDValid
+                  ? () async {
+                      if (await LocalAuthentication().isDeviceSupported() ==
+                          false) {
+                        _showError('Device does not support biometrics.');
+                      }
+                      bool isAuthenticated = await userFaceIDAuthenticated();
+                      if (context.mounted) {
+                        Navigator.of(context).pop(isAuthenticated);
+                      }
+                    }
+                  : null,
             ),
           ),
         ],
