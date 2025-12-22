@@ -82,7 +82,7 @@ class ProfileEditRepository {
     }
   }
 
-  void removeProfile(Profile profile) async {
+  void deleteProfile(Profile profile) async {
     final db = await DatabaseService().database;
     await db.delete(
       'profiles',
