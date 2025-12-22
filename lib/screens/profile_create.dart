@@ -18,6 +18,7 @@ class _ProfileCreateState extends State<ProfileCreate> {
   @override
   void dispose() {
     _nameController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
