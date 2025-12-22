@@ -3,8 +3,6 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:habit_journal_tracker/services/private_profile_select_dialogue_repository.dart';
 
-/// UI-only dialog for unlocking a private profile
-/// No authentication or backend logic included
 class PrivateProfileUnlockDialog extends StatelessWidget {
   PrivateProfileUnlockDialog({
     required this.profile,
@@ -87,7 +85,12 @@ class PrivateProfileUnlockDialog extends StatelessWidget {
         ),
         ElevatedButton(
           onPressed: () async {
-            if (await userPasswordAuthenticated() == true && context.mounted) {
+            bool isAuthenticated = await userPasswordAuthenticated();
+            if (!isAuthenticated) {
+              _showError('Incorrect password.');
+              return;
+            }
+            if (context.mounted) {
               Navigator.of(context).pop(true);
             }
           },
