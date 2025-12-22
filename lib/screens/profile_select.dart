@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/home_page.dart';
+import 'package:habit_journal_tracker/screens/profile_edit.dart';
 import 'package:habit_journal_tracker/services/profile_select_repository.dart';
 import 'package:habit_journal_tracker/screens/profile_create.dart';
 import 'package:habit_journal_tracker/screens/private_profile_select_dialogue.dart';
@@ -28,8 +29,8 @@ class _ProfileSelectState extends State<ProfileSelect> {
     return data["profileRowData"] as List<Profile>;
   }
 
-  void _onNewProfilePressed() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+  void _onNewProfilePressed() async {
+    if (mounted) {
       final created = await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => ProfileCreate(),
@@ -40,7 +41,42 @@ class _ProfileSelectState extends State<ProfileSelect> {
         _profilesFuture = _loadProfiles();
         setState(() {});
       }
-    });
+    }
+  }
+
+  void _onProfileEdited(Profile profile) async {
+    final bool faceIDValid;
+    if (profile.is_private == 1) {
+      faceIDValid = await _repository.faceIDValid(profile);
+      if (mounted) {
+        final unlocked = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => PrivateProfileUnlockDialog(
+            profile: profile,
+            faceIDValid: faceIDValid,
+          ),
+        );
+        if (unlocked == false) {
+          return;
+        }
+      }
+    } else {
+      faceIDValid = false;
+    }
+    if (mounted) {
+      final edited = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) =>
+              ProfileEdit(profile: profile, faceIDValid: faceIDValid),
+          fullscreenDialog: true,
+        ),
+      );
+      if (edited == true) {
+        _profilesFuture = _loadProfiles();
+        setState(() {});
+      }
+    }
   }
 
   void _onProfileOpened(Profile profile) async {
@@ -101,12 +137,24 @@ class _ProfileSelectState extends State<ProfileSelect> {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
                   title: Text(profile.name),
-                  trailing: Icon(
-                    profile.is_private == 1 ? Icons.lock : Icons.lock_open,
-                    size: 20,
-                    color: profile.is_private == 1
-                        ? Theme.of(context).colorScheme.primary
-                        : Colors.grey,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () {
+                          _onProfileEdited(profile);
+                        },
+                        child: const Text('Edit'),
+                      ),
+                      Icon(
+                        profile.is_private == 1 ? Icons.lock : Icons.lock_open,
+                        size: 20,
+                        color: profile.is_private == 1
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey,
+                      ),
+                    ],
                   ),
                   onTap: () {
                     _onProfileOpened(profile);
