@@ -47,16 +47,18 @@ class _ProfileSelectState extends State<ProfileSelect> {
     //TODO: test faceID profile open on device where biometrics work
     if (profile.is_private == 1) {
       final faceIDValid = await _repository.faceIDValid(profile);
-      final unlocked = await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => PrivateProfileUnlockDialog(
-          profile: profile,
-          faceIDValid: faceIDValid,
-        ),
-      );
-      if (unlocked == false) {
-        return;
+      if (mounted) {
+        final unlocked = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => PrivateProfileUnlockDialog(
+            profile: profile,
+            faceIDValid: faceIDValid,
+          ),
+        );
+        if (unlocked == false) {
+          return;
+        }
       }
     }
 
