@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/models/profile_authentication.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/pbkdf2_hash.dart';
 import 'package:habit_journal_tracker/services/profile_create_repository.dart';
@@ -20,14 +19,6 @@ class ProfileEditRepository {
     try {
       // updating profile
       String uuidString = profile.profile_id;
-
-      var updatedProfile = Profile(
-        profile_id: profile.profile_id,
-        name: name,
-        is_private: is_private,
-        created_timestamp: profile.created_timestamp,
-        modified_timestamp: Iso8601Time,
-      );
 
       final db = await DatabaseService().database;
       await db.update(
@@ -89,5 +80,22 @@ class ProfileEditRepository {
       debugPrint("error: ${st as String}");
       rethrow;
     }
+  }
+
+  void removeProfile(Profile profile) async {
+    final db = await DatabaseService().database;
+    await db.delete(
+      'profiles',
+      where: 'profile_id = ?',
+      whereArgs: [profile.profile_id],
+    );
+    if (profile.is_private == 0) {
+      return;
+    }
+    await db.delete(
+      'profile_authentications',
+      where: 'profile_id = ?',
+      whereArgs: [profile.profile_id],
+    );
   }
 }
