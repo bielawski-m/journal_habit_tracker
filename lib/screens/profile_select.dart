@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/screens/home_page.dart';
+import 'package:habit_journal_tracker/screens/account_login.dart';
+import 'package:habit_journal_tracker/screens/habits.dart';
 import 'package:habit_journal_tracker/screens/profile_edit.dart';
 import 'package:habit_journal_tracker/services/profile_select_repository.dart';
 import 'package:habit_journal_tracker/screens/profile_create.dart';
@@ -17,6 +18,34 @@ class _ProfileSelectState extends State<ProfileSelect> {
   final ProfileSelectRepository _repository = ProfileSelectRepository();
 
   late Future<List<Profile>> _profilesFuture;
+
+  Future<bool?> _showLogoutDialog() async {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Log out'),
+          content: const Text(
+            'Are you sure?\nThis will remove all local data about this account.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+              child: const Text('No'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+              child: const Text('Yes'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -108,6 +137,10 @@ class _ProfileSelectState extends State<ProfileSelect> {
     }
   }
 
+  Future<void> _onLoggedout() async {
+    await _repository.deleteLocalUserData();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -165,9 +198,34 @@ class _ProfileSelectState extends State<ProfileSelect> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _onNewProfilePressed,
-        child: const Icon(Icons.add),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Log out',
+              onPressed: () async {
+                // navigator declared prior otherwise linter complains
+                final navigator = Navigator.of(context);
+                bool? loggedOut = await _showLogoutDialog();
+                if (loggedOut != true) {
+                  return;
+                }
+                await _onLoggedout();
+                navigator.push(
+                  MaterialPageRoute(builder: (_) => AccountLogin()),
+                );
+              },
+            ),
+            FloatingActionButton(
+              onPressed: _onNewProfilePressed,
+              child: const Icon(Icons.add),
+            ),
+          ],
+        ),
       ),
     );
   }
