@@ -24,7 +24,14 @@ class _HomePageState extends State<HomePage> {
     * --> (per) % they put
     * --> (jou) text entered for each response
     * --> add images to each entry
-    * be able to group together habits into routines
+    * be able to create routines
+    * -> new screen
+    * habits should have a 'manage' button
+    * -> new screen
+    * the user should have the ability to see habits for days that've already happened
+    * -> the user should be able to change the data for these days as they would for the current one
+    * the user should be able to navigate to other screens through a bottom navigation bar
+    * -> 'habits', 'analytics', 'settings'
     */
     return Placeholder();
   }
