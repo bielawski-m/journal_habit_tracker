@@ -26,7 +26,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
         return AlertDialog(
           title: const Text('Log out'),
           content: const Text(
-            'Are you sure?\nThis will remove all local data about this account.',
+            'Are you sure?\nThis will remove all local data about this account. (including unsynced changes)',
           ),
           actions: [
             TextButton(
@@ -215,7 +215,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
                   return;
                 }
                 await _onLoggedout();
-                navigator.push(
+                navigator.pushReplacement(
                   MaterialPageRoute(builder: (_) => AccountLogin()),
                 );
               },
