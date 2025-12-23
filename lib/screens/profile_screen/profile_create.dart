@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:habit_journal_tracker/services/profile_create_repository.dart';
+import 'package:habit_journal_tracker/services/profile_screen/profile_create_repository.dart';
 
 class ProfileCreate extends StatefulWidget {
   const ProfileCreate({super.key});

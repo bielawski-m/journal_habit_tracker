@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/screens/account_login.dart';
+import 'package:habit_journal_tracker/screens/account_screen/account_login.dart';
 import 'package:habit_journal_tracker/screens/habits.dart';
-import 'package:habit_journal_tracker/screens/profile_edit.dart';
-import 'package:habit_journal_tracker/services/profile_select_repository.dart';
-import 'package:habit_journal_tracker/screens/profile_create.dart';
-import 'package:habit_journal_tracker/screens/private_profile_select_dialogue.dart';
+import 'package:habit_journal_tracker/screens/profile_screen/profile_edit.dart';
+import 'package:habit_journal_tracker/services/profile_screen/profile_select_repository.dart';
+import 'package:habit_journal_tracker/screens/profile_screen/profile_create.dart';
+import 'package:habit_journal_tracker/screens/profile_screen/private_profile_select_dialogue.dart';
 
 class ProfileSelect extends StatefulWidget {
   const ProfileSelect({super.key});

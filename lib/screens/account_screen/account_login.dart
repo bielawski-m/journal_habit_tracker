@@ -1,7 +1,7 @@
 //TODO make account login after finshing offline-first logic
 // when doing this, allow user to go from profile_select to account_login, however add a pop-up like 'this will log you out'
 import 'package:flutter/material.dart';
-import './profile_select.dart';
+import '../profile_screen/profile_select.dart';
 
 class AccountLogin extends StatefulWidget {
   const AccountLogin({super.key});

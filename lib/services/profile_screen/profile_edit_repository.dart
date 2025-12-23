@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
-import 'package:habit_journal_tracker/services/pbkdf2_hash.dart';
-import 'package:habit_journal_tracker/services/profile_create_repository.dart';
+import 'package:habit_journal_tracker/services/profile_screen/pbkdf2_hash.dart';
+import 'package:habit_journal_tracker/services/profile_screen/profile_create_repository.dart';
 
 class ProfileEditRepository {
   void updateProfile(
