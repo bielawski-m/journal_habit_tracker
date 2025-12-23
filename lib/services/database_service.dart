@@ -32,12 +32,23 @@ class DatabaseService {
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    await db.execute('''CREATE TABLE entry_attachments(
-      attachment_id TEXT PRIMARY KEY, 
-      entry_id TEXT, 
-      attachment_type TEXT, 
-      attachment_url TEXT, 
-      FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE
+    // change based around https://sqlite.org/foreignkeys.html
+    await db.execute('''CREATE TABLE profiles(
+      profile_id TEXT PRIMARY KEY, 
+      name TEXT,
+      is_private INTEGER, 
+      created_timestamp TEXT, 
+      modified_timestamp TEXT
+      )''');
+    await db.execute('''CREATE TABLE habits(
+      habit_id TEXT PRIMARY KEY, 
+      profile_id TEXT, 
+      name TEXT, 
+      habit_type TEXT, 
+      habit_length INTEGER, 
+      created_timestamp TEXT, 
+      modified_timestamp TEXT, 
+      FOREIGN KEY(profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE entries(
       entry_id TEXT PRIMARY KEY, 
@@ -45,6 +56,13 @@ class DatabaseService {
       created_timestamp TEXT, 
       modified_timestamp TEXT, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
+      )''');
+    await db.execute('''CREATE TABLE entry_attachments(
+      attachment_id TEXT PRIMARY KEY, 
+      entry_id TEXT, 
+      attachment_type TEXT, 
+      attachment_url TEXT, 
+      FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE google_calendar_habits(
       habit_id TEXT PRIMARY KEY, 
@@ -60,15 +78,6 @@ class DatabaseService {
       notifications_type TEXT, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )''');
-    await db.execute('''CREATE TABLE habits(
-      habit_id TEXT PRIMARY KEY, 
-      profile_id TEXT, name TEXT, 
-      habit_type TEXT, 
-      habit_length INTEGER, 
-      created_timestamp TEXT, 
-      modified_timestamp TEXT, 
-      FOREIGN KEY(profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
-      )''');
     await db.execute('''CREATE TABLE journal_habit_questions(
       question_id TEXT PRIMARY KEY, 
       habit_id TEXT, 
@@ -77,23 +86,25 @@ class DatabaseService {
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE journal_question_entries(
-      entry_id TEXT PRIMARY KEY, 
+      journal_question_entry_id TEXT PRIMARY KEY,
+      entry_id TEXT, 
       question_id TEXT, 
       response_text TEXT, 
       response_order INTEGER, 
       FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE, 
-      FOREIGN KEY(question_id) REFERENCES habits(habit_id) ON DELETE CASCADE
-      )''');
-    await db.execute('''CREATE TABLE manual_notification_days(
-      notification_id TEXT PRIMARY KEY, 
-      day_of_week TEXT,
-      FOREIGN KEY(notification_id) REFERENCES manual_notifications(notification_id) ON DELETE CASCADE
+      FOREIGN KEY(question_id) REFERENCES journal_habit_questions(question_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE manual_notifications(
       notification_id TEXT PRIMARY KEY, 
       habit_id TEXT, 
       time_of_day INTEGER,
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
+      )''');
+    await db.execute('''CREATE TABLE manual_notification_days(
+      notification_day_id TEXT PRIMARY KEY,
+      notification_id TEXT, 
+      day_of_week TEXT,
+      FOREIGN KEY(notification_id) REFERENCES manual_notifications(notification_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE percentage_habit_details(
       habit_id TEXT PRIMARY KEY, 
@@ -112,30 +123,26 @@ class DatabaseService {
       faceid_enabled INTEGER,
       FOREIGN KEY(profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
       )''');
-    await db.execute('''CREATE TABLE profiles(
-      profile_id TEXT PRIMARY KEY, 
-      name TEXT,
-      is_private INTEGER, 
-      created_timestamp TEXT, 
-      modified_timestamp TEXT
-      )''');
     await db.execute('''CREATE TABLE repeating_action_entries(
       entry_id TEXT PRIMARY KEY, 
       habit_completed INTEGER,
       FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE
       )''');
-    await db.execute('''CREATE TABLE routine_tasks(
-      routine_id TEXT PRIMARY KEY, 
-      habit_id TEXT, 
-      task_order INTEGER,
-      FOREIGN KEY(routine_id) REFERENCES routines(routine_id) ON DELETE CASCADE
-      )''');
     await db.execute('''CREATE TABLE routines(
       routine_id TEXT PRIMARY KEY, 
-      profile_id TEXT, name TEXT, 
+      profile_id TEXT, 
+      name TEXT, 
       created_timestamp TEXT, 
       modified_timestamp TEXT,
       FOREIGN KEY(profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
+      )''');
+    await db.execute('''CREATE TABLE routine_tasks(
+      routine_task_id TEXT PRIMARY KEY,
+      routine_id TEXT, 
+      habit_id TEXT, 
+      task_order INTEGER,
+      FOREIGN KEY(routine_id) REFERENCES routines(routine_id) ON DELETE CASCADE,
+      FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE sync_queue(
       queue_id INTEGER PRIMARY KEY AUTOINCREMENT, 
