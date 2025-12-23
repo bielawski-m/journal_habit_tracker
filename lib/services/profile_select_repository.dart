@@ -45,4 +45,11 @@ class ProfileSelectRepository {
       return false;
     }
   }
+
+  Future<void> deleteLocalUserData() async {
+    final db = await DatabaseService().database;
+    db.delete('profiles');
+    // -> this also deletes all other data thanks to ON CASCADE features
+    db.delete('sync_queue');
+  }
 }
