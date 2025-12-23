@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:habit_journal_tracker/screens/account_login.dart';
+import 'package:habit_journal_tracker/screens/account_screen/account_login.dart';
 
 void main() {
   runApp(const MainApp());
