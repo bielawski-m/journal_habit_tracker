@@ -33,6 +33,7 @@ class DatabaseService {
 
   Future<void> _onCreate(Database db, int version) async {
     // change based around https://sqlite.org/foreignkeys.html
+    //TODO: check changes made to tables, change models appropriately
     await db.execute('''CREATE TABLE profiles(
       profile_id TEXT PRIMARY KEY, 
       name TEXT,
@@ -137,9 +138,8 @@ class DatabaseService {
       FOREIGN KEY(profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE routine_tasks(
-      routine_task_id TEXT PRIMARY KEY,
-      routine_id TEXT, 
-      habit_id TEXT, 
+      habit_id TEXT PRIMARY KEY,
+      routine_id TEXT,  
       task_order INTEGER,
       FOREIGN KEY(routine_id) REFERENCES routines(routine_id) ON DELETE CASCADE,
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
