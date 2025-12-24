@@ -5,12 +5,14 @@ import 'package:habit_journal_tracker/models/data_model.dart';
 class Entry implements DataModel {
   final String entry_id;
   final String habit_id;
+  final String entry_date;
   final String created_timestamp;
   final String modified_timestamp;
 
   Entry({
     required this.entry_id,
     required this.habit_id,
+    required this.entry_date,
     required this.created_timestamp,
     required this.modified_timestamp,
   });
@@ -20,6 +22,7 @@ class Entry implements DataModel {
     return {
       'entry_id': entry_id,
       'habit_id': habit_id,
+      'entry_date': entry_date,
       'created_timestamp': created_timestamp,
       'modified_timestamp': modified_timestamp,
     };
@@ -30,6 +33,7 @@ class Entry implements DataModel {
     return Entry(
       entry_id: map['entry_id'],
       habit_id: map['habit_id'],
+      entry_date: map['date'],
       created_timestamp: map['created_timestamp'],
       modified_timestamp: map['modified_timestamp'],
     );

@@ -54,6 +54,7 @@ class DatabaseService {
     await db.execute('''CREATE TABLE entries(
       entry_id TEXT PRIMARY KEY, 
       habit_id TEXT, 
+      entry_date TEXT,
       created_timestamp TEXT, 
       modified_timestamp TEXT, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
