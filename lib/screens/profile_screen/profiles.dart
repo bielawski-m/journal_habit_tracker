@@ -130,7 +130,7 @@ class _ProfileSelectState extends State<ProfileSelect> {
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => HomePage(profile: profile),
+          builder: (_) => Habits(profile: profile),
           fullscreenDialog: true,
         ),
       );
