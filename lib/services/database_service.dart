@@ -33,7 +33,6 @@ class DatabaseService {
 
   Future<void> _onCreate(Database db, int version) async {
     // change based around https://sqlite.org/foreignkeys.html
-    //TODO: check changes made to tables, change models appropriately
     await db.execute('''CREATE TABLE profiles(
       profile_id TEXT PRIMARY KEY, 
       name TEXT,
