@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 
 //TODO: work on home page
-class HomePage extends StatefulWidget {
-  const HomePage({required Profile profile, super.key});
+class Habits extends StatefulWidget {
+  const Habits({required Profile profile, super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<Habits> createState() => _HabitsState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HabitsState extends State<Habits> {
   @override
   Widget build(BuildContext context) {
     /*functionality needed:
