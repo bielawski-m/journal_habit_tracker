@@ -1,3 +1,5 @@
+//TODO: first do habit create, then habit view, -> also implement routines showing up
+// -> as a different colour and being expandable and stuff -> will require changing the
 /*functionality needed:
     * button to create a habit
     * -> new screen
@@ -22,6 +24,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_create.dart';
+import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 /// Dummy Habit model for UI representation only
 class Habit {
@@ -39,6 +43,8 @@ class Habits extends StatefulWidget {
 }
 
 class _HabitsState extends State<Habits> {
+  final HabitsRepository _repository = HabitsRepository();
+  late Profile profile;
   static const int _initialPage = 10000;
   final PageController _pageController = PageController(
     initialPage: _initialPage,
@@ -60,8 +66,49 @@ class _HabitsState extends State<Habits> {
         '${date.year}';
   }
 
+  void _onPageChanged(int index) {
+    // TODO: change this to include correct habits for different days
+    setState(() {
+      final difference = index - _initialPage;
+      _selectedDate = DateTime.now().add(Duration(days: difference));
+    });
+  }
+
+  void _onHabitCompleted(Habit habit) {
+    //TODO: call a function from repo to do all sql stuff for an entry
+  }
+
+  void _onHabitManaged(Habit habit) {
+    //TODO: manage habits button - popup, add extra UI for this
+  }
+
+  void _onRoutineCreate() {
+    //TODO: create routine screen
+  }
+
+  void _onHabitCreate() async {
+    if (mounted) {
+      final created = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => HabitCreate(profile: profile),
+          fullscreenDialog: true,
+        ),
+      );
+      if (created == true) {
+        // _habitsFuture = _loadHabits();
+        //TODO: make list work off of a FutureBuilder
+        setState(() {});
+      }
+    }
+  }
+
+  void _onMainScreenChange(int index) {
+    //TODO: tapping different screens (0 = habits, 1 = analytics, 2 = settings)
+  }
+
   @override
   void initState() {
+    profile = widget.profile;
     super.initState();
     //TODO: call a function from repo to fetch correct habits
   }
@@ -75,12 +122,8 @@ class _HabitsState extends State<Habits> {
       ),
       body: PageView.builder(
         controller: _pageController,
-        // TODO: change this to include correct habit_details for different days
         onPageChanged: (index) {
-          setState(() {
-            final difference = index - _initialPage;
-            _selectedDate = DateTime.now().add(Duration(days: difference));
-          });
+          _onPageChanged(index);
         },
 
         //TODO: change this to function with real habit object
@@ -102,6 +145,7 @@ class _HabitsState extends State<Habits> {
                       setState(() {
                         _habits[index] = MapEntry(habit, value ?? false);
                       });
+                      _onHabitCompleted(habit);
                     },
                   ),
                   title: Text(
@@ -115,7 +159,7 @@ class _HabitsState extends State<Habits> {
                   trailing: IconButton(
                     icon: const Icon(Icons.settings),
                     onPressed: () {
-                      //TODO: manage habits button - popup, add extra UI for this
+                      _onHabitManaged(habit);
                     },
                   ),
                 ),
@@ -133,14 +177,14 @@ class _HabitsState extends State<Habits> {
             FloatingActionButton(
               heroTag: 'routine_fab',
               onPressed: () {
-                //TODO: new routine button
+                _onRoutineCreate();
               },
               child: const Icon(Icons.repeat),
             ),
             FloatingActionButton(
               heroTag: 'habit_fab',
               onPressed: () {
-                //TODO: new habit button
+                _onHabitCreate();
               },
               child: const Icon(Icons.add),
             ),
@@ -164,7 +208,7 @@ class _HabitsState extends State<Habits> {
           ),
         ],
         onTap: (index) {
-          //TODO: tapping different screens (0 = habits, 1 = analytics, 2 = settings)
+          _onMainScreenChange(index);
         },
       ),
     );
