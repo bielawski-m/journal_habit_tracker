@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/habit_detail.dart';
+import 'package:habit_journal_tracker/models/journal_habit_question.dart';
+import 'package:habit_journal_tracker/models/manual_notification.dart';
+import 'package:habit_journal_tracker/models/percentage_habit_detail.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:sqflite/sqlite_api.dart';
@@ -16,7 +19,10 @@ class HabitCreateRepository {
     int is_timed,
     int completions_goal,
     String notifications_type,
+    int percentage_out_of,
+    List<String> questions,
   ) async {
+    //TODO: implement automatic/manual notifications
     String Iso8601Time = DateTime.now().toIso8601String();
 
     var uuid = Uuid();
@@ -53,11 +59,85 @@ class HabitCreateRepository {
         newHabitDetails.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-      //TODO: make habit branch (e.g. percentage_habit_detail)
+      switch (habit_type) {
+        case 'repeating action':
+          break;
+
+        case 'percentage':
+          _createPercentageDetails(uuidString, percentage_out_of);
+          break;
+
+        case 'journal':
+          _createJournalDetails(uuidString, questions, questions.length - 1);
+          break;
+
+        default:
+          throw ArgumentError(
+            'habit_type not repeating action, percentage or journal',
+          );
+      }
+      //TODO: add local notifs
+      //TODO: on opening habits screen, set up notifs (if not set up)
+      //TODO: on creating habit, set up notifs
+      if (notifications_type == 'automatic') {
+        return;
+      }
+      //TODO: set up create notifications
+      var newManualNotification = Manual_Notification(notification_id: notification_id, habit_id: habit_id, time_of_day: time_of_day)
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
       rethrow;
     }
+  }
+
+  void _createPercentageDetails(String habit_id, int percentage_out_of) async {
+    try {
+      final db = await DatabaseService().database;
+      var newHabitDetail = Percentage_Habit_Detail(
+        habit_id: habit_id,
+        percentage_out_of: percentage_out_of,
+      );
+      await db.insert(
+        'percentage_habit_details',
+        newHabitDetail.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (e, st) {
+      debugPrint("error: $e");
+      debugPrint("error: ${st as String}");
+      rethrow;
+    }
+  }
+
+  void _createJournalDetails(
+    String habit_id,
+    List<String> questions,
+    int question_amount,
+  ) async {
+    if (question_amount == -1) {
+      return;
+    }
+    try {
+      final db = await DatabaseService().database;
+      var uuid = Uuid();
+      var uuidString = uuid.v4();
+      var newHabitDetail = Journal_Habit_Question(
+        question_id: uuidString,
+        habit_id: habit_id,
+        question_text: questions[question_amount],
+        question_order: question_amount,
+      );
+      await db.insert(
+        'journal_habit_questions',
+        newHabitDetail.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (e, st) {
+      debugPrint("error: $e");
+      debugPrint("error: ${st as String}");
+      rethrow;
+    }
+    _createJournalDetails(habit_id, questions, question_amount - 1);
   }
 }

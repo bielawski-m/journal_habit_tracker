@@ -44,8 +44,8 @@ class _HabitCreateState extends State<HabitCreate> {
     ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
   }
 
+  //TODO: make function take in the notification time/day for if manual
   void _onHabitCreated() {
-    //TODO: implement percentage out of and journal questions
     String name = _nameController.text;
     if (name.isEmpty) {
       _showError('Name cannot be empty');
@@ -58,7 +58,23 @@ class _HabitCreateState extends State<HabitCreate> {
     int is_timed = _isTimed ? 1 : 0;
     int completions_goal = _completionsGoal;
     String notifications_type = _notificationType;
-
+    int percentage_out_of = 0;
+    if (habit_type == 'percentage') {
+      if (int.tryParse(_percentageController.text) == null ||
+          _percentageController.text == '0') {
+        _showError('Percentage selected is not valid.');
+        return;
+      }
+      percentage_out_of = int.parse(_percentageController.text);
+    }
+    List<String> questions = [];
+    if (habit_type == 'journal') {
+      if (_journalQuestions.isEmpty) {
+        _showError('Journal questions selected are not valid');
+        return;
+      }
+      questions = _journalQuestions;
+    }
     _repository.createHabit(
       profile,
       name,
@@ -68,6 +84,8 @@ class _HabitCreateState extends State<HabitCreate> {
       is_timed,
       completions_goal,
       notifications_type,
+      percentage_out_of,
+      questions,
     );
     Navigator.of(context).pop(true);
   }
@@ -128,7 +146,7 @@ class _HabitCreateState extends State<HabitCreate> {
             if (_habitType == 'percentage') ...[
               const SizedBox(height: 24),
               const Text(
-                'Percentage Goal',
+                'Percentage Out Of',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
@@ -164,7 +182,15 @@ class _HabitCreateState extends State<HabitCreate> {
                   return ListTile(
                     key: ValueKey(_journalQuestions[index]),
                     title: Text(_journalQuestions[index]),
-                    trailing: const Icon(Icons.drag_handle),
+                    leading: const Icon(Icons.drag_handle),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () {
+                        setState(() {
+                          _journalQuestions.removeAt(index);
+                        });
+                      },
+                    ),
                   );
                 },
               ),
