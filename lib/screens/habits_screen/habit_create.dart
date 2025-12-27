@@ -59,6 +59,9 @@ class _HabitCreateState extends State<HabitCreate> {
     int completions_goal = _completionsGoal;
     String notifications_type = _notificationType;
     int percentage_out_of = 0;
+    List<String> questions = [];
+    int selected_time_in_min = 0;
+    List<String> selected_days = [];
     if (habit_type == 'percentage') {
       if (int.tryParse(_percentageController.text) == null ||
           _percentageController.text == '0') {
@@ -67,13 +70,18 @@ class _HabitCreateState extends State<HabitCreate> {
       }
       percentage_out_of = int.parse(_percentageController.text);
     }
-    List<String> questions = [];
     if (habit_type == 'journal') {
       if (_journalQuestions.isEmpty) {
         _showError('Journal questions selected are not valid');
         return;
       }
       questions = _journalQuestions;
+    }
+    if (notifications_type == 'manual') {
+      int hours = _selectedTime.hour;
+      int minutes = _selectedTime.minute;
+      selected_time_in_min = (hours * 60) + minutes;
+      selected_days = _selectedDays.toList();
     }
     _repository.createHabit(
       profile,
@@ -86,6 +94,8 @@ class _HabitCreateState extends State<HabitCreate> {
       notifications_type,
       percentage_out_of,
       questions,
+      selected_time_in_min,
+      selected_days,
     );
     Navigator.of(context).pop(true);
   }
