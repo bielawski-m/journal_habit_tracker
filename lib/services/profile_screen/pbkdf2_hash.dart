@@ -7,7 +7,7 @@ import 'package:pointycastle/key_derivators/pbkdf2.dart';
 import 'package:pointycastle/macs/hmac.dart';
 
 class PBKDF2_Hash {
-  // https://ssojet.com/hashing/pbkdf2-in-dart/ -> mostly taken from here, turning salt into base64 string my own idea
+  // https://ssojet.com/hashing/pbkdf2-in-dart/ -> mostly taken from here, turning salt into base64 string for db storage my own idea
   String generateSalt({int length = 16}) {
     final random = Random.secure();
     final saltBytes = Uint8List(length);
