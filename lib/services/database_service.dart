@@ -103,7 +103,8 @@ class DatabaseService {
       )''');
     await db.execute('''CREATE TABLE manual_notification_days(
       notification_day_id TEXT PRIMARY KEY,
-      notification_id TEXT, 
+      notification_id TEXT,
+      notification_service_id INTEGER AUTOINCREMENT, 
       day_of_week TEXT,
       FOREIGN KEY(notification_id) REFERENCES manual_notifications(notification_id) ON DELETE CASCADE
       )''');
