@@ -1,4 +1,5 @@
 {
     "cmake.sourceDirectory": "C:/Users/biell/projects/apps/habit_journal_tracker/linux/flutter",
-    "todo-tree.tree.scanMode": "workspace"
+    "todo-tree.tree.scanMode": "workspace",
+    "java.configuration.updateBuildConfiguration": "interactive"
 }
