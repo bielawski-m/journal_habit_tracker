@@ -69,11 +69,15 @@ class HabitCreateRepository {
           break;
 
         case 'percentage':
-          _createPercentageDetails(uuidString, percentage_out_of);
+          await _createPercentageDetails(uuidString, percentage_out_of);
           break;
 
         case 'journal':
-          _createJournalDetails(uuidString, questions, questions.length - 1);
+          await _createJournalDetails(
+            uuidString,
+            questions,
+            questions.length - 1,
+          );
           break;
 
         default:
@@ -82,12 +86,15 @@ class HabitCreateRepository {
           );
       }
       switch (notifications_type) {
+        case 'off':
+          break;
+
         case 'automatic':
-          _createAutomaticNotifications(profile, name, uuidString);
+          await _createAutomaticNotifications(profile, name, uuidString);
           break;
 
         case 'manual':
-          _createManualNotifications(
+          await _createManualNotifications(
             profile,
             name,
             uuidString,
@@ -106,7 +113,7 @@ class HabitCreateRepository {
     }
   }
 
-  void _createAutomaticNotifications(
+  Future<void> _createAutomaticNotifications(
     Profile profile,
     String name,
     String habit_id,
@@ -114,7 +121,8 @@ class HabitCreateRepository {
     //TODO: set up notifications
   }
 
-  void _createManualNotifications(
+  //TODO: same notification_service_id overwrites the notifications -> make each notification have ad ifferent ntoification_servie_id omg bruh
+  Future<void> _createManualNotifications(
     Profile profile,
     String name,
     String habit_id,
@@ -143,18 +151,20 @@ class HabitCreateRepository {
     var notification_service_id =
         maximumNotificationDayIdQuery.first['notification_service_id'];
     if (notification_service_id != null) {
-      (notification_service_id as int) + 1;
+      notification_service_id = (notification_service_id as int) + 1;
     }
     notification_service_id ??= 0;
 
     List<String> uuidStrings = [];
-    for (String day in selected_days) {
+    for (int i = 0; i < selected_days.length; i++) {
+      int local_notification_service_id = notification_service_id as int;
+      String day = selected_days[i];
       String uuidString2 = uuid.v4();
       uuidStrings.add(uuidString2);
       var newManualNotificationDay = Manual_Notification_Day(
         notification_day_id: uuidString2,
         notification_id: uuidString,
-        notification_service_id: (notification_service_id as int),
+        notification_service_id: local_notification_service_id,
         day_of_week: day,
       );
       await db.insert(
@@ -162,7 +172,23 @@ class HabitCreateRepository {
         newManualNotificationDay.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+      local_notification_service_id++;
     }
+    // for (String day in selected_days) {
+    //   String uuidString2 = uuid.v4();
+    //   uuidStrings.add(uuidString2);
+    //   var newManualNotificationDay = Manual_Notification_Day(
+    //     notification_day_id: uuidString2,
+    //     notification_id: uuidString,
+    //     notification_service_id: (notification_service_id as int),
+    //     day_of_week: day,
+    //   );
+    //   await db.insert(
+    //     'manual_notification_days',
+    //     newManualNotificationDay.toMap(),
+    //     conflictAlgorithm: ConflictAlgorithm.replace,
+    //   );
+    // }
     _createSystemManualNotification(
       profile,
       name,
@@ -172,7 +198,8 @@ class HabitCreateRepository {
     );
   }
 
-  void _createSystemManualNotification(
+  //TODO: ugly spaghetti code, rewrite -> reahes noitf service schedule notif day but doesnt funciton, id for service_noitficatION-id or whatever ist called desnt increment
+  Future<void> _createSystemManualNotification(
     Profile profile,
     String name,
     List<String> selected_days,
@@ -183,7 +210,7 @@ class HabitCreateRepository {
     final db = await DatabaseService().database;
     final now = tz.TZDateTime.now(tz.local);
     // for every weekday selected:
-    for (int i = 0; i > selected_days.length; i++) {
+    for (int i = 0; i < selected_days.length; i++) {
       String dayString = selected_days[i];
       String uuid = uuidStrings[i];
       // get the id from manual_notification_day
@@ -235,7 +262,7 @@ class HabitCreateRepository {
       int month = date.month;
       int day = date.day;
       // if private, title should not reflect habit
-      if (profile.is_private == 1) {
+      if (profile.is_private == 0) {
         title = '\'$name\' habit starts now!';
       } else {
         title = 'A private habit starts now!';
@@ -243,7 +270,7 @@ class HabitCreateRepository {
       body = 'Click to mark this habit completed!';
       // if not private, title should be habit name
       // W speed
-      NotificationService().scheduleNotificationDay(
+      await NotificationService().scheduleNotificationDay(
         id: notification_service_id,
         title: title,
         body: body,
@@ -256,7 +283,10 @@ class HabitCreateRepository {
     }
   }
 
-  void _createPercentageDetails(String habit_id, int percentage_out_of) async {
+  Future<void> _createPercentageDetails(
+    String habit_id,
+    int percentage_out_of,
+  ) async {
     try {
       final db = await DatabaseService().database;
       var newHabitDetail = Percentage_Habit_Detail(
@@ -275,7 +305,7 @@ class HabitCreateRepository {
     }
   }
 
-  void _createJournalDetails(
+  Future<void> _createJournalDetails(
     String habit_id,
     List<String> questions,
     int question_amount,
