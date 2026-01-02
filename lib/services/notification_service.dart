@@ -1,0 +1,92 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:flutter_timezone/flutter_timezone.dart';
+
+class NotificationService {
+  final notificationsPlugin = FlutterLocalNotificationsPlugin();
+  bool _isInitialised = false;
+
+  bool get isInitialised => _isInitialised;
+
+  Future<void> initNotification() async {
+    if (_isInitialised) return; // prevent re-initialization
+
+    // init timezone handling
+    tz.initializeTimeZones();
+    final TimezoneInfo currentTimezone =
+        await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(currentTimezone.identifier));
+
+    // prepare android init settings
+    const initSettingsAndroid = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
+
+    // prepare ios init settings
+    const initSettingsIOS = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+
+    // init settings
+    const initSettings = InitializationSettings(
+      android: initSettingsAndroid,
+      iOS: initSettingsIOS,
+    );
+
+    // init plugin
+    await notificationsPlugin.initialize(initSettings);
+    _isInitialised = true;
+  }
+
+  NotificationDetails notificationDetails() {
+    return const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'daily_channel_id',
+        'Daily Notifications',
+        channelDescription: 'Daily Notifications Channel',
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(),
+    );
+  }
+
+  Future<void> showNotification({
+    int id = 0,
+    String? title,
+    String? body,
+  }) async {
+    if (_isInitialised == false) {
+      await initNotification();
+    }
+
+    return notificationsPlugin.show(id, title, body, notificationDetails());
+  }
+
+  Future<void> scheduleNotificationDay({
+    required int id,
+    required String title,
+    required String body,
+    required int hour,
+    required int minute,
+    required int year,
+    required int month,
+    required int day,
+  }) async {
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduledDate = tz.TZDateTime(tz.local, year, month, day, hour, minute);
+
+    await notificationsPlugin.zonedSchedule(
+      id,
+      title,
+      body,
+      scheduledDate,
+      notificationDetails(),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+    );
+  }
+}

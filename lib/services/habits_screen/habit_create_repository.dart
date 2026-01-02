@@ -7,8 +7,10 @@ import 'package:habit_journal_tracker/models/manual_notification_day.dart';
 import 'package:habit_journal_tracker/models/percentage_habit_detail.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
+import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'package:sqflite/sqlite_api.dart';
 import 'package:uuid/uuid.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class HabitCreateRepository {
   Future<void> createHabit(
@@ -81,11 +83,13 @@ class HabitCreateRepository {
       }
       switch (notifications_type) {
         case 'automatic':
-          _createAutomaticNotifications(uuidString);
+          _createAutomaticNotifications(profile, name, uuidString);
           break;
 
         case 'manual':
           _createManualNotifications(
+            profile,
+            name,
             uuidString,
             selected_time_in_min,
             selected_days,
@@ -102,13 +106,17 @@ class HabitCreateRepository {
     }
   }
 
-  void _createAutomaticNotifications(String habit_id) async {
-    //TODO: set up notifications - videos to help
-    // -> https://www.youtube.com/watch?v=uKz8tWbMuUw
-    // -> https://www.youtube.com/watch?v=YfEn4XIll3k
+  void _createAutomaticNotifications(
+    Profile profile,
+    String name,
+    String habit_id,
+  ) async {
+    //TODO: set up notifications
   }
 
   void _createManualNotifications(
+    Profile profile,
+    String name,
     String habit_id,
     int selected_time_in_min,
     List<String> selected_days,
@@ -127,17 +135,123 @@ class HabitCreateRepository {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
+    // query manual notification day for maximum
+    final maximumNotificationDayIdQuery = await db.rawQuery(
+      '''SELECT MAX(notification_service_id)
+    FROM manual_notification_days''',
+    );
+    var notification_service_id =
+        maximumNotificationDayIdQuery.first['notification_service_id'];
+    if (notification_service_id != null) {
+      (notification_service_id as int) + 1;
+    }
+    notification_service_id ??= 0;
+
+    List<String> uuidStrings = [];
     for (String day in selected_days) {
-      var uuidString2 = uuid.v4();
+      String uuidString2 = uuid.v4();
+      uuidStrings.add(uuidString2);
       var newManualNotificationDay = Manual_Notification_Day(
         notification_day_id: uuidString2,
         notification_id: uuidString,
+        notification_service_id: (notification_service_id as int),
         day_of_week: day,
       );
       await db.insert(
         'manual_notification_days',
         newManualNotificationDay.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+    _createSystemManualNotification(
+      profile,
+      name,
+      selected_days,
+      selected_time_in_min,
+      uuidStrings,
+    );
+  }
+
+  void _createSystemManualNotification(
+    Profile profile,
+    String name,
+    List<String> selected_days,
+    int selected_time_in_min,
+    List<String> uuidStrings,
+    // selected_days matches with uuid_strings -> the day matches the string of the notification_day_id entry in manual_notification_days
+  ) async {
+    final db = await DatabaseService().database;
+    final now = tz.TZDateTime.now(tz.local);
+    // for every weekday selected:
+    for (int i = 0; i > selected_days.length; i++) {
+      String dayString = selected_days[i];
+      String uuid = uuidStrings[i];
+      // get the id from manual_notification_day
+      final List<Map<String, dynamic>> idMapList = await db.rawQuery(
+        '''SELECT notification_service_id
+      FROM manual_notification_days
+      WHERE notification_day_id = ?
+      ''',
+        [uuid],
+      );
+      final resultMap = idMapList.first;
+      final notification_service_id = resultMap['notification_service_id'];
+      // get appropriate next weekday for each weekday
+      final int nextWeekday;
+      switch (dayString) {
+        case 'Mon':
+          nextWeekday = DateTime.monday;
+          break;
+        case 'Tue':
+          nextWeekday = DateTime.tuesday;
+          break;
+        case 'Wed':
+          nextWeekday = DateTime.wednesday;
+          break;
+        case 'Thu':
+          nextWeekday = DateTime.thursday;
+          break;
+        case 'Fri':
+          nextWeekday = DateTime.friday;
+          break;
+        case 'Sat':
+          nextWeekday = DateTime.saturday;
+          break;
+        case 'Sun':
+          nextWeekday = DateTime.sunday;
+          break;
+        default:
+          throw ArgumentError('data passed into selected_days has invalid day');
+      }
+      final int daysUntilNextWeekday = (nextWeekday - now.weekday + 7) % 7;
+      final date = now.add(Duration(days: daysUntilNextWeekday));
+      debugPrint(date.toString());
+      // feed into NotificationService(),schedule_notification_day
+      String title = '';
+      String body = '';
+      int hour = selected_time_in_min ~/ 60;
+      int minute = selected_time_in_min % 60;
+      int year = date.year;
+      int month = date.month;
+      int day = date.day;
+      // if private, title should not reflect habit
+      if (profile.is_private == 1) {
+        title = '\'$name\' habit starts now!';
+      } else {
+        title = 'A private habit starts now!';
+      }
+      body = 'Click to mark this habit completed!';
+      // if not private, title should be habit name
+      // W speed
+      NotificationService().scheduleNotificationDay(
+        id: notification_service_id,
+        title: title,
+        body: body,
+        hour: hour,
+        minute: minute,
+        year: year,
+        month: month,
+        day: day,
       );
     }
   }
