@@ -76,7 +76,6 @@ class NotificationService {
     required int month,
     required int day,
   }) async {
-    final now = tz.TZDateTime.now(tz.local);
     var scheduledDate = tz.TZDateTime(tz.local, year, month, day, hour, minute);
 
     await notificationsPlugin.zonedSchedule(
