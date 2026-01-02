@@ -24,7 +24,7 @@ class _HabitCreateState extends State<HabitCreate> {
   bool _isWidgetable = false;
   bool _isTimed = false;
   int _completionsGoal = 0;
-  String _notificationType = 'manual';
+  String _notificationType = 'off';
   TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 0);
   final Set<String> _selectedDays = {};
 
@@ -292,6 +292,7 @@ class _HabitCreateState extends State<HabitCreate> {
             DropdownButtonFormField<String>(
               initialValue: _notificationType,
               items: const [
+                DropdownMenuItem(value: 'off', child: Text('Off')),
                 DropdownMenuItem(value: 'manual', child: Text('Manual')),
                 DropdownMenuItem(value: 'automatic', child: Text('Automatic')),
               ],
