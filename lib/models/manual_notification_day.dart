@@ -20,6 +20,7 @@ class Manual_Notification_Day implements DataModel {
     return {
       'notification_day_id': notification_day_id,
       'notification_id': notification_id,
+      'notification_service_id': notification_service_id,
       'day_of_week': day_of_week,
     };
   }
