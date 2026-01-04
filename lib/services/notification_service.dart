@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
@@ -11,6 +13,17 @@ class NotificationService {
 
   Future<void> initNotification() async {
     if (_isInitialised) return; // prevent re-initialization
+
+    //TODO: reference https://blog.stackademic.com/how-to-detect-the-device-in-flutter-25aca541581f
+    if (Platform.isAndroid) {
+      FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+          FlutterLocalNotificationsPlugin();
+      flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
+    }
 
     // init timezone handling
     tz.initializeTimeZones();
@@ -77,14 +90,13 @@ class NotificationService {
     required int day,
   }) async {
     var scheduledDate = tz.TZDateTime(tz.local, year, month, day, hour, minute);
-
     await notificationsPlugin.zonedSchedule(
       id,
       title,
       body,
       scheduledDate,
       notificationDetails(),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
   }

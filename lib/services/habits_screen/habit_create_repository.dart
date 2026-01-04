@@ -27,7 +27,6 @@ class HabitCreateRepository {
     int selected_time_in_min,
     List<String> selected_days,
   ) async {
-    //TODO: implement automatic/manual notifications
     String Iso8601Time = DateTime.now().toIso8601String();
 
     var uuid = Uuid();
@@ -118,10 +117,9 @@ class HabitCreateRepository {
     String name,
     String habit_id,
   ) async {
-    //TODO: set up notifications
+    //TODO: set up automatic notifications (essentially make an empty daily manual notification then progressively change it day by day from data gained - first need to complete hatching off habits tho)
   }
 
-  //TODO: same notification_service_id overwrites the notifications -> make each notification have ad ifferent ntoification_servie_id omg bruh
   Future<void> _createManualNotifications(
     Profile profile,
     String name,
@@ -143,52 +141,40 @@ class HabitCreateRepository {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    // query manual notification day for maximum
     final maximumNotificationDayIdQuery = await db.rawQuery(
       '''SELECT MAX(notification_service_id)
     FROM manual_notification_days''',
     );
+
     var notification_service_id =
-        maximumNotificationDayIdQuery.first['notification_service_id'];
-    if (notification_service_id != null) {
-      notification_service_id = (notification_service_id as int) + 1;
-    }
-    notification_service_id ??= 0;
+        (maximumNotificationDayIdQuery.isNotEmpty
+                ? maximumNotificationDayIdQuery
+                          .first['notification_service_id'] ??
+                      0
+                : 0)
+            as int;
 
     List<String> uuidStrings = [];
     for (int i = 0; i < selected_days.length; i++) {
-      int local_notification_service_id = notification_service_id as int;
+      notification_service_id++;
       String day = selected_days[i];
       String uuidString2 = uuid.v4();
       uuidStrings.add(uuidString2);
+
       var newManualNotificationDay = Manual_Notification_Day(
         notification_day_id: uuidString2,
         notification_id: uuidString,
-        notification_service_id: local_notification_service_id,
+        notification_service_id: notification_service_id,
         day_of_week: day,
       );
+
       await db.insert(
         'manual_notification_days',
         newManualNotificationDay.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-      local_notification_service_id++;
     }
-    // for (String day in selected_days) {
-    //   String uuidString2 = uuid.v4();
-    //   uuidStrings.add(uuidString2);
-    //   var newManualNotificationDay = Manual_Notification_Day(
-    //     notification_day_id: uuidString2,
-    //     notification_id: uuidString,
-    //     notification_service_id: (notification_service_id as int),
-    //     day_of_week: day,
-    //   );
-    //   await db.insert(
-    //     'manual_notification_days',
-    //     newManualNotificationDay.toMap(),
-    //     conflictAlgorithm: ConflictAlgorithm.replace,
-    //   );
-    // }
+
     _createSystemManualNotification(
       profile,
       name,
@@ -198,7 +184,6 @@ class HabitCreateRepository {
     );
   }
 
-  //TODO: ugly spaghetti code, rewrite -> reahes noitf service schedule notif day but doesnt funciton, id for service_noitficatION-id or whatever ist called desnt increment
   Future<void> _createSystemManualNotification(
     Profile profile,
     String name,

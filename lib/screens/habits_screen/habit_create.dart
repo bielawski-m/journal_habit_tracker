@@ -44,7 +44,6 @@ class _HabitCreateState extends State<HabitCreate> {
     ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
   }
 
-  //TODO: make function take in the notification time/day for if manual
   void _onHabitCreated() {
     String name = _nameController.text;
     if (name.isEmpty) {
@@ -78,6 +77,10 @@ class _HabitCreateState extends State<HabitCreate> {
       questions = _journalQuestions;
     }
     if (notifications_type == 'manual') {
+      if (_selectedDays.isEmpty) {
+        _showError('Cannot set notifications with no days');
+        return;
+      }
       int hours = _selectedTime.hour;
       int minutes = _selectedTime.minute;
       selected_time_in_min = (hours * 60) + minutes;
