@@ -33,7 +33,7 @@ class Entry implements DataModel {
     return Entry(
       entry_id: map['entry_id'],
       habit_id: map['habit_id'],
-      entry_date: map['date'],
+      entry_date: map['date'], // '15/01/2026'
       created_timestamp: map['created_timestamp'],
       modified_timestamp: map['modified_timestamp'],
     );
