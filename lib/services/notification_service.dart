@@ -14,7 +14,6 @@ class NotificationService {
   Future<void> initNotification() async {
     if (_isInitialised) return; // prevent re-initialization
 
-    //TODO: reference https://blog.stackademic.com/how-to-detect-the-device-in-flutter-25aca541581f
     if (Platform.isAndroid) {
       FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
           FlutterLocalNotificationsPlugin();
