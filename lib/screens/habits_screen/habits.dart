@@ -32,12 +32,6 @@ class _HabitsState extends State<Habits> {
   Future<List<MapEntry<Habit, bool>>> _loadHabits(String selectedDate) async {
     final habitList = _repository.loadHabitData(profile, selectedDate);
     return habitList;
-
-    // return [
-    //   MapEntry(Habit('Drink water'), false),
-    //   MapEntry(Habit('Morning walk'), true),
-    //   MapEntry(Habit('Read 10 pages'), false),
-    // ];
   }
 
   String _formatDate(DateTime date) {
