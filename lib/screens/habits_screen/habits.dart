@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/habits_screen/habit_create.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class Habits extends StatefulWidget {
@@ -72,6 +73,24 @@ class _HabitsState extends State<Habits> {
         ),
       );
       if (created == true) {
+        _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+        setState(() {});
+      }
+    }
+  }
+
+  void _onHabitOpened(Habit habit, bool completed) async {
+    if (mounted) {
+      final bool? entryUpdated = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => HabitEntryEdit(
+            habit,
+            _repository.formatDate(_selectedDate),
+            completed,
+          ),
+        ),
+      );
+      if (entryUpdated == true) {
         _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
         setState(() {});
       }
@@ -134,10 +153,14 @@ class _HabitsState extends State<Habits> {
                               : TextDecoration.none,
                         ),
                       ),
+                      onTap: () {
+                        // pressing habit
+                        _onHabitOpened(habit, completed);
+                      },
                       trailing: IconButton(
                         icon: const Icon(Icons.tune),
                         onPressed: () {
-                          // managing habit press
+                          // pressing habit manage
                         },
                       ),
                     ),
