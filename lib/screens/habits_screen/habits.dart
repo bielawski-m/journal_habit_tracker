@@ -1,3 +1,25 @@
+/*functionality needed: [SEPARATE ROUTINES INTO SEPARATE SCREEN]
+    X button to create a habit
+    X -> new screen
+    X be able to see all habits
+    * -> be able to check off habits
+    * --> habit crossed out (potential list of (habit, bool)
+    * -> pressing results in pop-up, change data about entry
+    * --> change at what time it was completed (include 'past midnight' option)
+    * --> (rep act) whether they said y/n
+    * --> (per) % they put
+    * --> (jou) text entered for each response
+    * --> add images to each entry
+    * be able to create routines
+    * -> new screen
+    * habits should have a 'manage' button
+    * -> new screen
+    * the user should have the ability to see habits for days that've already happened
+    * -> the user should be able to change the data for these days as they would for the current one
+    * the user should be able to navigate to other screens through a bottom navigation bar
+    * -> 'habits', 'analytics', 'settings'
+    */
+
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
@@ -30,14 +52,8 @@ class _HabitsState extends State<Habits> {
   DateTime _selectedDate = DateTime.now();
 
   Future<List<MapEntry<Habit, bool>>> _loadHabits(String selectedDate) async {
-    final habitList = _repository.loadHabitData(profile, selectedDate);
+    final habitList = await _repository.loadHabitData(profile, selectedDate);
     return habitList;
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
   }
 
   void _onPageChanged(int index) {
@@ -56,7 +72,7 @@ class _HabitsState extends State<Habits> {
         ),
       );
       if (created == true) {
-        _habitsFuture = _loadHabits(_formatDate(_selectedDate));
+        _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
         setState(() {});
       }
     }
@@ -66,14 +82,14 @@ class _HabitsState extends State<Habits> {
   void initState() {
     super.initState();
     profile = widget.profile;
-    _habitsFuture = _loadHabits(_formatDate(_selectedDate));
+    _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_formatDate(_selectedDate)),
+        title: Text(_repository.formatDate(_selectedDate)),
         centerTitle: true,
       ),
       body: FutureBuilder<List<MapEntry<Habit, bool>>>(
@@ -90,7 +106,7 @@ class _HabitsState extends State<Habits> {
           _habits = snapshot.data ?? [];
 
           if (_habits.isEmpty) {
-            return const Center(child: Text('No habits for this day.'));
+            return const Center(child: Text('No habits.'));
           }
 
           return PageView.builder(
@@ -110,7 +126,6 @@ class _HabitsState extends State<Habits> {
                       vertical: 8,
                     ),
                     child: ListTile(
-                      leading: Checkbox(value: completed, onChanged: (_) {}),
                       title: Text(
                         habit.name,
                         style: TextStyle(
@@ -121,7 +136,9 @@ class _HabitsState extends State<Habits> {
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.tune),
-                        onPressed: () {},
+                        onPressed: () {
+                          // managing habit press
+                        },
                       ),
                     ),
                   );
