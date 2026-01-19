@@ -79,15 +79,12 @@ class _HabitsState extends State<Habits> {
     }
   }
 
-  void _onHabitOpened(Habit habit, bool completed) async {
+  void _onHabitOpened(Habit habit) async {
     if (mounted) {
       final bool? entryUpdated = await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => HabitEntryEdit(
-            habit,
-            _repository.formatDate(_selectedDate),
-            completed,
-          ),
+          builder: (_) =>
+              HabitEntryEdit(habit, _repository.formatDate(_selectedDate)),
         ),
       );
       if (entryUpdated == true) {
@@ -104,6 +101,7 @@ class _HabitsState extends State<Habits> {
     _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
   }
 
+  //TODO: habits stay the same per day - if a habit is completed on day 19 then its also completed on day 20
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -155,7 +153,7 @@ class _HabitsState extends State<Habits> {
                       ),
                       onTap: () {
                         // pressing habit
-                        _onHabitOpened(habit, completed);
+                        _onHabitOpened(habit);
                       },
                       trailing: IconButton(
                         icon: const Icon(Icons.tune),
