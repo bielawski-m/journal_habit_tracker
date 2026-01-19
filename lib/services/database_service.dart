@@ -91,7 +91,6 @@ class DatabaseService {
       entry_id TEXT, 
       question_id TEXT, 
       response_text TEXT, 
-      response_order INTEGER, 
       FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE, 
       FOREIGN KEY(question_id) REFERENCES journal_habit_questions(question_id) ON DELETE CASCADE
       )''');
