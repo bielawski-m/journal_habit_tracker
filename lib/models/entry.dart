@@ -6,6 +6,7 @@ class Entry implements DataModel {
   final String entry_id;
   final String habit_id;
   final String entry_date;
+  final String entry_time_completed;
   final String created_timestamp;
   final String modified_timestamp;
 
@@ -13,6 +14,7 @@ class Entry implements DataModel {
     required this.entry_id,
     required this.habit_id,
     required this.entry_date,
+    required this.entry_time_completed,
     required this.created_timestamp,
     required this.modified_timestamp,
   });
@@ -23,6 +25,7 @@ class Entry implements DataModel {
       'entry_id': entry_id,
       'habit_id': habit_id,
       'entry_date': entry_date,
+      'entry_time_completed': entry_time_completed,
       'created_timestamp': created_timestamp,
       'modified_timestamp': modified_timestamp,
     };
@@ -33,7 +36,8 @@ class Entry implements DataModel {
     return Entry(
       entry_id: map['entry_id'],
       habit_id: map['habit_id'],
-      entry_date: map['date'], // '15/01/2026'
+      entry_date: map['entry_date'], // '15/01/2026'
+      entry_time_completed: map['entry_time_completed'],
       created_timestamp: map['created_timestamp'],
       modified_timestamp: map['modified_timestamp'],
     );
