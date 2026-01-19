@@ -3,11 +3,10 @@ import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_entry_edit_repository.dart';
 
 class HabitEntryEdit extends StatefulWidget {
-  const HabitEntryEdit(this.habit, this.date, this.completed, {super.key});
+  const HabitEntryEdit(this.habit, this.date, {super.key});
 
   final Habit habit;
   final String date;
-  final bool completed;
 
   @override
   State<HabitEntryEdit> createState() => _HabitEntryEditState();
@@ -15,12 +14,12 @@ class HabitEntryEdit extends StatefulWidget {
 
 class _HabitEntryEditState extends State<HabitEntryEdit> {
   final HabitEntryEditRepository _repository = HabitEntryEditRepository();
-  late Habit habit = widget.habit;
-  late String date = widget.date;
-  late bool completed = widget.completed;
+  late Habit habit;
+  late String date;
+  bool _isLoading = true;
 
   /// UI-only state
-  bool _repeatYes = true;
+  late bool _repeatYes = true;
   final TextEditingController _percentageController = TextEditingController();
   final List<TextEditingController> _journalControllers = [];
 
@@ -30,33 +29,74 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   late int percentageOutOf;
   late List<String> journalQuestions = [];
 
+  //TODO: if there is an entry today, make it say 'edit entry' and upate the entries rather than make a new one
+
   Future<void> _initialiseVariables() async {
-    switch (habit.habit_type) {
-      case 'repeating action':
-        break;
-      case 'percentage':
-        percentageOutOf = await _repository.getPercentage(habit);
-        break;
-      case 'journal':
-        journalQuestions = await _repository.getJournalQuestions(habit);
-        for (final _ in journalQuestions) {
-          _journalControllers.add(TextEditingController());
-        }
-        break;
-      default:
-        throw ArgumentError('invalid type of habit');
+    habit = widget.habit;
+    date = widget.date;
+    bool hasEntryToday = await _repository.hasEntry(habit, date);
+
+    if (habit.habit_type == 'percentage') {
+      percentageOutOf = await _repository.getPercentageOutOf(habit);
+    } else if (habit.habit_type == 'journal') {
+      journalQuestions = await _repository.getJournalQuestions(habit);
+      for (final _ in journalQuestions) {
+        _journalControllers.add(TextEditingController());
+      }
     }
+
     //TODO: separate load where if theres no entry for the day on the day then nothing is added but if there is an entry then it loads in the appropriate shit into the text for the day
+    //-> do after i have entry saving functioning
+    if (hasEntryToday && habit.habit_type == 'repeating action') {
+      _repeatYes = await _repository.getRepeatingActionHabitCompletion(
+        habit,
+        date,
+      );
+    }
 
     if (mounted) {
       setState(() {});
+      _isLoading = false;
     }
+  }
+
+  void createHabitEntry() async {
+    if (habit.habit_type == 'percentage') {
+      final percentageValue = int.tryParse(_percentageController.text);
+      if (percentageValue == null ||
+          percentageValue < 0 ||
+          percentageValue > percentageOutOf) {
+        _showError('Invalid inputs.');
+        return;
+      }
+    }
+
+    //if selectedTime = now, then makes it the current time
+    final TimeOfDay time;
+    time = _selectedTime ?? TimeOfDay.fromDateTime(DateTime.now());
+    await _repository.createHabitEntry(
+      habit,
+      date,
+      time,
+      _repeatYes,
+      _percentageController,
+      _journalControllers,
+    );
+    if (mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
+  void _showError(String text) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
   }
 
   @override
   void initState() {
-    super.initState();
     _initialiseVariables();
+    super.initState();
   }
 
   @override
@@ -228,6 +268,9 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(title: Text(widget.habit.name), centerTitle: true),
       body: SafeArea(
@@ -247,8 +290,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
                 height: 48,
                 child: ElevatedButton(
                   onPressed: () {
-                    //TODO: functionality for making an entry or editing an entry if theres already an entry -> loading a habit loads all the parts
-                    Navigator.pop(context, true);
+                    createHabitEntry();
                   },
                   child: const Text('Save Entry'),
                 ),
