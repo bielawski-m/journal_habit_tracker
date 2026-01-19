@@ -7,14 +7,12 @@ class Journal_Question_Entry implements DataModel {
   final String entry_id;
   final String question_id;
   final String response_text;
-  final int response_order;
 
   Journal_Question_Entry({
     required this.journal_question_entry_id,
     required this.entry_id,
     required this.question_id,
     required this.response_text,
-    required this.response_order,
   });
 
   @override
@@ -24,7 +22,6 @@ class Journal_Question_Entry implements DataModel {
       'entry_id': entry_id,
       'question_id': question_id,
       'response_text': response_text,
-      'response_order': response_order,
     };
   }
 
@@ -35,7 +32,6 @@ class Journal_Question_Entry implements DataModel {
       entry_id: map['entry_id'],
       question_id: map['question_id'],
       response_text: map['response_text'],
-      response_order: map['response_order'],
     );
   }
 }
