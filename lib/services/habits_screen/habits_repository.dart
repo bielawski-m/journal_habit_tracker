@@ -1,12 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
-import 'package:habit_journal_tracker/models/percentage_habit_entry.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/models/repeating_action_entry.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:uuid/uuid.dart';
 
 class HabitsRepository {
   Future<List<MapEntry<Habit, bool>>> loadHabitData(
