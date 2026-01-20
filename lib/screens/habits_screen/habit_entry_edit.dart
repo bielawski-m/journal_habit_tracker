@@ -21,7 +21,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   /// UI-only state
   late bool _repeatYes = true;
   final TextEditingController _percentageController = TextEditingController();
-  final List<TextEditingController> _journalControllers = [];
+  List<TextEditingController> _journalControllers = [];
 
   TimeOfDay? _selectedTime;
 
@@ -45,13 +45,23 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
       }
     }
 
-    //TODO: separate load where if theres no entry for the day on the day then nothing is added but if there is an entry then it loads in the appropriate shit into the text for the day
-    //-> do after i have entry saving functioning
     if (hasEntryToday && habit.habit_type == 'repeating action') {
       _repeatYes = await _repository.getRepeatingActionHabitCompletion(
         habit,
         date,
       );
+    }
+
+    if (hasEntryToday && habit.habit_type == 'percentage') {
+      _percentageController.text = await _repository.getPercentageCompletion(
+        habit,
+        date,
+      );
+    }
+
+    if (hasEntryToday && habit.habit_type == 'journal') {
+      //TODO: continue here ^_^ -> write the code 4 dis
+      _journalControllers = await _repository.getJournalCompletion(habit, date);
     }
 
     if (mounted) {

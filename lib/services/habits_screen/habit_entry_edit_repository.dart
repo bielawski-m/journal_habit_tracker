@@ -209,7 +209,6 @@ class HabitEntryEditRepository {
     String date,
   ) async {
     final db = await DatabaseService().database;
-    bool repeatingActionHabitCompleted;
 
     final mapQuery = await db.rawQuery(
       '''SELECT repeating_action_entries.habit_completed
@@ -228,4 +227,50 @@ class HabitEntryEditRepository {
       return false;
     }
   }
+
+  Future<String> getPercentageCompletion(Habit habit, String date) async {
+    final db = await DatabaseService().database;
+
+    final mapQuery = await db.rawQuery(
+      '''SELECT percentage_habit_entries.percentage_completed
+      FROM entries, percentage_habit_entries
+      WHERE entries.entry_date = '$date'
+      AND entries.habit_id = '${habit.habit_id}'
+      AND entries.entry_id =  percentage_habit_entries.entry_id
+''',
+    );
+
+    var mapQueryValue = mapQuery.first['percentage_completed'];
+
+    return mapQueryValue.toString();
+  }
+
+  Future<List<TextEditingController>> getJournalCompletion(
+    Habit habit,
+    String date,
+  ) async {
+    final db = await DatabaseService().database;
+    List<TextEditingController> list = [];
+
+    final mapQuery = await db.rawQuery(
+      '''SELECT journal_question_entries.response_text
+    FROM entries, journal_question_entries
+    WHERE entries.entry_date = '$date'
+    AND entries.habit_id = '${habit.habit_id}'
+    AND entries.entry_id = journal_question_entries.entry_id
+    ''',
+    );
+
+    var mapQueryValues = mapQuery.toList();
+    for (int i = 0; i < mapQueryValues.length; i++) {
+      TextEditingController tempTextController = TextEditingController();
+      tempTextController.text = (mapQueryValues[i]['response_text'].toString());
+      list.add(tempTextController);
+    }
+
+    return list;
+  }
 }
+//TODO: mossadi gameplan
+// -> make it say edit rather than save habit when youre updating the screen 
+// -> make moving between dates function
