@@ -1,23 +1,21 @@
-/*functionality needed: [SEPARATE ROUTINES INTO SEPARATE SCREEN]
+/*functionality needed:
     X button to create a habit
     X -> new screen
     X be able to see all habits
-    * -> be able to check off habits
-    * --> habit crossed out (potential list of (habit, bool)
-    * -> pressing results in pop-up, change data about entry
-    * --> change at what time it was completed (include 'past midnight' option)
-    * --> (rep act) whether they said y/n
-    * --> (per) % they put
-    * --> (jou) text entered for each response
-    * --> add images to each entry
-    * be able to create routines
-    * -> new screen
+    X -> be able to check off habits
+    X --> habit crossed out (potential list of (habit, bool)
+    X -> pressing results in pop-up, change data about entry
+    X --> change at what time it was completed (include 'past midnight' option)
+    X --> (rep act) whether they said y/n
+    X --> (per) % they put
+    X --> (jou) text entered for each response
+    - --> add images to each entry
     * habits should have a 'manage' button
     * -> new screen
-    * the user should have the ability to see habits for days that've already happened
-    * -> the user should be able to change the data for these days as they would for the current one
+    X the user should have the ability to see habits for days that've already happened
+    X -> the user should be able to change the data for these days as they would for the current one
     * the user should be able to navigate to other screens through a bottom navigation bar
-    * -> 'habits', 'analytics', 'settings'
+    * -> 'habits', 'routines', 'analytics', 'settings'
     */
 
 import 'package:flutter/material.dart';
@@ -52,14 +50,25 @@ class _HabitsState extends State<Habits> {
 
   DateTime _selectedDate = DateTime.now();
 
+  void _showError(String text) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
+  }
+
   Future<List<MapEntry<Habit, bool>>> _loadHabits(String selectedDate) async {
     final habitList = await _repository.loadHabitData(profile, selectedDate);
     return habitList;
   }
 
   void _onPageChanged(int index) {
+    final difference = index - _initialPage;
+    if (_selectedDate.add(Duration(days: difference)).isAfter(DateTime.now())) {
+      _showError('Cant view days that haven\'t occured.');
+      _pageController.jumpToPage(_initialPage);
+      return;
+    }
     setState(() {
-      final difference = index - _initialPage;
       _selectedDate = _selectedDate.add(Duration(days: difference));
       _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
     });
