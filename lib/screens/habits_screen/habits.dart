@@ -60,7 +60,8 @@ class _HabitsState extends State<Habits> {
   void _onPageChanged(int index) {
     setState(() {
       final difference = index - _initialPage;
-      _selectedDate = DateTime.now().add(Duration(days: difference));
+      _selectedDate = _selectedDate.add(Duration(days: difference));
+      _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
     });
   }
 
@@ -129,6 +130,7 @@ class _HabitsState extends State<Habits> {
           return PageView.builder(
             controller: _pageController,
             onPageChanged: _onPageChanged,
+            itemCount: null,
             itemBuilder: (context, _) {
               return ListView.builder(
                 padding: const EdgeInsets.only(bottom: 120),
