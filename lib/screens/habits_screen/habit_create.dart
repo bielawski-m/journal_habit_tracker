@@ -21,8 +21,6 @@ class _HabitCreateState extends State<HabitCreate> {
 
   String _habitType = 'repeating action';
   int _habitLength = 0;
-  bool _isWidgetable = false;
-  bool _isTimed = false;
   int _completionsGoal = 0;
   String _notificationType = 'off';
   TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 0);
@@ -53,8 +51,6 @@ class _HabitCreateState extends State<HabitCreate> {
 
     String habit_type = _habitType;
     int habit_length = _habitLength;
-    int is_widgetable = _isWidgetable ? 1 : 0;
-    int is_timed = _isTimed ? 1 : 0;
     int completions_goal = _completionsGoal;
     String notifications_type = _notificationType;
     int percentage_out_of = 0;
@@ -91,8 +87,6 @@ class _HabitCreateState extends State<HabitCreate> {
       name,
       habit_type,
       habit_length,
-      is_widgetable,
-      is_timed,
       completions_goal,
       notifications_type,
       percentage_out_of,
@@ -252,21 +246,6 @@ class _HabitCreateState extends State<HabitCreate> {
                 setState(() {
                   _habitLength = (value / 5).round() * 5;
                 });
-              },
-            ),
-
-            SwitchListTile(
-              title: const Text('Widgetable'),
-              value: _isWidgetable,
-              onChanged: (value) {
-                setState(() => _isWidgetable = value);
-              },
-            ),
-            SwitchListTile(
-              title: const Text('Timed'),
-              value: _isTimed,
-              onChanged: (value) {
-                setState(() => _isTimed = value);
               },
             ),
 

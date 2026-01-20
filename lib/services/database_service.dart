@@ -73,9 +73,7 @@ class DatabaseService {
       )''');
     await db.execute('''CREATE TABLE habit_details(
       habit_id TEXT PRIMARY KEY, 
-      is_widgetable INTEGER, 
-      is_timed INTEGER, 
-      is_archived INTEGER, 
+      in_routine INTEGER, 
       completions_goal INTEGER, 
       notifications_type TEXT, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
