@@ -36,6 +36,24 @@ class HabitEntryEditRepository {
     return journalQuestions;
   }
 
+  Future<TimeOfDay> getHabitTime(Habit habit, String date) async {
+    final db = await DatabaseService().database;
+
+    var mapQuery = await db.query(
+      'entries',
+      where: 'habit_id = ? AND entry_date = ?',
+      whereArgs: [habit.habit_id, date],
+    );
+
+    var timeString = mapQuery.first['entry_time_completed']
+        .toString(); // e.g. 18:30
+    var listOfTime = timeString.split(':');
+    final int hour = int.parse(listOfTime[0]);
+    final int minute = int.parse(listOfTime[1]);
+
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
   Future<void> createHabitEntry(
     Habit habit,
     String date,
@@ -190,6 +208,93 @@ class HabitEntryEditRepository {
     }
   }
 
+  Future<void> editHabitEntry(
+    Habit habit,
+    String date,
+    TimeOfDay time,
+    bool repeatYes,
+    TextEditingController percentageController,
+    List<TextEditingController> journalControllers,
+  ) async {
+    try {
+      final db = await DatabaseService().database;
+      String time_completed =
+          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+      String Iso8601Time = DateTime.now().toIso8601String();
+
+      await db.update(
+        'entries',
+        {
+          'entry_time_completed': time_completed,
+          'modified_timestamp': Iso8601Time,
+        },
+        where: 'habit_id = ? AND entry_date = ?',
+        whereArgs: [habit.habit_id, date],
+      );
+
+      var mapQuery = await db.rawQuery('''SELECT entries.entry_id
+      FROM entries
+      WHERE entries.habit_id = '${habit.habit_id}'
+      AND entry_date = '$date'
+''');
+      var entry_id = mapQuery.first['entry_id'].toString();
+
+      switch (habit.habit_type) {
+        case 'repeating action':
+          await _editRepeatingActionHabitEntry(
+            entry_id,
+            habit,
+            date,
+            time,
+            repeatYes,
+          );
+          break;
+
+        case 'percentage':
+          // await _editPercentageHabitEntry(
+          //   entry_id,
+          //   habit,
+          //   date,
+          //   time,
+          //   percentageController.text,
+          // );
+          break;
+
+        case 'journal':
+          // await _editJournalHabitEntry(
+          //   entry_id,
+          //   habit,
+          //   date,
+          //   time,
+          //   journalControllers,
+          // );
+          break;
+      }
+    } catch (e, st) {
+      debugPrint("error: $e");
+      debugPrint("error: ${st as String}");
+      rethrow;
+    }
+  }
+
+  Future<void> _editRepeatingActionHabitEntry(
+    String entry_id,
+    Habit habit,
+    String date,
+    TimeOfDay time,
+    bool repeatYes,
+  ) async {
+    final db = await DatabaseService().database;
+    int habit_completed = repeatYes ? 1 : 0;
+
+    await db.update(
+      'repeating_action_entries',
+      {'habit_completed': habit_completed},
+      where: 'entry_id = ?',
+      whereArgs: [entry_id],
+    );
+  }
+
   Future<bool> hasEntry(Habit habit, String date) async {
     final db = await DatabaseService().database;
     final mapQuery = await db.query(
@@ -272,5 +377,5 @@ class HabitEntryEditRepository {
   }
 }
 //TODO: mossadi gameplan
-// -> make it say edit rather than save habit when youre updating the screen 
+// -> editing habit entries
 // -> make moving between dates function
