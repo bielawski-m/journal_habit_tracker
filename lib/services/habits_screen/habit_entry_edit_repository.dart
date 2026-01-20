@@ -422,5 +422,3 @@ class HabitEntryEditRepository {
     return list;
   }
 }
-//TODO: mossadi gameplan
-// -> make moving between dates function
