@@ -17,6 +17,8 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   late Habit habit;
   late String date;
   bool _isLoading = true;
+  late bool hasEntryToday;
+  String saveText = 'Save Entry';
 
   /// UI-only state
   late bool _repeatYes = true;
@@ -34,7 +36,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   Future<void> _initialiseVariables() async {
     habit = widget.habit;
     date = widget.date;
-    bool hasEntryToday = await _repository.hasEntry(habit, date);
+    hasEntryToday = await _repository.hasEntry(habit, date);
 
     if (habit.habit_type == 'percentage') {
       percentageOutOf = await _repository.getPercentageOutOf(habit);
@@ -45,23 +47,31 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
       }
     }
 
-    if (hasEntryToday && habit.habit_type == 'repeating action') {
-      _repeatYes = await _repository.getRepeatingActionHabitCompletion(
-        habit,
-        date,
-      );
-    }
+    if (hasEntryToday) {
+      saveText = 'Edit Entry';
 
-    if (hasEntryToday && habit.habit_type == 'percentage') {
-      _percentageController.text = await _repository.getPercentageCompletion(
-        habit,
-        date,
-      );
-    }
+      switch (habit.habit_type) {
+        case 'repeating action':
+          _repeatYes = await _repository.getRepeatingActionHabitCompletion(
+            habit,
+            date,
+          );
+          break;
 
-    if (hasEntryToday && habit.habit_type == 'journal') {
-      //TODO: continue here ^_^ -> write the code 4 dis
-      _journalControllers = await _repository.getJournalCompletion(habit, date);
+        case 'percentage':
+          _percentageController.text = await _repository
+              .getPercentageCompletion(habit, date);
+          break;
+
+        case 'journal':
+          _journalControllers = await _repository.getJournalCompletion(
+            habit,
+            date,
+          );
+          break;
+      }
+
+      _selectedTime = await _repository.getHabitTime(habit, date);
     }
 
     if (mounted) {
@@ -84,14 +94,25 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
     //if selectedTime = now, then makes it the current time
     final TimeOfDay time;
     time = _selectedTime ?? TimeOfDay.fromDateTime(DateTime.now());
-    await _repository.createHabitEntry(
-      habit,
-      date,
-      time,
-      _repeatYes,
-      _percentageController,
-      _journalControllers,
-    );
+    if (hasEntryToday) {
+      await _repository.editHabitEntry(
+        habit,
+        date,
+        time,
+        _repeatYes,
+        _percentageController,
+        _journalControllers,
+      );
+    } else {
+      await _repository.createHabitEntry(
+        habit,
+        date,
+        time,
+        _repeatYes,
+        _percentageController,
+        _journalControllers,
+      );
+    }
     if (mounted) {
       Navigator.pop(context, true);
     }
@@ -302,7 +323,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
                   onPressed: () {
                     createHabitEntry();
                   },
-                  child: const Text('Save Entry'),
+                  child: Text(saveText),
                 ),
               ),
             ],
