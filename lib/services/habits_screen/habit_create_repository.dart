@@ -18,8 +18,6 @@ class HabitCreateRepository {
     String name,
     String habit_type,
     int habit_length,
-    int is_widgetable,
-    int is_timed,
     int completions_goal,
     String notifications_type,
     int percentage_out_of,
@@ -52,9 +50,7 @@ class HabitCreateRepository {
       // create habit_details
       var newHabitDetails = Habit_Detail(
         habit_id: uuidString,
-        is_widgetable: is_widgetable,
-        is_timed: is_timed,
-        is_archived: 0,
+        in_routine: 0,
         completions_goal: completions_goal,
         notifications_type: notifications_type,
       );
