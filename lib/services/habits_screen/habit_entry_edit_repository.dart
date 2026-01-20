@@ -245,29 +245,26 @@ class HabitEntryEditRepository {
             entry_id,
             habit,
             date,
-            time,
             repeatYes,
           );
           break;
 
         case 'percentage':
-          // await _editPercentageHabitEntry(
-          //   entry_id,
-          //   habit,
-          //   date,
-          //   time,
-          //   percentageController.text,
-          // );
+          await _editPercentageHabitEntry(
+            entry_id,
+            habit,
+            date,
+            percentageController.text,
+          );
           break;
 
         case 'journal':
-          // await _editJournalHabitEntry(
-          //   entry_id,
-          //   habit,
-          //   date,
-          //   time,
-          //   journalControllers,
-          // );
+          await _editJournalHabitEntry(
+            entry_id,
+            habit,
+            date,
+            journalControllers,
+          );
           break;
       }
     } catch (e, st) {
@@ -281,7 +278,6 @@ class HabitEntryEditRepository {
     String entry_id,
     Habit habit,
     String date,
-    TimeOfDay time,
     bool repeatYes,
   ) async {
     final db = await DatabaseService().database;
@@ -293,6 +289,56 @@ class HabitEntryEditRepository {
       where: 'entry_id = ?',
       whereArgs: [entry_id],
     );
+  }
+
+  Future<void> _editPercentageHabitEntry(
+    String entry_id,
+    Habit habit,
+    String date,
+    String percentageString,
+  ) async {
+    final db = await DatabaseService().database;
+    final percentage = int.parse(percentageString);
+
+    await db.update(
+      'percentage_habit_entries',
+      {'percentage_completed': percentage},
+      where: 'entry_id = ?',
+      whereArgs: [entry_id],
+    );
+  }
+
+  Future<void> _editJournalHabitEntry(
+    String entry_id,
+    Habit habit,
+    String date,
+    List<TextEditingController> journalControllers,
+  ) async {
+    final db = await DatabaseService().database;
+
+    //v3
+    //get every question_id and place them into List<String>
+    // iterate through the list of strings and replace response_text with journalControllres[i].text;
+    List<String> question_ids = [];
+    var mapQueryQuestionIds = await db.query(
+      'journal_habit_questions',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+      orderBy: 'question_order ASC',
+    );
+    for (int i = 0; i < mapQueryQuestionIds.length; i++) {
+      question_ids.add(mapQueryQuestionIds[i]['question_id'].toString());
+    }
+
+    for (int i = 0; i < journalControllers.length; i++) {
+      String response_text = journalControllers[i].text;
+      await db.update(
+        'journal_question_entries',
+        {'response_text': response_text},
+        where: 'entry_id = ? AND question_id = ?',
+        whereArgs: [entry_id, question_ids[i]],
+      );
+    }
   }
 
   Future<bool> hasEntry(Habit habit, String date) async {
@@ -377,5 +423,4 @@ class HabitEntryEditRepository {
   }
 }
 //TODO: mossadi gameplan
-// -> editing habit entries
 // -> make moving between dates function
