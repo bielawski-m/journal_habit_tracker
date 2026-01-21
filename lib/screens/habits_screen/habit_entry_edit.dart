@@ -64,7 +64,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
           break;
 
         case 'journal':
-          _journalControllers = await _repository.getJournalCompletion(
+          _journalControllers = await _repository.getJournalResponses(
             habit,
             date,
           );
