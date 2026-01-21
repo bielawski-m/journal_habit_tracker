@@ -70,6 +70,7 @@ class _HabitCreateState extends State<HabitCreate> {
         _showError('Journal questions selected are not valid');
         return;
       }
+
       questions = _journalQuestions;
     }
     if (notifications_type == 'manual') {
@@ -95,6 +96,20 @@ class _HabitCreateState extends State<HabitCreate> {
       selected_days,
     );
     Navigator.of(context).pop(true);
+  }
+
+  Future<void> _addJournalQuestion() async {
+    // checks if text isn't empty, isn't already in list
+    if (_journalQuestionController.text.isNotEmpty &&
+        !_journalQuestions.contains(_journalQuestionController.text)) {
+      setState(() {
+        _journalQuestions.add(_journalQuestionController.text);
+        _journalQuestionController.clear();
+      });
+    } else {
+      _showError('Invalid Journal Question Input.');
+      return;
+    }
   }
 
   @override
@@ -217,14 +232,7 @@ class _HabitCreateState extends State<HabitCreate> {
                   IconButton(
                     icon: const Icon(Icons.add),
                     onPressed: () {
-                      if (_journalQuestionController.text.isNotEmpty) {
-                        setState(() {
-                          _journalQuestions.add(
-                            _journalQuestionController.text,
-                          );
-                          _journalQuestionController.clear();
-                        });
-                      }
+                      _addJournalQuestion();
                     },
                   ),
                 ],
