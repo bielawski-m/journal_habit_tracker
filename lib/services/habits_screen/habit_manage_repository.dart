@@ -46,4 +46,14 @@ class HabitManageRepository {
     notificationType = (mapQuery.first['notifications_type'].toString());
     return notificationType;
   }
+
+  Future<void> deleteHabit(Habit habit) async {
+    final db = await DatabaseService().database;
+
+    await db.delete(
+      'habits',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+  }
 }

@@ -68,7 +68,22 @@ class _HabitManageState extends State<HabitManage> {
 
   List<String> _journalQuestions = [];
 
-  void _initialiseVariables() async {
+  Future<void> _deleteHabit() async {
+    final deleted = await showDialog(
+      context: context,
+      builder: (_) => const AreYouSure(
+        'This will permanently delete this habit and entries involving it.',
+      ),
+    );
+    if (deleted == true) {
+      await _repository.deleteHabit(habit);
+      if (mounted) {
+        Navigator.pop(context, true);
+      }
+    }
+  }
+
+  Future<void> _initialiseVariables() async {
     habit = widget.habit;
     _nameController.text = habit.name;
     _habitType = habit.habit_type;
@@ -112,13 +127,8 @@ class _HabitManageState extends State<HabitManage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => const AreYouSure(
-                  'This will permanently delete this habit.',
-                ),
-              );
+            onPressed: () async {
+              await _deleteHabit();
             },
           ),
         ],
