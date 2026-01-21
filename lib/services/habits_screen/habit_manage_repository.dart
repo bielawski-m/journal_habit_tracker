@@ -47,6 +47,7 @@ class HabitManageRepository {
     return notificationType;
   }
 
+  //TODO: check if this deletes all the appropriate tables
   Future<void> deleteHabit(Habit habit) async {
     final db = await DatabaseService().database;
 
