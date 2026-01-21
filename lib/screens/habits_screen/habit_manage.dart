@@ -1,7 +1,3 @@
-//TODO: make deleting habit work and check if it correctly recursively deletes all else
-//TODO: make saving habit changes work
-//-> TODO: make it warn user if it will cause damage to things like analytics
-
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_manage_repository.dart';
@@ -68,6 +64,9 @@ class _HabitManageState extends State<HabitManage> {
 
   List<String> _journalQuestions = [];
 
+  TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 0);
+  final Set<String> _selectedDays = {};
+
   Future<void> _deleteHabit() async {
     final deleted = await showDialog(
       context: context,
@@ -81,6 +80,12 @@ class _HabitManageState extends State<HabitManage> {
         Navigator.pop(context, true);
       }
     }
+  }
+
+  void _showError(String text) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
   }
 
   Future<void> _initialiseVariables() async {
@@ -110,6 +115,64 @@ class _HabitManageState extends State<HabitManage> {
         break;
     }
     setState(() {});
+  }
+
+  Future<void> _onHabitChangesSaved() async {
+    //TODO: saving habits - this is from create habit screen so change if appropriate
+    //-> if changing something in the habit is likely to result in an error then warn user.
+    String name = _nameController.text;
+    if (name.isEmpty) {
+      _showError('Name cannot be empty');
+      return;
+    }
+
+    // String habit_type = _habitType;
+    // int habit_length = _habitLength;
+    // int completions_goal = _completionsGoal;
+    // String notifications_type = _notificationType;
+    // int percentage_out_of = 0;
+    // List<String> questions = [];
+    // int selected_time_in_min = 0;
+    // List<String> selected_days = [];
+    // if (habit_type == 'percentage') {
+    //   if (int.tryParse(_percentageController.text) == null ||
+    //       _percentageController.text == '0') {
+    //     _showError('Percentage selected is not valid.');
+    //     return;
+    //   }
+    //   percentage_out_of = int.parse(_percentageController.text);
+    // }
+    // if (habit_type == 'journal') {
+    //   if (_journalQuestions.isEmpty) {
+    //     _showError('Journal questions selected are not valid');
+    //     return;
+    //   }
+
+    //   questions = _journalQuestions;
+    // }
+    // if (notifications_type == 'manual') {
+    //   if (_selectedDays.isEmpty) {
+    //     _showError('Cannot set notifications with no days');
+    //     return;
+    //   }
+    //   int hours = _selectedTime.hour;
+    //   int minutes = _selectedTime.minute;
+    //   selected_time_in_min = (hours * 60) + minutes;
+    //   selected_days = _selectedDays.toList();
+    // }
+    // _repository.createHabit(
+    //   profile,
+    //   name,
+    //   habit_type,
+    //   habit_length,
+    //   completions_goal,
+    //   notifications_type,
+    //   percentage_out_of,
+    //   questions,
+    //   selected_time_in_min,
+    //   selected_days,
+    // );
+    // Navigator.of(context).pop(true);
   }
 
   @override
@@ -285,6 +348,44 @@ class _HabitManageState extends State<HabitManage> {
             ],
             onChanged: (v) => setState(() => _notificationType = v!),
           ),
+
+          if (_notificationType == 'manual') ...[
+            const SizedBox(height: 16),
+            ListTile(
+              title: const Text('Time of Day'),
+              trailing: Text(_selectedTime.format(context)),
+              onTap: () async {
+                final time = await showTimePicker(
+                  context: context,
+                  initialTime: _selectedTime,
+                );
+                if (time != null) {
+                  setState(() => _selectedTime = time);
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                  .map(
+                    (day) => FilterChip(
+                      label: Text(day),
+                      selected: _selectedDays.contains(day),
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedDays.add(day);
+                          } else {
+                            _selectedDays.remove(day);
+                          }
+                        });
+                      },
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
 
           const SizedBox(height: 32),
           SizedBox(
