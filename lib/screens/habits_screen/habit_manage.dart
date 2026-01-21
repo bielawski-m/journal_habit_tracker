@@ -1,10 +1,11 @@
-//TODO: load in data about habit
 //TODO: make deleting habit work and check if it correctly recursively deletes all else
 //TODO: make saving habit changes work
 //-> TODO: make it warn user if it will cause damage to things like analytics
 
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
+import 'package:habit_journal_tracker/services/habits_screen/habit_manage_repository.dart';
+import 'package:habit_journal_tracker/services/habits_screen/habit_entry_edit_repository.dart';
 
 /// =====================
 /// REUSABLE CONFIRMATION POPUP (UI ONLY)
@@ -53,17 +54,54 @@ class HabitManage extends StatefulWidget {
 }
 
 class _HabitManageState extends State<HabitManage> {
+  final HabitManageRepository _repository = HabitManageRepository();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _percentageController = TextEditingController();
   final TextEditingController _journalQuestionController =
       TextEditingController();
 
+  late Habit habit;
   String _habitType = 'repeating action';
   int _habitLength = 0;
   int _completionsGoal = 0;
   String _notificationType = 'off';
 
-  final List<String> _journalQuestions = [];
+  List<String> _journalQuestions = [];
+
+  void _initialiseVariables() async {
+    habit = widget.habit;
+    _nameController.text = habit.name;
+    _habitType = habit.habit_type;
+    _habitLength = await _repository.getHabitLength(habit);
+    _completionsGoal = await _repository.getHabitCompletionsGoal(habit);
+    _notificationType = await _repository.getNotificationType(habit);
+
+    switch (_habitType) {
+      case 'repeating action':
+        break;
+
+      case 'percentage':
+        // get percentage
+        _percentageController.text =
+            (await HabitEntryEditRepository().getPercentageOutOf(
+              habit,
+            )).toString();
+        break;
+
+      case 'journal':
+        // get journal
+        _journalQuestions = await HabitEntryEditRepository()
+            .getJournalQuestions(habit);
+        break;
+    }
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    _initialiseVariables();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +146,7 @@ class _HabitManageState extends State<HabitManage> {
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: _habitType,
+            initialValue: _habitType,
             items: const [
               DropdownMenuItem(
                 value: 'repeating action',
