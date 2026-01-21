@@ -394,7 +394,7 @@ class HabitEntryEditRepository {
     return mapQueryValue.toString();
   }
 
-  Future<List<TextEditingController>> getJournalCompletion(
+  Future<List<TextEditingController>> getJournalResponses(
     Habit habit,
     String date,
   ) async {
