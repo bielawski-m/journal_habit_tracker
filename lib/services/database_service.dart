@@ -59,13 +59,6 @@ class DatabaseService {
       modified_timestamp TEXT, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )''');
-    await db.execute('''CREATE TABLE entry_attachments(
-      attachment_id TEXT PRIMARY KEY, 
-      entry_id TEXT, 
-      attachment_type TEXT, 
-      attachment_url TEXT, 
-      FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE
-      )''');
     await db.execute('''CREATE TABLE google_calendar_habits(
       habit_id TEXT PRIMARY KEY, 
       calendar_task_id TEXT, 
