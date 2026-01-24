@@ -118,61 +118,82 @@ class _HabitManageState extends State<HabitManage> {
   }
 
   Future<void> _onHabitChangesSaved() async {
-    //TODO: saving habits - this is from create habit screen so change if appropriate
-    //-> if changing something in the habit is likely to result in an error then warn user.
     String name = _nameController.text;
     if (name.isEmpty) {
       _showError('Name cannot be empty');
       return;
     }
 
-    // String habit_type = _habitType;
-    // int habit_length = _habitLength;
-    // int completions_goal = _completionsGoal;
-    // String notifications_type = _notificationType;
-    // int percentage_out_of = 0;
-    // List<String> questions = [];
-    // int selected_time_in_min = 0;
-    // List<String> selected_days = [];
-    // if (habit_type == 'percentage') {
-    //   if (int.tryParse(_percentageController.text) == null ||
-    //       _percentageController.text == '0') {
-    //     _showError('Percentage selected is not valid.');
-    //     return;
-    //   }
-    //   percentage_out_of = int.parse(_percentageController.text);
-    // }
-    // if (habit_type == 'journal') {
-    //   if (_journalQuestions.isEmpty) {
-    //     _showError('Journal questions selected are not valid');
-    //     return;
-    //   }
+    String habit_type = _habitType;
+    int habit_length = _habitLength;
+    int completions_goal = _completionsGoal;
+    String notifications_type = _notificationType;
+    int percentage_out_of = 0;
+    List<String> questions = [];
+    int manual_notification_selected_time_in_min = 0;
+    List<String> manual_notification_selected_days = [];
 
-    //   questions = _journalQuestions;
-    // }
-    // if (notifications_type == 'manual') {
-    //   if (_selectedDays.isEmpty) {
-    //     _showError('Cannot set notifications with no days');
-    //     return;
-    //   }
-    //   int hours = _selectedTime.hour;
-    //   int minutes = _selectedTime.minute;
-    //   selected_time_in_min = (hours * 60) + minutes;
-    //   selected_days = _selectedDays.toList();
-    // }
-    // _repository.createHabit(
-    //   profile,
-    //   name,
-    //   habit_type,
-    //   habit_length,
-    //   completions_goal,
-    //   notifications_type,
-    //   percentage_out_of,
-    //   questions,
-    //   selected_time_in_min,
-    //   selected_days,
-    // );
-    // Navigator.of(context).pop(true);
+    if (habit_type == 'percentage') {
+      if (int.tryParse(_percentageController.text) == null ||
+          _percentageController.text == '0') {
+        _showError('Percentage selected is not valid.');
+        return;
+      }
+      percentage_out_of = int.parse(_percentageController.text);
+    }
+    if (habit_type == 'journal') {
+      if (_journalQuestions.isEmpty) {
+        _showError('Journal questions selected are not valid');
+        return;
+      }
+
+      questions = _journalQuestions;
+    }
+    if (notifications_type == 'manual') {
+      if (_selectedDays.isEmpty) {
+        _showError('Cannot set notifications with no days');
+        return;
+      }
+      int hours = _selectedTime.hour;
+      int minutes = _selectedTime.minute;
+      manual_notification_selected_time_in_min = (hours * 60) + minutes;
+      manual_notification_selected_days = _selectedDays.toList();
+    }
+
+    if (await _repository.requiresWarning(
+      habit,
+      habit_type,
+      completions_goal,
+      percentage_out_of,
+      questions,
+    )) {
+      if (mounted) {
+        final confirmed = await showDialog(
+          context: context,
+          builder: (_) => const AreYouSure(
+            'The changes made to this habit require that all previous entries for this habit are deleted in order to maintain data integrity.',
+          ),
+        );
+
+        if (confirmed == false) {
+          return;
+        }
+      }
+    }
+
+    _repository.updateHabit(
+      habit,
+      name,
+      habit_type,
+      habit_length,
+      completions_goal,
+      notifications_type,
+      percentage_out_of,
+      questions,
+      manual_notification_selected_time_in_min,
+      manual_notification_selected_days,
+    );
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -391,7 +412,9 @@ class _HabitManageState extends State<HabitManage> {
           SizedBox(
             height: 48,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                _onHabitChangesSaved();
+              },
               child: const Text('Save Changes'),
             ),
           ),
