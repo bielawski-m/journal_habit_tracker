@@ -31,8 +31,6 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   late int percentageOutOf;
   late List<String> journalQuestions = [];
 
-  //TODO: if there is an entry today, make it say 'edit entry' and upate the entries rather than make a new one
-
   Future<void> _initialiseVariables() async {
     habit = widget.habit;
     date = widget.date;
