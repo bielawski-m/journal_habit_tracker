@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
+import 'package:habit_journal_tracker/models/journal_habit_question.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
+import 'package:habit_journal_tracker/services/habits_screen/habit_create_repository.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 class HabitManageRepository {
   Future<int> getHabitLength(Habit habit) async {
@@ -114,7 +117,7 @@ class HabitManageRepository {
           break;
 
         case 'journal':
-          // TODO: _updateJournalHabit(habit, questions);
+          _updateJournalHabit(habit, questions);
           break;
       }
 
@@ -123,6 +126,10 @@ class HabitManageRepository {
           notifications_type) {
         // TODO: _updateNotificationsType(habit, notifications_type);
       }
+      //habit type changes
+      //completions goal changes
+      //percentage_out_of changes
+      //questions change (different amount OR not the same text)
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -135,6 +142,7 @@ class HabitManageRepository {
     int percentage_out_of,
   ) async {
     final db = await DatabaseService().database;
+    //TODO: delete then remake
 
     await db.update(
       'percentage_habit_details',
@@ -142,6 +150,18 @@ class HabitManageRepository {
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
+  }
+
+  Future<void> _updateJournalHabit(Habit habit, List<String> questions) async {
+    final db = await DatabaseService().database;
+
+    await db.delete(
+      'journal_habit_questions',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+
+    // delete journal_habit_questions then remake
   }
 
   Future<bool> requiresWarning(
@@ -203,3 +223,9 @@ class HabitManageRepository {
     return false;
   }
 }
+
+//GAMEPLAN
+// make it so that percentage habit questions delete all the questions then remake them
+// at the end of the updateHabit function there are a few comments - check on whether they're all accounted for
+//  (e.g. if you were to change habit from journal to repeating_action then all questions need to be removed)
+// -> this idea is also after the original AreYouSure use in habit_manage, check that out and decide whether good idea
