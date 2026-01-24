@@ -175,7 +175,9 @@ class _HabitManageState extends State<HabitManage> {
           ),
         );
 
-        if (confirmed == false) {
+        if (confirmed == true) {
+          //TODO: deleting all habit entries
+        } else {
           return;
         }
       }
