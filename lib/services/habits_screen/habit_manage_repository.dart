@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
+import 'package:sqflite/sqflite.dart';
 
 class HabitManageRepository {
   Future<int> getHabitLength(Habit habit) async {
@@ -47,7 +49,6 @@ class HabitManageRepository {
     return notificationType;
   }
 
-  //TODO: check if this deletes all the appropriate tables
   Future<void> deleteHabit(Habit habit) async {
     final db = await DatabaseService().database;
 
@@ -56,5 +57,149 @@ class HabitManageRepository {
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
+  }
+
+  Future<void> updateHabit(
+    Habit habit,
+    String name,
+    String habit_type,
+    int habit_length,
+    int completions_goal,
+    String notifications_type,
+    int percentage_out_of,
+    List<String> questions,
+    int selected_time_in_min,
+    List<String> selected_days,
+  ) async {
+    String Iso8601Time = DateTime.now().toIso8601String();
+
+    try {
+      final db = await DatabaseService().database;
+
+      // getting notifications_type to later detect if change was made to it
+      var notificationsTypeMapQuery = await db.query(
+        'habit_details',
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+        columns: ['notifications_type'],
+      );
+
+      await db.update(
+        'habits',
+        {
+          'name': name,
+          'habit_type': habit_type,
+          'habit_length': habit_length,
+          'modified_timestamp': Iso8601Time,
+        },
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+      );
+      await db.update(
+        'habit_details',
+        {
+          'completions_goal': completions_goal,
+          'notifications_type': notifications_type,
+        },
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+      );
+
+      switch (habit.habit_type) {
+        case 'repeating_action':
+          break;
+
+        case 'percentage':
+          _updatePercentageHabit(habit, percentage_out_of);
+          break;
+
+        case 'journal':
+          // TODO: _updateJournalHabit(habit, questions);
+          break;
+      }
+
+      // if the notifications_type has changed
+      if (notificationsTypeMapQuery.first['notifications_type'] !=
+          notifications_type) {
+        // TODO: _updateNotificationsType(habit, notifications_type);
+      }
+    } catch (e, st) {
+      debugPrint("error: $e");
+      debugPrint("error: ${st as String}");
+      rethrow;
+    }
+  }
+
+  Future<void> _updatePercentageHabit(
+    Habit habit,
+    int percentage_out_of,
+  ) async {
+    final db = await DatabaseService().database;
+
+    await db.update(
+      'percentage_habit_details',
+      {'percentage_out_of': percentage_out_of},
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+  }
+
+  Future<bool> requiresWarning(
+    Habit habit,
+    String habit_type,
+    int completions_goal,
+    int percentage_out_of,
+    List<String> questions,
+  ) async {
+    final db = await DatabaseService().database;
+
+    //habit type changes
+    if (habit.habit_type != habit_type) {
+      return true;
+    }
+
+    //completions goal changes
+    var habitDetailsMapQuery = await db.query(
+      'habit_details',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+
+    if (habitDetailsMapQuery.first['completions_goal'] != completions_goal) {
+      return true;
+    }
+
+    //percentage_out_of changes
+    if (habit_type == 'percentage') {
+      var percentageHabitDetailsMapQuery = await db.query(
+        'percentage_habit_details',
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+      );
+      if (percentageHabitDetailsMapQuery.first['percentage_out_of'] !=
+          percentage_out_of) {
+        return true;
+      }
+    }
+
+    //questions change (different amount OR not the same text)
+    if (habit_type == 'journal') {
+      var journalHabitQuestionsMapQuery = await db.query(
+        'journal_habit_questions',
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+        orderBy: 'question_order ASC',
+      );
+      if (journalHabitQuestionsMapQuery.length != questions.length) {
+        return true;
+      }
+      for (int i = 0; i < questions.length; i++) {
+        if (journalHabitQuestionsMapQuery[i]['question_text'] != questions[i]) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 }
