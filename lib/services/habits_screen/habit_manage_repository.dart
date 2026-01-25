@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
-import 'package:habit_journal_tracker/models/journal_habit_question.dart';
+import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_create_repository.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:uuid/uuid.dart';
+import 'package:habit_journal_tracker/services/notification_service.dart';
 
 class HabitManageRepository {
   Future<int> getHabitLength(Habit habit) async {
@@ -79,6 +77,37 @@ class HabitManageRepository {
     try {
       final db = await DatabaseService().database;
 
+      if (habit.habit_type != habit_type) {
+        var profileMap = await db.rawQuery('''SELECT profiles.*
+        FROM habits, profiles
+        WHERE profiles.profile_id = habits.profile_id
+        AND habits.habit_id = '${habit.habit_id}' 
+        ''');
+
+        var profile = Profile.fromMap(profileMap.first);
+
+        await db.delete(
+          'habits',
+          where: 'habit_id = ?',
+          whereArgs: [habit.habit_id],
+        );
+
+        await HabitCreateRepository().createHabit(
+          profile,
+          name,
+          habit_type,
+          habit_length,
+          completions_goal,
+          notifications_type,
+          percentage_out_of,
+          questions,
+          selected_time_in_min,
+          selected_days,
+        );
+
+        return;
+      }
+
       // getting notifications_type to later detect if change was made to it
       var notificationsTypeMapQuery = await db.query(
         'habit_details',
@@ -113,23 +142,25 @@ class HabitManageRepository {
           break;
 
         case 'percentage':
-          _updatePercentageHabit(habit, percentage_out_of);
+          await _updatePercentageHabit(habit, percentage_out_of);
           break;
 
         case 'journal':
-          _updateJournalHabit(habit, questions);
+          await _updateJournalHabit(habit, questions);
           break;
       }
 
       // if the notifications_type has changed
-      if (notificationsTypeMapQuery.first['notifications_type'] !=
-          notifications_type) {
-        // TODO: _updateNotificationsType(habit, notifications_type);
-      }
-      //habit type changes
-      //completions goal changes
-      //percentage_out_of changes
-      //questions change (different amount OR not the same text)
+      var oldNotificationsType =
+          notificationsTypeMapQuery.first['notifications_type'];
+      await _updateNotificationsType(
+        habit,
+        name,
+        oldNotificationsType as String,
+        notifications_type,
+        selected_days,
+        selected_time_in_min,
+      );
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -142,13 +173,16 @@ class HabitManageRepository {
     int percentage_out_of,
   ) async {
     final db = await DatabaseService().database;
-    //TODO: delete then remake
 
-    await db.update(
+    await db.delete(
       'percentage_habit_details',
-      {'percentage_out_of': percentage_out_of},
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
+    );
+
+    await HabitCreateRepository().createPercentageDetails(
+      habit.habit_id,
+      percentage_out_of,
     );
   }
 
@@ -161,7 +195,11 @@ class HabitManageRepository {
       whereArgs: [habit.habit_id],
     );
 
-    // delete journal_habit_questions then remake
+    await HabitCreateRepository().createJournalDetails(
+      habit.habit_id,
+      questions,
+      questions.length - 1,
+    );
   }
 
   Future<bool> requiresWarning(
@@ -222,10 +260,130 @@ class HabitManageRepository {
 
     return false;
   }
-}
 
-//GAMEPLAN
-// make it so that percentage habit questions delete all the questions then remake them
-// at the end of the updateHabit function there are a few comments - check on whether they're all accounted for
-//  (e.g. if you were to change habit from journal to repeating_action then all questions need to be removed)
-// -> this idea is also after the original AreYouSure use in habit_manage, check that out and decide whether good idea
+  Future<void> _updateNotificationsType(
+    Habit habit,
+    String name,
+    String oldNotificationsType,
+    String notifications_type,
+    List<String> selected_days,
+    int selected_time_in_min,
+  ) async {
+    final db = await DatabaseService().database;
+    // deleting old notif types
+    switch (oldNotificationsType) {
+      case 'off':
+        break;
+      case 'manual':
+        await _deleteManualNotifications(habit);
+        break;
+      case 'automatic':
+        //TODO: fix when automatic notifs implemented
+        break;
+    }
+
+    // getting whether the profile is private for creating notification types
+    var profilesMapQuery = await db.rawQuery('''SELECT profiles.is_private
+    FROM profiles, habits
+    WHERE profiles.profile_id = habits.profile_id
+    AND habits.habit_id = '${habit.habit_id}'
+    ''');
+
+    bool isPrivate =
+        int.parse(profilesMapQuery.first['is_private'].toString()) == 1;
+
+    // creating new notif types
+    switch (notifications_type) {
+      case 'off':
+        break;
+      case 'manual':
+        await HabitCreateRepository().createManualNotifications(
+          isPrivate,
+          name,
+          habit.habit_id,
+          selected_time_in_min,
+          selected_days,
+        );
+        break;
+      case 'automatic':
+        await HabitCreateRepository().createAutomaticNotifications(
+          isPrivate,
+          name,
+          habit.habit_id,
+        );
+        break;
+    }
+  }
+
+  Future<void> _deleteManualNotifications(Habit habit) async {
+    final db = await DatabaseService().database;
+
+    var mapQuery = await db.rawQuery(
+      '''SELECT manual_notification_days.notification_service_id
+    FROM manual_notification_days, manual_notifications
+    WHERE manual_notification_days.notification_id = manual_notifications.notification_id
+    AND manual_notifications.habit_id = '${habit.habit_id}'
+    ''',
+    );
+
+    for (int i = 0; i < mapQuery.length; i++) {
+      int id = int.parse(mapQuery[i]['notification_service_id'].toString());
+
+      await NotificationService().deleteNotificationId(id: id);
+    }
+
+    await db.delete(
+      'manual_notifications',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+  }
+
+  Future<void> deleteEntries(Habit habit) async {
+    final db = await DatabaseService().database;
+
+    await db.delete(
+      'entries',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+  }
+
+  Future<TimeOfDay> getSelectedTime(Habit habit) async {
+    final db = await DatabaseService().database;
+
+    final mapQuery = await db.query(
+      columns: ['time_of_day'],
+      'manual_notifications',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+
+    final int time_of_day_in_min = int.parse(
+      mapQuery.first['time_of_day'].toString(),
+    );
+
+    final int hour = time_of_day_in_min ~/ 60;
+    final int minute = time_of_day_in_min % 60;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  Future<List<String>> getSelectedDays(Habit habit) async {
+    final db = await DatabaseService().database;
+    List<String> days = [];
+
+    final mapQuery = await db.rawQuery(
+      '''SELECT manual_notification_days.day_of_week
+    FROM manual_notifications, manual_notification_days
+    WHERE manual_notifications.notification_id = manual_notification_days.notification_id
+    AND manual_notifications.habit_id = '${habit.habit_id}'
+    ''',
+    );
+
+    for (int i = 0; i < mapQuery.length; i++) {
+      days.add(mapQuery[i]['day_of_week'].toString());
+    }
+
+    return days;
+  }
+}
