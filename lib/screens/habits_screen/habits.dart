@@ -111,8 +111,9 @@ class _HabitsState extends State<Habits> {
         context,
       ).push(MaterialPageRoute(builder: (_) => HabitManage(habit)));
       if (entryUpdated == true) {
-        _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
-        setState(() {});
+        setState(() {
+          _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+        });
       }
     }
   }
