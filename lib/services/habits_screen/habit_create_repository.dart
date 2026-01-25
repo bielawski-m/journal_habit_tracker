@@ -64,11 +64,11 @@ class HabitCreateRepository {
           break;
 
         case 'percentage':
-          await _createPercentageDetails(uuidString, percentage_out_of);
+          await createPercentageDetails(uuidString, percentage_out_of);
           break;
 
         case 'journal':
-          await _createJournalDetails(
+          await createJournalDetails(
             uuidString,
             questions,
             questions.length - 1,
@@ -80,17 +80,22 @@ class HabitCreateRepository {
             'habit_type not repeating action, percentage or journal',
           );
       }
+      bool profile_is_private = profile.is_private == 1;
       switch (notifications_type) {
         case 'off':
           break;
 
         case 'automatic':
-          await _createAutomaticNotifications(profile, name, uuidString);
+          await createAutomaticNotifications(
+            profile_is_private,
+            name,
+            uuidString,
+          );
           break;
 
         case 'manual':
-          await _createManualNotifications(
-            profile,
+          await createManualNotifications(
+            profile_is_private,
             name,
             uuidString,
             selected_time_in_min,
@@ -108,16 +113,16 @@ class HabitCreateRepository {
     }
   }
 
-  Future<void> _createAutomaticNotifications(
-    Profile profile,
+  Future<void> createAutomaticNotifications(
+    bool profile_is_private,
     String name,
     String habit_id,
   ) async {
     //TODO: set up automatic notifications (essentially make an empty daily manual notification then progressively change it day by day from data gained - first need to complete hatching off habits tho)
   }
 
-  Future<void> _createManualNotifications(
-    Profile profile,
+  Future<void> createManualNotifications(
+    bool profile_is_private,
     String name,
     String habit_id,
     int selected_time_in_min,
@@ -172,7 +177,7 @@ class HabitCreateRepository {
     }
 
     _createSystemManualNotification(
-      profile,
+      profile_is_private,
       name,
       selected_days,
       selected_time_in_min,
@@ -181,7 +186,7 @@ class HabitCreateRepository {
   }
 
   Future<void> _createSystemManualNotification(
-    Profile profile,
+    bool profile_is_private,
     String name,
     List<String> selected_days,
     int selected_time_in_min,
@@ -233,7 +238,6 @@ class HabitCreateRepository {
       }
       final int daysUntilNextWeekday = (nextWeekday - now.weekday + 7) % 7;
       final date = now.add(Duration(days: daysUntilNextWeekday));
-      debugPrint(date.toString());
       // feed into NotificationService(),schedule_notification_day
       String title = '';
       String body = '';
@@ -243,7 +247,7 @@ class HabitCreateRepository {
       int month = date.month;
       int day = date.day;
       // if private, title should not reflect habit
-      if (profile.is_private == 0) {
+      if (profile_is_private == false) {
         title = '\'$name\' habit starts now!';
       } else {
         title = 'A private habit starts now!';
@@ -264,7 +268,7 @@ class HabitCreateRepository {
     }
   }
 
-  Future<void> _createPercentageDetails(
+  Future<void> createPercentageDetails(
     String habit_id,
     int percentage_out_of,
   ) async {
@@ -286,7 +290,7 @@ class HabitCreateRepository {
     }
   }
 
-  Future<void> _createJournalDetails(
+  Future<void> createJournalDetails(
     String habit_id,
     List<String> questions,
     int question_amount,
@@ -314,6 +318,6 @@ class HabitCreateRepository {
       debugPrint("error: ${st as String}");
       rethrow;
     }
-    _createJournalDetails(habit_id, questions, question_amount - 1);
+    createJournalDetails(habit_id, questions, question_amount - 1);
   }
 }
