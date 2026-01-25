@@ -89,9 +89,9 @@ class DatabaseService {
     await db.execute('''CREATE TABLE manual_notifications(
       notification_id TEXT PRIMARY KEY, 
       habit_id TEXT, 
-      time_of_day INTEGER,
+      time_of_day INTEGER, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
-      )''');
+      )'''); //here, the time_of_day is used in minutes
     await db.execute('''CREATE TABLE manual_notification_days(
       notification_day_id TEXT PRIMARY KEY,
       notification_id TEXT,
