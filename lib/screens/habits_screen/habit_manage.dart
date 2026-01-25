@@ -65,7 +65,7 @@ class _HabitManageState extends State<HabitManage> {
   List<String> _journalQuestions = [];
 
   TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 0);
-  final Set<String> _selectedDays = {};
+  List<String> _selectedDays = [];
 
   Future<void> _deleteHabit() async {
     final deleted = await showDialog(
@@ -95,6 +95,11 @@ class _HabitManageState extends State<HabitManage> {
     _habitLength = await _repository.getHabitLength(habit);
     _completionsGoal = await _repository.getHabitCompletionsGoal(habit);
     _notificationType = await _repository.getNotificationType(habit);
+
+    if (_notificationType == 'manual') {
+      _selectedTime = await _repository.getSelectedTime(habit);
+      _selectedDays = await _repository.getSelectedDays(habit);
+    }
 
     switch (_habitType) {
       case 'repeating action':
@@ -175,15 +180,15 @@ class _HabitManageState extends State<HabitManage> {
           ),
         );
 
-        if (confirmed == true) {
-          //TODO: deleting all habit entries
-        } else {
+        if (confirmed == false) {
           return;
+        } else {
+          await _repository.deleteEntries(habit);
         }
       }
     }
 
-    _repository.updateHabit(
+    await _repository.updateHabit(
       habit,
       name,
       habit_type,
@@ -195,7 +200,7 @@ class _HabitManageState extends State<HabitManage> {
       manual_notification_selected_time_in_min,
       manual_notification_selected_days,
     );
-    if (mounted) Navigator.of(context).pop(true);
+    if (mounted) Navigator.pop(context, true);
   }
 
   @override
