@@ -120,6 +120,16 @@ class _HabitsState extends State<Habits> {
     }
   }
 
+  void _bottomBarNavigate(int index) {
+    switch (index) {
+      case 0: // pressing habit page
+        return;
+
+      case 1: // perssing routine page
+        return;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -202,11 +212,6 @@ class _HabitsState extends State<Habits> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             FloatingActionButton(
-              heroTag: 'routine_fab',
-              onPressed: () {},
-              child: const Icon(Icons.repeat),
-            ),
-            FloatingActionButton(
               heroTag: 'habit_fab',
               onPressed: _onHabitCreate,
               child: const Icon(Icons.add),
@@ -236,10 +241,7 @@ class _HabitsState extends State<Habits> {
           ),
         ],
         onTap: (index) {
-          // _bottomBarNavigate(index); //TODO: work here pal
-          if (index == 0) {
-            debugPrint('habits');
-          }
+          _bottomBarNavigate(index);
         },
       ),
     );
