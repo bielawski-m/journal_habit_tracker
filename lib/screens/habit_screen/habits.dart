@@ -23,9 +23,9 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/screens/habits_screen/habit_create.dart';
-import 'package:habit_journal_tracker/screens/habits_screen/habit_entry_edit.dart';
-import 'package:habit_journal_tracker/screens/habits_screen/habit_manage.dart';
+import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
+import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
+import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class Habits extends StatefulWidget {
@@ -126,6 +126,13 @@ class _HabitsState extends State<Habits> {
         return;
 
       case 1: // perssing routine page
+        Navigator.pop();
+        return;
+
+      case 2: // perssing routine page
+        return;
+
+      case 3: // perssing settings page
         return;
     }
   }

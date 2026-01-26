@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/account_screen/account_login.dart';
-import 'package:habit_journal_tracker/screens/habits_screen/habits.dart';
+import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
 import 'package:habit_journal_tracker/screens/profile_screen/profile_edit.dart';
 import 'package:habit_journal_tracker/services/profile_screen/profiles_repository.dart';
 import 'package:habit_journal_tracker/screens/profile_screen/profile_create.dart';
