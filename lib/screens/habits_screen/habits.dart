@@ -10,13 +10,15 @@
     X --> (per) % they put
     X --> (jou) text entered for each response
     - --> add images to each entry
-    * habits should have a 'manage' button
-    * -> new screen
+    X habits should have a 'manage' button
+    X -> new screen
     X the user should have the ability to see habits for days that've already happened
     X -> the user should be able to change the data for these days as they would for the current one
     * the user should be able to navigate to other screens through a bottom navigation bar
     * -> 'habits', 'routines', 'analytics', 'settings'
     */
+
+//TODO: remove routines button, add routines section at the bottom then make routines screen where u cna group together blabla use of stacks n whatnot who cares then finish that hten work on other sections
 
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
@@ -213,11 +215,16 @@ class _HabitsState extends State<Habits> {
         ),
       ),
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: 0,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.check_circle),
             label: 'Habits',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.schedule),
+            label: 'Routines',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart),
@@ -228,7 +235,12 @@ class _HabitsState extends State<Habits> {
             label: 'Settings',
           ),
         ],
-        onTap: (_) {},
+        onTap: (index) {
+          // _bottomBarNavigate(index); //TODO: work here pal
+          if (index == 0) {
+            debugPrint('habits');
+          }
+        },
       ),
     );
   }
