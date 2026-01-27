@@ -3,6 +3,7 @@ import 'package:habit_journal_tracker/screens/account_screen/account_login.dart'
 import 'package:habit_journal_tracker/services/notification_service.dart';
 
 void main() {
+  //TODO: wrap all db calls occurring in order in transactions for data safety
   WidgetsFlutterBinding.ensureInitialized();
   NotificationService().initNotification();
   runApp(const MainApp());
