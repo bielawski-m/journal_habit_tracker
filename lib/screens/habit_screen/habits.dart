@@ -14,11 +14,9 @@
     X -> new screen
     X the user should have the ability to see habits for days that've already happened
     X -> the user should be able to change the data for these days as they would for the current one
-    * the user should be able to navigate to other screens through a bottom navigation bar
+    X the user should be able to navigate to other screens through a bottom navigation bar
     * -> 'habits', 'routines', 'analytics', 'settings'
     */
-
-//TODO: remove routines button, add routines section at the bottom then make routines screen where u cna group together blabla use of stacks n whatnot who cares then finish that hten work on other sections
 
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
@@ -26,6 +24,7 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
+import 'package:habit_journal_tracker/screens/routine_screen/routines.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class Habits extends StatefulWidget {
@@ -125,14 +124,21 @@ class _HabitsState extends State<Habits> {
       case 0: // pressing habit page
         return;
 
-      case 1: // perssing routine page
-        Navigator.pop();
+      case 1: // pressing routine page
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => Routines(profile: profile),
+            fullscreenDialog: true,
+          ),
+        );
         return;
 
-      case 2: // perssing routine page
+      case 2: // pressing analytics page
+        //TODO: analytics page
         return;
 
-      case 3: // perssing settings page
+      case 3: // pressing settings page
+        //TODO: settings page
         return;
     }
   }
@@ -212,19 +218,13 @@ class _HabitsState extends State<Habits> {
           );
         },
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            FloatingActionButton(
-              heroTag: 'habit_fab',
-              onPressed: _onHabitCreate,
-              child: const Icon(Icons.add),
-            ),
-          ],
-        ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'habit_fab',
+        onPressed: () {
+          _onHabitCreate();
+        },
+        child: const Icon(Icons.add),
       ),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
