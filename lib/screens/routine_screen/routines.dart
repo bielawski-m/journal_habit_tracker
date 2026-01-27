@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
+import 'package:habit_journal_tracker/screens/routine_screen/routine_create.dart';
+import 'package:habit_journal_tracker/services/routines_screen/routines_repository.dart';
 
 class Routines extends StatefulWidget {
   const Routines({required this.profile, super.key});
@@ -13,16 +15,16 @@ class Routines extends StatefulWidget {
 }
 
 class _RoutinesState extends State<Routines> {
-  /// UI-driven routines state
-  /// bool = completed or not
-  final List<MapEntry<Routine, bool>> _routines = [];
+  final RoutinesRepository _repository = RoutinesRepository();
+  late Profile profile;
+  List<MapEntry<Routine, bool>> _routines = [];
 
   void _bottomBarNavigate(int index) {
     switch (index) {
       case 0: // pressing habit page
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (_) => Habits(profile: widget.profile),
+            builder: (_) => Habits(profile: profile),
             fullscreenDialog: true,
           ),
         );
@@ -41,12 +43,41 @@ class _RoutinesState extends State<Routines> {
     }
   }
 
+  void _onRoutineCreate() async {
+    if (mounted) {
+      final created = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => RoutineCreate(profile: profile),
+          fullscreenDialog: true,
+        ),
+      );
+      if (created == true) {
+        _initialiseVariables();
+        setState(() {});
+      }
+    }
+  }
+
+  Future<void> _initialiseVariables() async {
+    final routineData = await _repository.loadRoutineData(profile);
+    setState(() {
+      _routines = routineData;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    profile = widget.profile;
+    _initialiseVariables();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Routines'), centerTitle: true),
       body: _routines.isEmpty
-          ? const Center(child: Text('No routines created.'))
+          ? const Center(child: Text('No routines.'))
           : ListView.builder(
               padding: const EdgeInsets.only(bottom: 120),
               itemCount: _routines.length,
@@ -66,36 +97,45 @@ class _RoutinesState extends State<Routines> {
                         decoration: completed
                             ? TextDecoration.lineThrough
                             : TextDecoration.none,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.tune),
-                      onPressed: () {
-                        // manage routine (UI only)
-                      },
+                    subtitle: Text(
+                      _repository.getRoutineLength(
+                        routine,
+                      ), //TODO: routine length
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.tune),
+                          onPressed: () {},
+                        ),
+                        Checkbox(value: completed, onChanged: (_) {}),
+                      ],
                     ),
                     onTap: () {
-                      // mark routine completed / open routine (UI only)
+                      //TODO: entering routine
                     },
                   ),
                 );
               },
             ),
 
-      /// Create Routine FAB
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: FloatingActionButton(
         heroTag: 'routine_fab',
         onPressed: () {
-          // create routine (UI only)
+          //TODO: creating routine
+          _onRoutineCreate();
         },
         child: const Icon(Icons.add),
       ),
-
-      /// Bottom navigation
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        currentIndex: 1, // Routines active
+        currentIndex: 1,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.check_circle),
