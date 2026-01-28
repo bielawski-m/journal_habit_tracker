@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine_task.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_create_repository.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
@@ -68,8 +67,6 @@ class HabitManageRepository {
   }
 
   Future<void> _routineEmptyCheck(Transaction txn, Habit habit) async {
-    // query routine_tasks for routine_id then query routine_tasks with  said routine id to check if count is 1 (?)
-    // if so, then delete the routine prior to deleting the habit as it means its the last habit in the routine
     final habitMapQuery = await txn.query(
       'routine_tasks',
       where: 'habit_id = ?',
@@ -95,7 +92,7 @@ class HabitManageRepository {
       'routines',
       where: 'routine_id = ?',
       whereArgs: [routine_id],
-    ); //TODO: dont work rn errors? fix dat thanks
+    );
   }
 
   Future<void> updateHabit(

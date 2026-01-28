@@ -49,7 +49,7 @@ class DatabaseService {
       created_timestamp TEXT, 
       modified_timestamp TEXT, 
       FOREIGN KEY(profile_id) REFERENCES profiles(profile_id) ON DELETE CASCADE
-      )''');
+      )'''); //here, habit_length is in minutes
     await db.execute('''CREATE TABLE entries(
       entry_id TEXT PRIMARY KEY, 
       habit_id TEXT, 
