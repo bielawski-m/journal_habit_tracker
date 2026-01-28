@@ -8,9 +8,23 @@ import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'package:sqflite/sqflite.dart';
 
 class HabitManageRepository {
-  Future<int> getHabitLength(Habit habit) async {
+  Future<int> getHabitLengthIndex(Habit habit) async {
     final db = await DatabaseService().database;
     late int habitLength;
+    Map<int, int> lengthToIndexMap = {
+      10: 0,
+      30: 1,
+      60: 2,
+      120: 3,
+      180: 4,
+      300: 5,
+      480: 6,
+      600: 7,
+      900: 8,
+      1200: 9,
+      1800: 10,
+      3600: 11,
+    };
 
     var mapQuery = await db.query(
       'habits',
@@ -19,7 +33,9 @@ class HabitManageRepository {
     );
 
     habitLength = int.parse(mapQuery.first['habit_length'].toString());
-    return habitLength;
+
+    return lengthToIndexMap[habitLength] ?? 0;
+    //TODO: fix here
   }
 
   Future<int> getHabitCompletionsGoal(Habit habit) async {
