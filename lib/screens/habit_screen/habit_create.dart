@@ -21,7 +21,13 @@ class _HabitCreateState extends State<HabitCreate> {
       TextEditingController();
 
   String _habitType = 'repeating action';
-  int _habitLength = 0;
+
+  int _habitLengthIndex = 0;
+  final List<int> _habitLengthIntervals = [
+    10, 30, // seconds
+    1, 2, 3, 5, 8, 10, 15, 20, 30, 60, // minutes
+  ];
+
   int _completionsGoal = 0;
   String _notificationType = 'off';
   TimeOfDay _selectedTime = const TimeOfDay(hour: 9, minute: 0);
@@ -45,7 +51,10 @@ class _HabitCreateState extends State<HabitCreate> {
     }
 
     String habit_type = _habitType;
-    int habit_length = _habitLength;
+
+    int habit_length = _habitLengthIntervals[_habitLengthIndex];
+    if (_habitLengthIndex > 2) habit_length *= 60;
+
     int completions_goal = _completionsGoal;
     String notifications_type = _notificationType;
     int percentage_out_of = 0;
@@ -245,15 +254,19 @@ class _HabitCreateState extends State<HabitCreate> {
               'Habit Length (minutes)',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
+
+            // default selection
             Slider(
-              value: _habitLength.toDouble(),
+              value: _habitLengthIndex.toDouble(),
               min: 0,
-              max: 60,
-              divisions: 12,
-              label: '$_habitLength min',
+              max: 11,
+              divisions: 11,
+              label: _habitLengthIndex < 2
+                  ? '${_habitLengthIntervals[_habitLengthIndex]} sec'
+                  : '${_habitLengthIntervals[_habitLengthIndex]} min',
               onChanged: (value) {
                 setState(() {
-                  _habitLength = (value / 5).round() * 5;
+                  _habitLengthIndex = value.round();
                 });
               },
             ),
