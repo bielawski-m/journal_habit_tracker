@@ -126,7 +126,7 @@ class _RoutineSessionState extends State<RoutineSession> {
               ),
               const SizedBox(height: 12),
               Text(
-                '${_habitQueue.length} habits remaining',
+                '${_habitQueue.length - 1} habits remaining',
                 style: const TextStyle(color: Colors.grey),
               ),
             ],
