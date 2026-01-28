@@ -48,7 +48,6 @@ class RoutinesRepository {
     List<int> routineLengths = [];
 
     for (int i = 0; i < routines.length; i++) {
-      //TODO: essentially sum up the total minnnutes habit length then return that for every habit in the list thjanks
       Routine routine = routines[i].key;
 
       final habitsMapQuery = await db.rawQuery(
