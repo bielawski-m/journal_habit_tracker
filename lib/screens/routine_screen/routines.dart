@@ -18,6 +18,7 @@ class _RoutinesState extends State<Routines> {
   final RoutinesRepository _repository = RoutinesRepository();
   late Profile profile;
   List<MapEntry<Routine, bool>> _routines = [];
+  List<int> _routineLengths = [];
 
   void _bottomBarNavigate(int index) {
     switch (index) {
@@ -60,8 +61,10 @@ class _RoutinesState extends State<Routines> {
 
   Future<void> _initialiseVariables() async {
     final routineData = await _repository.loadRoutineData(profile);
+    final routineLengths = await _repository.getRoutineLengths(routineData);
     setState(() {
       _routines = routineData;
+      _routineLengths = routineLengths;
     });
   }
 
@@ -100,12 +103,10 @@ class _RoutinesState extends State<Routines> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      _repository.getRoutineLength(
-                        routine,
-                      ), //TODO: routine length
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    subtitle: index < _routineLengths.length
+                        ? Text('${_routineLengths[index].toString()} min')
+                        : const Text('. . .'),
+
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -113,7 +114,6 @@ class _RoutinesState extends State<Routines> {
                           icon: const Icon(Icons.tune),
                           onPressed: () {},
                         ),
-                        Checkbox(value: completed, onChanged: (_) {}),
                       ],
                     ),
                     onTap: () {
