@@ -41,26 +41,35 @@ class RoutinesRepository {
     return routineData;
   }
 
-  Future<List<int>> getRoutineLengths(
+  Future<List<String>> getRoutineLengths(
     List<MapEntry<Routine, bool>> routines,
   ) async {
     final db = await DatabaseService().database;
-    List<int> routineLengths = [];
+    List<String> routineLengths = [];
 
     for (int i = 0; i < routines.length; i++) {
       Routine routine = routines[i].key;
 
       final habitsMapQuery = await db.rawQuery(
-        '''SELECT SUM(habits.habit_length) as totalMinutes
+        '''SELECT SUM(habits.habit_length) as totalSeconds
       FROM habits, routine_tasks
       WHERE habits.habit_id = routine_tasks.habit_id
       AND routine_tasks.routine_id = '${routine.routine_id}'
       ''',
       );
 
-      routineLengths.add(
-        int.parse(habitsMapQuery.first['totalMinutes'].toString()),
+      final int total = int.parse(
+        habitsMapQuery.first['totalSeconds'].toString(),
       );
+      final int minutes = total ~/ 60;
+      final int seconds = total % 60;
+
+      String length = '${minutes}min';
+      if (seconds != 0) {
+        length += ' ${seconds}s';
+      }
+
+      routineLengths.add(length);
     }
 
     return routineLengths;

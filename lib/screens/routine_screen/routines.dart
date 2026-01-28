@@ -1,7 +1,4 @@
-import 'dart:collection';
-
 import 'package:flutter/material.dart';
-import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
@@ -23,7 +20,7 @@ class _RoutinesState extends State<Routines> {
   final RoutinesRepository _repository = RoutinesRepository();
   late Profile profile;
   List<MapEntry<Routine, bool>> _routines = [];
-  List<int> _routineLengths = [];
+  List<String> _routineLengths = [];
 
   void _bottomBarNavigate(int index) {
     switch (index) {
@@ -135,7 +132,7 @@ class _RoutinesState extends State<Routines> {
                       ),
                     ),
                     subtitle: index < _routineLengths.length
-                        ? Text('${_routineLengths[index].toString()} min')
+                        ? Text(_routineLengths[index])
                         : const Text('. . .'),
 
                     trailing: Row(
