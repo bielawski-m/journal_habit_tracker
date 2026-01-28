@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routine_manage_repository.dart';
 
 class RoutineManage extends StatefulWidget {
@@ -31,11 +32,26 @@ class _RoutineManageState extends State<RoutineManage> {
   }
 
   void _onRoutineUpdate() async {
-    //TODO _onRoutineUpdated
+    if (_routineNameController.text.isEmpty) {
+      ShowErrorPopup.showError(context, 'Routine name cannot be empty.');
+      return;
+    }
+    if (_routineHabits.isEmpty) {
+      ShowErrorPopup.showError(context, 'Routine requires at least one habit.');
+      return;
+    }
+
+    String name = _routineNameController.text;
+    await _repository.updateRoutine(
+      routine,
+      name,
+      _routineHabits,
+      _availableHabits,
+    );
+    if (mounted) Navigator.pop(context, true);
   }
 
   void _onRoutineDelete() async {
-    //TODO: onRoutineDeleted
     var deleted = await showDialog(
       context: context,
       builder: (_) =>
