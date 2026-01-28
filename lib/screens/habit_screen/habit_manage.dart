@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_manage_repository.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_entry_edit_repository.dart';
 
@@ -49,12 +50,6 @@ class _HabitManageState extends State<HabitManage> {
     }
   }
 
-  void _showError(String text) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
-  }
-
   Future<void> _initialiseVariables() async {
     habit = widget.habit;
     _nameController.text = habit.name;
@@ -92,7 +87,7 @@ class _HabitManageState extends State<HabitManage> {
   Future<void> _onHabitChangesSaved() async {
     String name = _nameController.text;
     if (name.isEmpty) {
-      _showError('Name cannot be empty');
+      ShowErrorPopup.showError(context, 'Name cannot be empty');
       return;
     }
 
@@ -108,14 +103,17 @@ class _HabitManageState extends State<HabitManage> {
     if (habit_type == 'percentage') {
       if (int.tryParse(_percentageController.text) == null ||
           _percentageController.text == '0') {
-        _showError('Percentage selected is not valid.');
+        ShowErrorPopup.showError(context, 'Percentage selected is not valid.');
         return;
       }
       percentage_out_of = int.parse(_percentageController.text);
     }
     if (habit_type == 'journal') {
       if (_journalQuestions.isEmpty) {
-        _showError('Journal questions selected are not valid');
+        ShowErrorPopup.showError(
+          context,
+          'Journal questions selected are not valid',
+        );
         return;
       }
 
@@ -123,7 +121,10 @@ class _HabitManageState extends State<HabitManage> {
     }
     if (notifications_type == 'manual') {
       if (_selectedDays.isEmpty) {
-        _showError('Cannot set notifications with no days');
+        ShowErrorPopup.showError(
+          context,
+          'Cannot set notifications with no days',
+        );
         return;
       }
       int hours = _selectedTime.hour;

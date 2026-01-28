@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:habit_journal_tracker/services/profile_screen/private_profile_select_dialogue_repository.dart';
 
@@ -30,12 +31,6 @@ class PrivateProfileUnlockDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void _showError(String text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(text), backgroundColor: Colors.red),
-      );
-    }
-
     return AlertDialog(
       title: const Text('Unlock Profile'),
       content: Column(
@@ -66,7 +61,12 @@ class PrivateProfileUnlockDialog extends StatelessWidget {
                   ? () async {
                       if (await LocalAuthentication().isDeviceSupported() ==
                           false) {
-                        _showError('Device does not support biometrics.');
+                        if (context.mounted) {
+                          ShowErrorPopup.showError(
+                            context,
+                            'Device does not support biometrics.',
+                          );
+                        }
                       }
                       bool isAuthenticated = await userFaceIDAuthenticated();
                       if (context.mounted) {
@@ -87,7 +87,9 @@ class PrivateProfileUnlockDialog extends StatelessWidget {
           onPressed: () async {
             bool isAuthenticated = await userPasswordAuthenticated();
             if (!isAuthenticated) {
-              _showError('Incorrect password.');
+              if (context.mounted) {
+                ShowErrorPopup.showError(context, 'Incorrect password.');
+              }
               return;
             }
             if (context.mounted) {

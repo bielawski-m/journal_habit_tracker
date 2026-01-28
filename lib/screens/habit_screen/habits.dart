@@ -25,6 +25,7 @@ import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routines.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class Habits extends StatefulWidget {
@@ -52,12 +53,6 @@ class _HabitsState extends State<Habits> {
 
   DateTime _selectedDate = DateTime.now();
 
-  void _showError(String text) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
-  }
-
   Future<List<MapEntry<Habit, bool>>> _loadHabits(String selectedDate) async {
     final habitList = await _repository.loadHabitData(profile, selectedDate);
     return habitList;
@@ -66,7 +61,10 @@ class _HabitsState extends State<Habits> {
   void _onPageChanged(int index) {
     final difference = index - _initialPage;
     if (_selectedDate.add(Duration(days: difference)).isAfter(DateTime.now())) {
-      _showError('Cant view days that haven\'t occured.');
+      ShowErrorPopup.showError(
+        context,
+        'Cant view days that haven\'t occured.',
+      );
       _pageController.jumpToPage(_initialPage);
       return;
     }

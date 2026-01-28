@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/profile_screen/profile_create_repository.dart';
 
 class ProfileCreate extends StatefulWidget {
@@ -24,12 +25,6 @@ class _ProfileCreateState extends State<ProfileCreate> {
 
   @override
   Widget build(BuildContext context) {
-    void _showError(String text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(text), backgroundColor: Colors.red),
-      );
-    }
-
     void _OnProfileCreate() {
       String name = _nameController.text;
       bool isPrivate = _isPrivate;
@@ -37,11 +32,11 @@ class _ProfileCreateState extends State<ProfileCreate> {
       bool? useFaceId = _useFaceId;
 
       if (name.isEmpty) {
-        _showError('Profile name cannot be empty.');
+        ShowErrorPopup.showError(context, 'Profile name cannot be empty.');
         return;
       }
       if (isPrivate && password.isEmpty) {
-        _showError('Password cannot be empty.');
+        ShowErrorPopup.showError(context, 'Password cannot be empty.');
         return;
       }
       if (isPrivate == false) {

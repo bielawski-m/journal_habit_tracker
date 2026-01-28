@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_entry_edit_repository.dart';
 
 class HabitEntryEdit extends StatefulWidget {
@@ -84,7 +85,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
       if (percentageValue == null ||
           percentageValue < 0 ||
           percentageValue > percentageOutOf) {
-        _showError('Invalid inputs.');
+        ShowErrorPopup.showError(context, 'Invalid inputs.');
         return;
       }
     }
@@ -114,12 +115,6 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
     if (mounted) {
       Navigator.pop(context, true);
     }
-  }
-
-  void _showError(String text) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
   }
 
   @override

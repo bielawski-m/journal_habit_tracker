@@ -3,6 +3,7 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_create.dart';
+import 'package:habit_journal_tracker/screens/routine_screen/routine_manage.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routines_repository.dart';
 
 class Routines extends StatefulWidget {
@@ -41,6 +42,21 @@ class _RoutinesState extends State<Routines> {
       case 3: // pressing settings page
         //TODO: settings page
         return;
+    }
+  }
+
+  void _onRoutineManage(Routine routine) async {
+    if (mounted) {
+      final managed = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => RoutineManage(routine: routine),
+          fullscreenDialog: true,
+        ),
+      );
+      if (managed == true) {
+        _initialiseVariables();
+        setState(() {});
+      }
     }
   }
 
@@ -112,7 +128,9 @@ class _RoutinesState extends State<Routines> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.tune),
-                          onPressed: () {},
+                          onPressed: () {
+                            _onRoutineManage(_routines[index].key);
+                          },
                         ),
                       ],
                     ),
