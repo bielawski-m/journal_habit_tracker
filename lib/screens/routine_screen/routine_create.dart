@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/services/routines_screen/routine_create_repository.dart';
 
 class RoutineCreate extends StatefulWidget {
   const RoutineCreate({required this.profile, super.key});
@@ -11,19 +13,50 @@ class RoutineCreate extends StatefulWidget {
 }
 
 class _RoutineCreateState extends State<RoutineCreate> {
-  late Profile profile = widget.profile;
   final TextEditingController _routineNameController = TextEditingController();
+  final RoutineCreateRepository _repository = RoutineCreateRepository();
+
+  late Profile profile = widget.profile;
 
   // UI-only mock data
-  final List<String> _availableHabits = [
-    'Drink Water',
-    'Read',
-    'Meditate',
-    'Workout',
-    'Journal',
-  ];
+  List<Habit> _availableHabits = [];
 
-  final List<String> _routineHabits = [];
+  final List<Habit> _routineHabits = [];
+
+  void _showError(String text) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
+  }
+
+  void _onRoutineCreate() async {
+    if (_routineNameController.text.isEmpty) {
+      _showError('Routine name cannot be empty.');
+      return;
+    }
+    if (_routineHabits.isEmpty) {
+      _showError('Routine requires at least one habit.');
+      return;
+    }
+
+    String name = _routineNameController.text;
+    await _repository.createRoutine(profile, name, _routineHabits);
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  void _initialiseVariables() async {
+    var availableHabits = await _repository.loadHabits(profile);
+
+    setState(() {
+      _availableHabits = availableHabits;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _initialiseVariables();
+  }
 
   @override
   void dispose() {
@@ -92,7 +125,7 @@ class _RoutineCreateState extends State<RoutineCreate> {
                         key: ValueKey(habit),
                         child: ListTile(
                           leading: const Icon(Icons.drag_handle),
-                          title: Text(habit),
+                          title: Text(habit.name),
                           trailing: IconButton(
                             icon: const Icon(Icons.close),
                             onPressed: () {
@@ -124,7 +157,7 @@ class _RoutineCreateState extends State<RoutineCreate> {
                       final habit = _availableHabits[index];
                       return Card(
                         child: ListTile(
-                          title: Text(habit),
+                          title: Text(habit.name),
                           trailing: IconButton(
                             icon: const Icon(Icons.add),
                             onPressed: () {
@@ -149,7 +182,9 @@ class _RoutineCreateState extends State<RoutineCreate> {
                 height: 48,
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    _onRoutineCreate();
+                  },
                   child: const Text('Create Routine'),
                 ),
               ),
