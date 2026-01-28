@@ -1,9 +1,13 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_create.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_manage.dart';
+import 'package:habit_journal_tracker/screens/routine_screen/routine_session.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routines_repository.dart';
 
 class Routines extends StatefulWidget {
@@ -43,6 +47,17 @@ class _RoutinesState extends State<Routines> {
         //TODO: settings page
         return;
     }
+  }
+
+  void _onRoutineOpen(Routine routine) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RoutineSession(routine: routine),
+        fullscreenDialog: true,
+      ),
+    );
+    _initialiseVariables();
+    setState(() {});
   }
 
   void _onRoutineManage(Routine routine) async {
@@ -135,6 +150,7 @@ class _RoutinesState extends State<Routines> {
                       ],
                     ),
                     onTap: () {
+                      _onRoutineOpen(routine);
                       //TODO: entering routine
                     },
                   ),
@@ -146,7 +162,6 @@ class _RoutinesState extends State<Routines> {
       floatingActionButton: FloatingActionButton(
         heroTag: 'routine_fab',
         onPressed: () {
-          //TODO: creating routine
           _onRoutineCreate();
         },
         child: const Icon(Icons.add),
