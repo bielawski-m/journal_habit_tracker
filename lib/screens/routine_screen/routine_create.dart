@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routine_create_repository.dart';
 
 class RoutineCreate extends StatefulWidget {
@@ -23,19 +24,13 @@ class _RoutineCreateState extends State<RoutineCreate> {
 
   final List<Habit> _routineHabits = [];
 
-  void _showError(String text) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: Colors.red));
-  }
-
   void _onRoutineCreate() async {
     if (_routineNameController.text.isEmpty) {
-      _showError('Routine name cannot be empty.');
+      ShowErrorPopup.showError(context, 'Routine name cannot be empty.');
       return;
     }
     if (_routineHabits.isEmpty) {
-      _showError('Routine requires at least one habit.');
+      ShowErrorPopup.showError(context, 'Routine requires at least one habit.');
       return;
     }
 
