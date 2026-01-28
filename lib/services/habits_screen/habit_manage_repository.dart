@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/models/routine_task.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_create_repository.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
+import 'package:sqflite/sqflite.dart';
 
 class HabitManageRepository {
   Future<int> getHabitLength(Habit habit) async {
@@ -53,11 +56,46 @@ class HabitManageRepository {
   Future<void> deleteHabit(Habit habit) async {
     final db = await DatabaseService().database;
 
-    await db.delete(
-      'habits',
+    await db.transaction((txn) async {
+      await _routineEmptyCheck(txn, habit);
+
+      await txn.delete(
+        'habits',
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+      );
+    });
+  }
+
+  Future<void> _routineEmptyCheck(Transaction txn, Habit habit) async {
+    // query routine_tasks for routine_id then query routine_tasks with  said routine id to check if count is 1 (?)
+    // if so, then delete the routine prior to deleting the habit as it means its the last habit in the routine
+    final habitMapQuery = await txn.query(
+      'routine_tasks',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
+
+    if (habitMapQuery.isEmpty) return;
+
+    final routine_id = Routine_Task.fromMap(habitMapQuery.first).routine_id;
+
+    final routineTaskMapQuery = await txn.rawQuery('''SELECT COUNT(*) as count
+    FROM routine_tasks
+    WHERE routine_id = '$routine_id'
+    ''');
+
+    final int count = int.parse(routineTaskMapQuery.first['count'].toString());
+    if (count != 1) {
+      return;
+    }
+
+    debugPrint('ONLY ONE IN ROUTINE, DELETED');
+    await txn.delete(
+      'routines',
+      where: 'routine_id = ?',
+      whereArgs: [routine_id],
+    ); //TODO: dont work rn errors? fix dat thanks
   }
 
   Future<void> updateHabit(
