@@ -148,7 +148,6 @@ class _RoutinesState extends State<Routines> {
                     ),
                     onTap: () {
                       _onRoutineOpen(routine);
-                      //TODO: entering routine
                     },
                   ),
                 );

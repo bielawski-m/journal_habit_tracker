@@ -122,9 +122,7 @@ class _RoutineSessionState extends State<RoutineSession>
         startCountdown(
           durationSeconds: entry.value,
           onFinished: () {
-            // UI placeholder:
-            // navigate to completion screen
-            // dequeue habit
+            _onHabitCompleted();
           },
         );
       }
@@ -205,10 +203,6 @@ class _RoutineSessionState extends State<RoutineSession>
                 height: 52,
                 child: ElevatedButton(
                   onPressed: () {
-                    // UI placeholder:
-                    // 1. Navigate to habit completion screen
-                    // 2. On pop → dequeue habit
-                    // 3. Load next habit
                     _onHabitCompleted();
                   },
                   child: const Text('Continue', style: TextStyle(fontSize: 16)),
@@ -255,7 +249,7 @@ class _RoutineSessionState extends State<RoutineSession>
               height: 48,
               child: ElevatedButton(
                 onPressed: () {
-                  // UI-only exit
+                  Navigator.of(context).pop();
                 },
                 child: const Text('Finish'),
               ),
