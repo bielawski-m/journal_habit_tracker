@@ -35,7 +35,6 @@ class HabitManageRepository {
     habitLength = int.parse(mapQuery.first['habit_length'].toString());
 
     return lengthToIndexMap[habitLength] ?? 0;
-    //TODO: fix here
   }
 
   Future<int> getHabitCompletionsGoal(Habit habit) async {
