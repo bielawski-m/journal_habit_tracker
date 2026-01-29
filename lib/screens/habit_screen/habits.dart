@@ -24,7 +24,7 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
-import 'package:habit_journal_tracker/screens/routine_screen/routines.dart';
+import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
 import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
@@ -117,30 +117,6 @@ class _HabitsState extends State<Habits> {
     }
   }
 
-  void _bottomBarNavigate(int index) {
-    switch (index) {
-      case 0: // pressing habit page
-        return;
-
-      case 1: // pressing routine page
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => Routines(profile: profile),
-            fullscreenDialog: true,
-          ),
-        );
-        return;
-
-      case 2: // pressing analytics page
-        //TODO: analytics page
-        return;
-
-      case 3: // pressing settings page
-        //TODO: settings page
-        return;
-    }
-  }
-
   @override
   void initState() {
     super.initState();
@@ -224,30 +200,9 @@ class _HabitsState extends State<Habits> {
         },
         child: const Icon(Icons.add),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
+      bottomNavigationBar: AppBottomNavigationBar(
         currentIndex: 0,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.check_circle),
-            label: 'Habits',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.schedule),
-            label: 'Routines',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart),
-            label: 'Analytics',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
-        onTap: (index) {
-          _bottomBarNavigate(index);
-        },
+        profile: profile,
       ),
     );
   }
