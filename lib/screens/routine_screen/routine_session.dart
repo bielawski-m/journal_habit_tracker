@@ -13,7 +13,12 @@ class RoutineSession extends StatefulWidget {
   State<RoutineSession> createState() => _RoutineSessionState();
 }
 
-class _RoutineSessionState extends State<RoutineSession> {
+class _RoutineSessionState extends State<RoutineSession>
+    with TickerProviderStateMixin {
+  late AnimationController _timerController;
+  late Animation<double> _progressAnimation;
+  int _remainingSeconds = 0;
+
   final RoutineSessionRepository _repository = RoutineSessionRepository();
   Queue<MapEntry<Habit, int>> _habitQueue = Queue();
   late Routine routine = widget.routine;
@@ -30,10 +35,55 @@ class _RoutineSessionState extends State<RoutineSession> {
     });
   }
 
+  void startCountdown({
+    required int durationSeconds,
+    VoidCallback? onFinished,
+  }) {
+    _timerController.stop();
+    _timerController.reset();
+
+    setState(() {
+      _remainingSeconds = durationSeconds;
+    });
+
+    _timerController.duration = Duration(seconds: durationSeconds);
+
+    _timerController.addListener(() {
+      final secondsLeft = (durationSeconds * (1 - _timerController.value))
+          .ceil();
+
+      if (secondsLeft != _remainingSeconds) {
+        setState(() {
+          _remainingSeconds = secondsLeft;
+        });
+      }
+    });
+
+    _timerController.forward().whenComplete(() {
+      onFinished?.call(); // 👈 hook for your next screen / dequeue logic
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     initialiseVariables();
+
+    _timerController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1), // placeholder, overridden later
+    );
+
+    _progressAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(_timerController);
+  }
+
+  @override
+  void dispose() {
+    _timerController.dispose();
+    super.dispose();
   }
 
   @override
@@ -53,6 +103,18 @@ class _RoutineSessionState extends State<RoutineSession> {
   Widget _buildActiveHabit(BuildContext context, MapEntry<Habit, int> entry) {
     final habit = entry.key;
     final durationSeconds = entry.value;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_timerController.isAnimating) {
+        startCountdown(
+          durationSeconds: entry.value,
+          onFinished: () {
+            // UI placeholder:
+            // navigate to completion screen
+            // dequeue habit
+          },
+        );
+      }
+    });
 
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -81,25 +143,38 @@ class _RoutineSessionState extends State<RoutineSession> {
           // Timer
           Column(
             children: [
-              Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 6,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  _formatDuration(durationSeconds),
-                  style: const TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              AnimatedBuilder(
+                animation: _progressAnimation,
+                builder: (context, child) {
+                  return SizedBox(
+                    width: 220,
+                    height: 220,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          height: 150,
+                          width: 150,
+                          child: CircularProgressIndicator(
+                            value: _progressAnimation.value,
+                            strokeWidth: 8,
+
+                            backgroundColor: Colors.grey.shade300,
+                          ),
+                        ),
+                        Text(
+                          _formatDuration(_remainingSeconds),
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
+
               const SizedBox(height: 16),
               const Text(
                 'Timer running...',
