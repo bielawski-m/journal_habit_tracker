@@ -87,7 +87,7 @@ class EntrySearchRepository {
         }
         final String? percentageEqualValueString =
             conditions['percentageEqual'];
-        //if percentage greater is selected
+        //if percentage equal to is selected
         if (percentageEqualValueString != null) {
           final int? percentageEqualValue = int.tryParse(
             percentageEqualValueString,
