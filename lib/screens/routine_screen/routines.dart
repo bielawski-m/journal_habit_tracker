@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_create.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_manage.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_session.dart';
+import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routines_repository.dart';
 
 class Routines extends StatefulWidget {
@@ -21,30 +21,6 @@ class _RoutinesState extends State<Routines> {
   late Profile profile;
   List<MapEntry<Routine, bool>> _routines = [];
   List<String> _routineLengths = [];
-
-  void _bottomBarNavigate(int index) {
-    switch (index) {
-      case 0: // pressing habit page
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => Habits(profile: profile),
-            fullscreenDialog: true,
-          ),
-        );
-        return;
-
-      case 1: // pressing routine page
-        return;
-
-      case 2: // pressing analytics page
-        //TODO: analytics page
-        return;
-
-      case 3: // pressing settings page
-        //TODO: settings page
-        return;
-    }
-  }
 
   void _onRoutineOpen(Routine routine) async {
     await Navigator.of(context).push(
@@ -162,30 +138,9 @@ class _RoutinesState extends State<Routines> {
         },
         child: const Icon(Icons.add),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
+      bottomNavigationBar: AppBottomNavigationBar(
         currentIndex: 1,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.check_circle),
-            label: 'Habits',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.schedule),
-            label: 'Routines',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart),
-            label: 'Analytics',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
-        onTap: (index) {
-          _bottomBarNavigate(index);
-        },
+        profile: profile,
       ),
     );
   }
