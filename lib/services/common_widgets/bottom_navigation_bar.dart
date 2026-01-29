@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/screens/analytics_screen/analytics.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routines.dart';
 import 'package:habit_journal_tracker/screens/settings_screen/settings.dart';
 
@@ -33,11 +34,10 @@ class AppBottomNavigationBar extends StatelessWidget {
         return;
 
       case 2:
-        //TODO: analytics screen
-        // Navigator.pushReplacement(
-        //   context,
-        //   MaterialPageRoute(builder: (_) => Analytics(profile: profile)),
-        // );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => Analytics(profile: profile)),
+        );
         return;
 
       case 3:
