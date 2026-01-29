@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/analytics_screen/entry_search_repository.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 
 class EntrySearch extends StatefulWidget {
   const EntrySearch({required this.profile, super.key});
