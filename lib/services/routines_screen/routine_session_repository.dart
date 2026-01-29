@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
+import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class RoutineSessionRepository {
   Future<Queue<MapEntry<Habit, int>>> getHabitQueue(Routine routine) async {
@@ -21,5 +22,11 @@ class RoutineSessionRepository {
     }
 
     return habitQueue;
+  }
+
+  String getDate() {
+    final now = DateTime.now();
+    String date = HabitsRepository().formatDate(now);
+    return date;
   }
 }

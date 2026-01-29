@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
+import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routine_session_repository.dart';
 
 class RoutineSession extends StatefulWidget {
@@ -25,6 +26,20 @@ class _RoutineSessionState extends State<RoutineSession>
 
   MapEntry<Habit, int>? get _currentHabit =>
       _habitQueue.isNotEmpty ? _habitQueue.first : null;
+
+  void _onHabitCompleted() async {
+    String date = _repository.getDate();
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => HabitEntryEdit(_habitQueue.first.key, date),
+      ),
+    );
+
+    _timerController.stop();
+    _habitQueue.removeFirst();
+
+    setState(() {});
+  }
 
   void initialiseVariables() async {
     Queue<MapEntry<Habit, int>> habitQueue = await _repository.getHabitQueue(
@@ -102,7 +117,6 @@ class _RoutineSessionState extends State<RoutineSession>
 
   Widget _buildActiveHabit(BuildContext context, MapEntry<Habit, int> entry) {
     final habit = entry.key;
-    final durationSeconds = entry.value;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_timerController.isAnimating) {
         startCountdown(
@@ -195,6 +209,7 @@ class _RoutineSessionState extends State<RoutineSession>
                     // 1. Navigate to habit completion screen
                     // 2. On pop → dequeue habit
                     // 3. Load next habit
+                    _onHabitCompleted();
                   },
                   child: const Text('Continue', style: TextStyle(fontSize: 16)),
                 ),
