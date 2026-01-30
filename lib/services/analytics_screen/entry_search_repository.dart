@@ -105,9 +105,23 @@ class EntrySearchRepository {
         }
       }
 
-      //TODO: this, then afterwards actually getting all the entries according to this error check
-      // JOU - if not blank or words not encased in apostrophes
-      if (habit.habit_type == '') {}
+      if (habit.habit_type == 'journal') {
+        // else, searches it all
+        if (conditions['journalWords'] != []) {
+          List<String> words = conditions['journalWords'];
+          print(words);
+
+          for (String word in words) {
+            if (word.startsWith("'") == false || word.endsWith("'") == false) {
+              ShowErrorPopup.showError(
+                context,
+                'Invalid journal entry search.',
+              );
+              return true;
+            }
+          }
+        }
+      }
     }
     return false;
   }
