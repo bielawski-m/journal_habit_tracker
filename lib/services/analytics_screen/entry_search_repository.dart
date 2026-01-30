@@ -47,21 +47,29 @@ class EntrySearchRepository {
     for (final habitCondition in selectedHabitConditions.entries) {
       final habit = habitCondition.key;
       final conditions = habitCondition.value;
-      print(habit.name);
-      print(conditions);
 
-      // ALL - if sorting by 'completed or not' without having selected one
       if (conditions['entryType'] == 'completed_or_not' &&
           conditions['completed'] == null) {
         ShowErrorPopup.showError(context, '\'Completed?\' is not selected.');
         return true;
       }
 
-      // PER - if percentageGreater/percentageLess/percentageEqual isnt a value 0-100
+      // PER - if percentageGreater/percentageLess/percentageEqual isnt a value 0-100 or percentage conditions is selected without any of them
       if (habit.habit_type == 'percentage') {
         bool invalidPercentageConditions = false;
         final String? percentageGreaterValueString =
             conditions['percentageGreater'];
+        final String? percentageLessValueString = conditions['percentageLess'];
+        final String? percentageEqualValueString =
+            conditions['percentageEqual'];
+
+        if (conditions['entryType'] == 'percentage_conditions' &&
+            percentageGreaterValueString == null &&
+            percentageLessValueString == null &&
+            percentageEqualValueString == null) {
+          invalidPercentageConditions = true;
+        }
+
         //if percentage greater is selected
         if (percentageGreaterValueString != null) {
           final int? percentageGreaterValue = int.tryParse(
@@ -73,7 +81,7 @@ class EntrySearchRepository {
             invalidPercentageConditions = true;
           }
         }
-        final String? percentageLessValueString = conditions['percentageLess'];
+
         //if percentage less is selected
         if (percentageLessValueString != null) {
           final int? percentageLessValue = int.tryParse(
@@ -85,8 +93,7 @@ class EntrySearchRepository {
             invalidPercentageConditions = true;
           }
         }
-        final String? percentageEqualValueString =
-            conditions['percentageEqual'];
+
         //if percentage equal to is selected
         if (percentageEqualValueString != null) {
           final int? percentageEqualValue = int.tryParse(
@@ -105,14 +112,16 @@ class EntrySearchRepository {
         }
       }
 
+      // if the journal entry search is invalid
       if (habit.habit_type == 'journal') {
         // else, searches it all
         if (conditions['journalWords'] != []) {
           List<String> words = conditions['journalWords'];
-          print(words);
 
           for (String word in words) {
-            if (word.startsWith("'") == false || word.endsWith("'") == false) {
+            if (word.startsWith("'") == false ||
+                word.endsWith("'") == false ||
+                word.length <= 2) {
               ShowErrorPopup.showError(
                 context,
                 'Invalid journal entry search.',
@@ -128,12 +137,178 @@ class EntrySearchRepository {
 
   Future<List<Entry>> getEntriesList(
     Profile profile,
-    Set<Habit> selectedHabits,
-    Map<Habit, Map<String, dynamic>> habitConditions, //
+    Map<Habit, Map<String, dynamic>> selectedHabitConditions,
   ) async {
-    //TODO: entries list
+    final db = await DatabaseService().database;
     List<Entry> entriesList = [];
 
+    for (var key in selectedHabitConditions.keys) {
+      Habit habit = key;
+      Map<String, dynamic>? conditions = selectedHabitConditions[key];
+      List<Map<String, Object?>> entriesMapQuery = [];
+
+      if (conditions!['entryType'] == 'all') {
+        entriesMapQuery = await db.query(
+          'entries',
+          where: 'habit_id = ?',
+          whereArgs: [habit.habit_id],
+        );
+      } else {
+        // entry type isnt all - specific queries
+        switch (habit.habit_type) {
+          case 'repeating action':
+            entriesMapQuery = await _getRepeatingActionEntries(
+              habit,
+              conditions,
+            );
+            break;
+
+          case 'percentage':
+            entriesMapQuery = await _getPercentageEntries(habit, conditions);
+            break;
+
+          case 'journal':
+            entriesMapQuery = await _getJournalEntries(habit, conditions);
+            break;
+        }
+      }
+
+      for (var entryMap in entriesMapQuery) {
+        Entry entry = Entry.fromMap(entryMap);
+        entriesList.add(entry);
+      }
+    }
+
     return entriesList;
+  }
+
+  Future<List<Map<String, Object?>>> _getRepeatingActionEntries(
+    Habit habit,
+    Map<String, dynamic>? conditions,
+  ) async {
+    final db = await DatabaseService().database;
+
+    String condition = '';
+    if (conditions!['completed'] == true) {
+      condition = '1';
+    } else {
+      condition = '0';
+    }
+
+    var entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      FROM entries, repeating_action_entries
+      WHERE entries.habit_id = '${habit.habit_id}'
+      AND entries.entry_id = repeating_action_entries.entry_id
+      AND repeating_action_entries.habit_completed = '$condition'
+      ''');
+
+    return entriesMapQuery;
+  }
+
+  Future<List<Map<String, Object?>>> _getPercentageEntries(
+    Habit habit,
+    Map<String, dynamic>? conditions,
+  ) async {
+    List<Map<String, Object?>> entriesMapQuery = [];
+
+    final db = await DatabaseService().database;
+    var percentageMapQuery = await db.query(
+      columns: ['percentage_out_of'],
+      'percentage_habit_details',
+      where: 'habit_id = ?',
+      whereArgs: [habit.habit_id],
+    );
+    int percentage_out_of = int.parse(
+      percentageMapQuery.first['percentage_out_of'].toString(),
+    );
+
+    // x < entry < y
+    if (conditions!['percentageLess'] != null &&
+        conditions['percentageGreater'] != null) {
+      int lessThanRaw = int.parse(conditions['percentageLess']);
+      int greaterThanRaw = int.parse(conditions['percentageGreater']);
+
+      int lessThan = (percentage_out_of * (lessThanRaw / 100)).round();
+      int greaterThan = (percentage_out_of * (greaterThanRaw / 100)).round();
+
+      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+            FROM entries, percentage_habit_entries
+            WHERE entries.habit_id = '${habit.habit_id}'
+            AND entries.entry_id = percentage_habit_entries.entry_id
+            AND percentage_habit_entries.percentage_completed < '$lessThan'
+            AND percentage_habit_entries.percentage_completed > '$greaterThan'
+      ''');
+    }
+    //  x < entry
+    else if (conditions['percentageLess'] != null) {
+      int lessThanRaw = int.parse(conditions['percentageLess']);
+
+      int lessThan = (percentage_out_of * (lessThanRaw / 100)).round();
+
+      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      FROM entries, percentage_habit_entries
+      WHERE entries.habit_id = '${habit.habit_id}'
+      AND entries.entry_id = percentage_habit_entries.entry_id
+      AND percentage_habit_entries.percentage_completed < '$lessThan'
+''');
+    }
+    // entry < y
+    else if (conditions['percentageGreater'] != null) {
+      int greaterThanRaw = int.parse(conditions['percentageGreater']);
+
+      int greaterThan = (percentage_out_of * (greaterThanRaw / 100)).round();
+
+      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      FROM entries, percentage_habit_entries
+      WHERE entries.habit_id = '${habit.habit_id}'
+      AND entries.entry_id = percentage_habit_entries.entry_id
+      AND percentage_habit_entries.percentage_completed > '$greaterThan'
+''');
+    }
+    // entry = z
+    else {
+      int equalToRaw = int.parse((conditions['percentageEqual']));
+
+      int equalTo = (percentage_out_of * (equalToRaw / 100)).round();
+
+      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      FROM entries, percentage_habit_entries
+      WHERE entries.habit_id = '${habit.habit_id}'
+      AND entries.entry_id = percentage_habit_entries.entry_id
+      AND percentage_habit_entries.percentage_completed = '$equalTo'
+''');
+    }
+
+    return entriesMapQuery;
+  }
+
+  Future<List<Map<String, Object?>>> _getJournalEntries(
+    Habit habit,
+    Map<String, dynamic>? conditions,
+  ) async {
+    List<Map<String, Object?>> entriesMapQuery = [];
+    final db = await DatabaseService().database;
+
+    // get list of words
+    //TODO: we want the entries that contain all of these words, not just one -> meaning we string interpolate the sql query to allow for several words while using a string at the bottom that also allows for said several words
+    List<String> words = conditions!['journalWords'];
+    // format for bottom string '%${validWord}%'
+    String SQLQueryAddition = '';
+    List<String> SQLTextAddition = [];
+    // for every new word ', %${validWord}%'
+    for (int i = 0; i < words.length; i++) {
+      String validWord = words[i].substring(1, words[i].length - 1);
+      SQLQueryAddition += 'AND response_text like ?';
+      SQLTextAddition.add('%$validWord%');
+    }
+
+    entriesMapQuery = await db.rawQuery('''SELECT entries.*
+    FROM entries, journal_question_entries
+    WHERE entries.habit_id = '${habit.habit_id}'
+    AND entries.entry_id = journal_question_entries.entry_id
+    $SQLQueryAddition
+''', SQLTextAddition);
+
+    return entriesMapQuery;
   }
 }
