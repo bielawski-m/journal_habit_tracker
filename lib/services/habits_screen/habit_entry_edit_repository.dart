@@ -131,7 +131,6 @@ class HabitEntryEditRepository {
     final db = await DatabaseService().database;
     int is_completed;
     is_completed = repeatYes ? 1 : 0;
-    debugPrint('FUCK');
     var newRepeatingActionHabitEntry = Repeating_Action_Entry(
       entry_id: entry_id,
       habit_completed: is_completed,
