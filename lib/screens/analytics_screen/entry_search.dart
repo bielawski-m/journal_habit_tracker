@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/screens/analytics_screen/entries_view.dart';
 import 'package:habit_journal_tracker/services/analytics_screen/entry_search_repository.dart';
 
 class EntrySearch extends StatefulWidget {
@@ -37,9 +38,21 @@ class EntrySearchState extends State<EntrySearch> {
       selectedHabitConditions,
     );
 
-    //TODO: testing
+    //TODO: remove repeated entries in entriesList
+    List<Entry> uniqueEntriesList = [];
     for (Entry entry in entriesList) {
-      print(entry.entry_id);
+      if (uniqueEntriesList.contains(entry) == false) {
+        uniqueEntriesList.add(entry);
+      }
+    }
+
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EntriesView(entriesList: uniqueEntriesList),
+        ),
+      );
     }
   }
 
@@ -128,7 +141,6 @@ class EntrySearchState extends State<EntrySearch> {
     );
   }
 
-  //TODO: fix the shit i wanna, reference in nea
   Widget _buildHabitConditions(Habit habit) {
     final conditions = _habitConditions[habit]!;
     return Card(
