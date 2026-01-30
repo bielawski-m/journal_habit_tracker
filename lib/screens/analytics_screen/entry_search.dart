@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/analytics_screen/entry_search_repository.dart';
@@ -31,7 +32,15 @@ class EntrySearchState extends State<EntrySearch> {
       }
     }
 
-    // List<Entry> entriesList = await _repository.getEntriesList();
+    List<Entry> entriesList = await _repository.getEntriesList(
+      profile,
+      selectedHabitConditions,
+    );
+
+    //TODO: testing
+    for (Entry entry in entriesList) {
+      print(entry.entry_id);
+    }
   }
 
   void initialiseVariables() async {
@@ -119,6 +128,7 @@ class EntrySearchState extends State<EntrySearch> {
     );
   }
 
+  //TODO: fix the shit i wanna, reference in nea
   Widget _buildHabitConditions(Habit habit) {
     final conditions = _habitConditions[habit]!;
     return Card(
@@ -140,25 +150,26 @@ class EntrySearchState extends State<EntrySearch> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
-            DropdownButton<String>(
-              value: conditions['entryType'],
-              items: const [
-                DropdownMenuItem(value: 'all', child: Text('All Entries')),
-                DropdownMenuItem(
-                  value: 'completed_or_not',
-                  child: Text('Completed or Not'),
-                ),
-              ],
-              onChanged: (value) {
-                setState(() {
-                  conditions['entryType'] = value!;
-                  if (value != 'completed_or_not') {
-                    conditions['completed'] = null;
-                  }
-                });
-              },
-            ),
-
+            if (habit.habit_type == 'repeating action') ...[
+              DropdownButton<String>(
+                value: conditions['entryType'],
+                items: const [
+                  DropdownMenuItem(value: 'all', child: Text('All Entries')),
+                  DropdownMenuItem(
+                    value: 'completed_or_not',
+                    child: Text('Completed or Not'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    conditions['entryType'] = value!;
+                    if (value != 'completed_or_not') {
+                      conditions['completed'] = null;
+                    }
+                  });
+                },
+              ),
+            ],
             // If completed or not
             if (conditions['entryType'] == 'completed_or_not') ...[
               const SizedBox(height: 8),
@@ -184,9 +195,43 @@ class EntrySearchState extends State<EntrySearch> {
                 ],
               ),
             ],
-
-            // Percentage habit options
             if (habit.habit_type == 'percentage') ...[
+              DropdownButton<String>(
+                value: conditions['entryType'],
+                items: const [
+                  DropdownMenuItem(value: 'all', child: Text('All Entries')),
+                  DropdownMenuItem(
+                    value: 'percentage_conditions',
+                    child: Text('Percentage Conditions'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    conditions['entryType'] = value!;
+                  });
+                },
+              ),
+            ],
+            if (habit.habit_type == 'journal') ...[
+              DropdownButton<String>(
+                value: conditions['entryType'],
+                items: const [
+                  DropdownMenuItem(value: 'all', child: Text('All Entries')),
+                  DropdownMenuItem(
+                    value: 'journal_search',
+                    child: Text('Journal Entry Search'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    conditions['entryType'] = value!;
+                  });
+                },
+              ),
+            ],
+            // Percentage habit options
+            if (habit.habit_type == 'percentage' &&
+                conditions['entryType'] == 'percentage_conditions') ...[
               const SizedBox(height: 12),
               const Text(
                 'Percentage Conditions',
@@ -277,46 +322,31 @@ class EntrySearchState extends State<EntrySearch> {
             ],
 
             // Journal habit options
-            if (habit.habit_type == 'journal') ...[
-              const SizedBox(height: 12),
-              const Text(
-                'Journal Entry Search',
-                style: TextStyle(fontWeight: FontWeight.w600),
+            if (habit.habit_type == 'journal' &&
+                conditions['entryType'] == 'journal_search') ...[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 8),
+                  const Text(
+                    "Only words in apostrophes will be used (e.g. 'word1' 'word2')\n"
+                    "If blank, all entries will be searched.",
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      hintText: "Enter words",
+                    ),
+                    onChanged: (v) {
+                      conditions['journalWords'] = v.split(' ');
+                    },
+                  ),
+                ],
               ),
+
               const SizedBox(height: 4),
-              FilterChip(
-                label: const Text('Specific Words'),
-                selected: conditions['journalWords'].isNotEmpty,
-                onSelected: (_) {
-                  setState(() {
-                    if (conditions['journalWords'].isEmpty) {
-                      conditions['journalWords'].add('');
-                    } else {
-                      conditions['journalWords'].clear();
-                    }
-                  });
-                },
-              ),
-              if (conditions['journalWords'].isNotEmpty)
-                Column(
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(
-                      "Only words in apostrophes will be used (e.g. 'word1' 'word2')\nIf blank, will search all words",
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 4),
-                    TextField(
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        hintText: "Enter words",
-                      ),
-                      onChanged: (v) {
-                        conditions['journalWords'] = v.split(' ');
-                      },
-                    ),
-                  ],
-                ),
             ],
           ],
         ),
