@@ -44,6 +44,11 @@ class EntrySearchRepository {
     BuildContext context,
     Map<Habit, Map<String, dynamic>> selectedHabitConditions,
   ) {
+    if (selectedHabitConditions.isEmpty) {
+      ShowErrorPopup.showError(context, 'No habits selected.');
+      return true;
+    }
+
     for (final habitCondition in selectedHabitConditions.entries) {
       final habit = habitCondition.key;
       final conditions = habitCondition.value;
@@ -290,12 +295,9 @@ class EntrySearchRepository {
     final db = await DatabaseService().database;
 
     // get list of words
-    //TODO: we want the entries that contain all of these words, not just one -> meaning we string interpolate the sql query to allow for several words while using a string at the bottom that also allows for said several words
     List<String> words = conditions!['journalWords'];
-    // format for bottom string '%${validWord}%'
     String SQLQueryAddition = '';
     List<String> SQLTextAddition = [];
-    // for every new word ', %${validWord}%'
     for (int i = 0; i < words.length; i++) {
       String validWord = words[i].substring(1, words[i].length - 1);
       SQLQueryAddition += 'AND response_text like ?';
