@@ -17,9 +17,6 @@ class _EntriesViewState extends State<EntriesView> {
   final EntriesViewRepository _repository = EntriesViewRepository();
   late List<Entry> entriesList = widget.entriesList;
 
-  /// UI-only structure:
-  /// Key = entry date (dd/mm/yyyy)
-  /// Value = habits that occurred on that date
   Map<String, List<Habit>> _entries = {};
 
   void _onHabitPressed(Habit habit, String date) async {
@@ -33,6 +30,16 @@ class _EntriesViewState extends State<EntriesView> {
       initialiseVariables();
       setState(() {});
     }
+  }
+
+  void _onSortOptionsPressed(String selection) async {
+    Map<String, List<Habit>> sortedEntries = _repository.mergeSort(
+      _entries,
+      selection,
+    );
+    setState(() {
+      _entries = sortedEntries;
+    });
   }
 
   void initialiseVariables() async {
@@ -51,10 +58,52 @@ class _EntriesViewState extends State<EntriesView> {
     initialiseVariables();
   }
 
+  void _showSortOptions() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Sort Entries'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: const Text('Most Recent'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _onSortOptionsPressed('Recent');
+                },
+              ),
+              ListTile(
+                title: const Text('Oldest First'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _onSortOptionsPressed('Oldest');
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Entries'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Entries'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sort),
+            onPressed: () {
+              _showSortOptions();
+            },
+          ),
+        ],
+      ),
+
       body: SafeArea(
         child: _entries.isEmpty
             ? const Center(
