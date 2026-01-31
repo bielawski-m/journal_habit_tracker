@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
