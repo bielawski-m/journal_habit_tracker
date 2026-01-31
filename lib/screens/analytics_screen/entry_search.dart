@@ -38,7 +38,6 @@ class EntrySearchState extends State<EntrySearch> {
       selectedHabitConditions,
     );
 
-    //TODO: remove repeated entries in entriesList
     List<Entry> uniqueEntriesList = [];
     for (Entry entry in entriesList) {
       if (uniqueEntriesList.contains(entry) == false) {
