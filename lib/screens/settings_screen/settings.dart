@@ -3,6 +3,7 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/profile_screen/profiles.dart';
 import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
 import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/settings_screen/settings_repository.dart';
 
 class Settings extends StatelessWidget {
@@ -10,6 +11,24 @@ class Settings extends StatelessWidget {
 
   final Profile profile;
   final SettingsRepository _repository = SettingsRepository();
+
+  void _onProfileExport(BuildContext context) async {
+    if (profile.is_private == 1) {
+      final exported = await showDialog(
+        context: context,
+        builder: (_) => const AreYouSure(
+          'This profile is private. The JSON file will include the password of the profile.',
+        ),
+      );
+      if (exported == false) {
+        return;
+      }
+    }
+
+    await _repository.profileExport(profile);
+    if (context.mounted)
+      ShowErrorPopup.showError(context, 'JSON copied to clipboard.');
+  }
 
   void _onProfileLogout(BuildContext context) async {
     final loggedOut = await showDialog(
@@ -26,7 +45,7 @@ class Settings extends StatelessWidget {
     }
   }
 
-  void _onAutomaticNotifSync() async {
+  void _onAutomaticNotifSync(BuildContext context) async {
     await _repository.automaticNotificationSync(profile);
   }
 
@@ -41,8 +60,16 @@ class Settings extends StatelessWidget {
 
             // Account section
             _SettingsSection(
-              title: 'Account',
+              title: 'Profiles',
               children: [
+                _SettingsTile(
+                  icon: Icons.person,
+                  title: 'Export profile as JSON',
+                  isDestructive: false,
+                  onTap: () {
+                    _onProfileExport(context);
+                  },
+                ),
                 _SettingsTile(
                   icon: Icons.logout,
                   title: 'Log out of profile',
@@ -64,7 +91,7 @@ class Settings extends StatelessWidget {
                   icon: Icons.sync,
                   title: 'Sync automatic notifications',
                   onTap: () {
-                    _onAutomaticNotifSync();
+                    _onAutomaticNotifSync(context);
                   },
                 ),
               ],
