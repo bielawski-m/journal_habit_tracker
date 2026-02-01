@@ -5,6 +5,7 @@ import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import 'package:habit_journal_tracker/services/profile_screen/pbkdf2_hash.dart';
+import 'dart:convert';
 
 class ProfileCreateRepository {
   Future<void> createProfile(
@@ -80,5 +81,131 @@ class ProfileCreateRepository {
       newProfileAuthentication.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  Future<void> importProfile(String text) async {
+    final db = await DatabaseService().database;
+    var decodedJson = jsonDecode(text);
+
+    await db.transaction((txn) async {
+      for (var profilesMap in decodedJson['profiles']) {
+        await txn.insert(
+          'profiles',
+          profilesMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var habitMap in decodedJson['habits']) {
+        await txn.insert(
+          'habits',
+          habitMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var entryMap in decodedJson['entries']) {
+        await txn.insert(
+          'entries',
+          entryMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var habitDetailsMap in decodedJson['habit_details']) {
+        await txn.insert(
+          'habit_details',
+          habitDetailsMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var journalHabitQuestionsMap
+          in decodedJson['journal_habit_questions']) {
+        await txn.insert(
+          'journal_habit_questions',
+          journalHabitQuestionsMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var journalQuestionEntriesMap
+          in decodedJson['journal_question_entries']) {
+        await txn.insert(
+          'journal_question_entries',
+          journalQuestionEntriesMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var percentageHabitDetailsMap
+          in decodedJson['percentage_habit_details']) {
+        await txn.insert(
+          'percentage_habit_details',
+          percentageHabitDetailsMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var percentageHabitEntriesMap
+          in decodedJson['percentage_habit_entries']) {
+        await txn.insert(
+          'percentage_habit_entries',
+          percentageHabitEntriesMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var manualNotificationsMap in decodedJson['manual_notifications']) {
+        await txn.insert(
+          'manual_notifications',
+          manualNotificationsMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var manualNotificationDaysMap
+          in decodedJson['manual_notification_days']) {
+        await txn.insert(
+          'manual_notification_days',
+          manualNotificationDaysMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var profileAuthenticationsMap
+          in decodedJson['profile_authentications']) {
+        await txn.insert(
+          'profile_authentications',
+          profileAuthenticationsMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var repeatingActionEntriesMap
+          in decodedJson['repeating_action_entries']) {
+        await txn.insert(
+          'repeating_action_entries',
+          repeatingActionEntriesMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var routinesMap in decodedJson['routines']) {
+        await txn.insert(
+          'routines',
+          routinesMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+
+      for (var routineTasksMap in decodedJson['routine_tasks']) {
+        await txn.insert(
+          'routine_tasks',
+          routineTasksMap,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
   }
 }

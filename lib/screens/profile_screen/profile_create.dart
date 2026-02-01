@@ -13,42 +13,68 @@ class _ProfileCreateState extends State<ProfileCreate> {
   final ProfileCreateRepository _repository = ProfileCreateRepository();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _importJsonController = TextEditingController();
   bool _isPrivate = false;
   bool _useFaceId = false;
+
+  void _onProfileImported() async {
+    try {
+      await _repository.importProfile(_importJsonController.text);
+    } catch (e, st) {
+      print(e);
+      print(st);
+      if (mounted) {
+        ShowErrorPopup.showError(context, 'Error inserting profile.');
+      }
+    }
+  }
+
+  void _OnProfileCreate() {
+    String name = _nameController.text;
+    bool isPrivate = _isPrivate;
+    String? password = _passwordController.text;
+    bool? useFaceId = _useFaceId;
+
+    if (name.isEmpty) {
+      ShowErrorPopup.showError(context, 'Profile name cannot be empty.');
+      return;
+    }
+    if (isPrivate && password.isEmpty) {
+      ShowErrorPopup.showError(context, 'Password cannot be empty.');
+      return;
+    }
+    if (isPrivate == false) {
+      password = null;
+      useFaceId = null;
+    }
+    _repository.createProfile(name, isPrivate, password, useFaceId);
+    Navigator.pop(context, true);
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _passwordController.dispose();
+    _importJsonController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    void _OnProfileCreate() {
-      String name = _nameController.text;
-      bool isPrivate = _isPrivate;
-      String? password = _passwordController.text;
-      bool? useFaceId = _useFaceId;
-
-      if (name.isEmpty) {
-        ShowErrorPopup.showError(context, 'Profile name cannot be empty.');
-        return;
-      }
-      if (isPrivate && password.isEmpty) {
-        ShowErrorPopup.showError(context, 'Password cannot be empty.');
-        return;
-      }
-      if (isPrivate == false) {
-        password = null;
-        useFaceId = null;
-      }
-      _repository.createProfile(name, isPrivate, password, useFaceId);
-      Navigator.pop(context, true);
-    }
-
     return Scaffold(
-      appBar: AppBar(title: const Text('New Profile'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('New Profile'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.upload_file),
+            tooltip: 'Import Profile',
+            onPressed: () {
+              _showImportProfilePopup();
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -162,6 +188,42 @@ class _ProfileCreateState extends State<ProfileCreate> {
           ),
         ),
       ),
+    );
+  }
+
+  void _showImportProfilePopup() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Input JSON'),
+          content: TextField(
+            controller: _importJsonController,
+            maxLines: 8,
+            decoration: const InputDecoration(
+              hintText: 'Paste profile JSON here',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                _onProfileImported();
+
+                Navigator.of(context).pop();
+                Navigator.of(context).pop(true);
+              },
+              child: const Text('Import'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
