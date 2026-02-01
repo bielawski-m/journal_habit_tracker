@@ -131,14 +131,6 @@ class DatabaseService {
       FOREIGN KEY(routine_id) REFERENCES routines(routine_id) ON DELETE CASCADE,
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )''');
-    await db.execute('''CREATE TABLE sync_queue(
-      queue_id INTEGER PRIMARY KEY AUTOINCREMENT, 
-      table_name TEXT, 
-      attribute_name TEXT, 
-      attribute_id TEXT, 
-      action TEXT, 
-      action_timestamp TEXT
-      )''');
   }
 
   Future<List<Map<String, dynamic>>> getTableRowsMap(String table) async {
