@@ -1,23 +1,3 @@
-/*functionality needed:
-    X button to create a habit
-    X -> new screen
-    X be able to see all habits
-    X -> be able to check off habits
-    X --> habit crossed out (potential list of (habit, bool)
-    X -> pressing results in pop-up, change data about entry
-    X --> change at what time it was completed (include 'past midnight' option)
-    X --> (rep act) whether they said y/n
-    X --> (per) % they put
-    X --> (jou) text entered for each response
-    - --> add images to each entry
-    X habits should have a 'manage' button
-    X -> new screen
-    X the user should have the ability to see habits for days that've already happened
-    X -> the user should be able to change the data for these days as they would for the current one
-    X the user should be able to navigate to other screens through a bottom navigation bar
-    * -> 'habits', 'routines', 'analytics', 'settings'
-    */
-
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
@@ -52,6 +32,16 @@ class _HabitsState extends State<Habits> {
   late Future<List<MapEntry<Habit, bool>>> _habitsFuture;
 
   DateTime _selectedDate = DateTime.now();
+
+  Future<int> _getWeeklyCompletions(Habit habit) async {
+    final int = await _repository.getWeeklyCompletions(habit, _selectedDate);
+    return int;
+  }
+
+  Future<int> _getWeeklyGoal(Habit habit) async {
+    final int = await _repository.getHabitGoal(habit);
+    return int;
+  }
 
   Future<List<MapEntry<Habit, bool>>> _loadHabits(String selectedDate) async {
     final habitList = await _repository.loadHabitData(profile, selectedDate);
@@ -166,14 +156,22 @@ class _HabitsState extends State<Habits> {
                       vertical: 8,
                     ),
                     child: ListTile(
-                      title: Text(
-                        habit.name,
-                        style: TextStyle(
-                          decoration: completed
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                        ),
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            habit.name,
+                            style: TextStyle(
+                              decoration: completed
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          _buildCompletionSubtext(habit),
+                        ],
                       ),
+
                       onTap: () {
                         _onHabitOpened(habit);
                       },
@@ -204,6 +202,35 @@ class _HabitsState extends State<Habits> {
         currentIndex: 0,
         profile: profile,
       ),
+    );
+  }
+
+  Widget _buildCompletionSubtext(Habit habit) {
+    return FutureBuilder<List<int>>(
+      future: Future.wait([
+        _getWeeklyCompletions(habit),
+        _getWeeklyGoal(habit),
+      ]),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Text(
+            '-- / --',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          );
+        }
+
+        final completed = snapshot.data![0];
+        final goal = snapshot.data![1];
+
+        return Text(
+          '$completed / $goal',
+          style: const TextStyle(
+            fontSize: 12,
+            color: Colors.grey,
+            fontWeight: FontWeight.w500,
+          ),
+        );
+      },
     );
   }
 }
