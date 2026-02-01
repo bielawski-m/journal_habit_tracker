@@ -8,18 +8,17 @@ import 'dart:convert';
 
 class SettingsRepository {
   Future<void> automaticNotificationSync(Profile profile) async {
-    //TODO: automatic notifs
+    //TODO: automatic notif sync
   }
 
+  //TODO: reference https://docs.flutter.dev/data-and-backend/serialization/json
   Future<void> profileExport(Profile profile) async {
-    // take out everything related to profile to then export
     final String jsonString = await _convertToJsonString(profile);
     await Clipboard.setData(ClipboardData(text: jsonString));
   }
 
   Future<String> _convertToJsonString(Profile profile) async {
     final db = await DatabaseService().database;
-    String jsonString = '';
 
     final habitsMap = await db.query(
       'habits',
@@ -62,8 +61,8 @@ class SettingsRepository {
       );
       entriesMap.addAll(_entriesMap);
 
-      for (var _entry in _entriesMap) {
-        Entry entry = Entry.fromMap(_entry);
+      for (var entryMap in _entriesMap) {
+        final Entry entry = Entry.fromMap(entryMap);
 
         final _journalQuestionEntries = await db.query(
           'journal_question_entries',
@@ -72,14 +71,16 @@ class SettingsRepository {
         );
         journalQuestionEntriesMap.addAll(_journalQuestionEntries);
 
-        if (habit.habit_type == 'repeating_action') {
+        if (habit.habit_type == 'repeating action') {
           final _repeatingActionEntries = await db.query(
             'repeating_action_entries',
             where: 'entry_id = ?',
             whereArgs: [entry.entry_id],
           );
           repeatingActionEntries.addAll(_repeatingActionEntries);
-        } else if (habit.habit_type == 'percentage') {
+        }
+
+        if (habit.habit_type == 'percentage') {
           final _percentageHabitEntries = await db.query(
             'percentage_habit_entries',
             where: 'entry_id = ?',
@@ -112,11 +113,8 @@ class SettingsRepository {
       );
       manualNotificationsMap.addAll(_manualNotificationsMap);
 
-      for (var _manualNotification in _manualNotificationsMap) {
-        final Manual_Notification notif = Manual_Notification.fromMap(
-          _manualNotification,
-        );
-
+      for (var notifMap in _manualNotificationsMap) {
+        final notif = Manual_Notification.fromMap(notifMap);
         final _manualNotificationDaysMap = await db.query(
           'manual_notification_days',
           where: 'notification_id = ?',
@@ -143,7 +141,7 @@ class SettingsRepository {
     }
 
     final combinedJson = {
-      'profiles': profile.toMap(),
+      'profiles': [profile.toMap()],
       'habits': habitsMap,
       'entries': entriesMap,
       'habit_details': habitDetailsMap,
@@ -159,7 +157,6 @@ class SettingsRepository {
       'routine_tasks': routineTasksMap,
     };
 
-    jsonString = jsonEncode(combinedJson);
-    return jsonString;
+    return jsonEncode(combinedJson);
   }
 }
