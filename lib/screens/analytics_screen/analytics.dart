@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/analytics_screen/entry_search.dart';
+import 'package:habit_journal_tracker/screens/analytics_screen/habit_analytics.dart';
 import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
 
 class Analytics extends StatelessWidget {
@@ -18,11 +19,10 @@ class Analytics extends StatelessWidget {
   }
 
   void _onHabitAnalyticsOpened(BuildContext context) {
-    //TODO: habit analytics
-    // Navigator.push(
-    //       context,
-    //       MaterialPageRoute(builder: (_) => Routines(profile: profile)),
-    //     );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => HabitAnalytics(profile: profile)),
+    );
   }
 
   @override
