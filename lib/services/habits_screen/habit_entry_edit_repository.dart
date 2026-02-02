@@ -418,4 +418,14 @@ class HabitEntryEditRepository {
 
     return list;
   }
+
+  Future<void> deleteHabitEntry(Habit habit, String date) async {
+    final db = await DatabaseService().database;
+
+    await db.delete(
+      'entries',
+      where: 'habit_id = ? AND entry_date = ?',
+      whereArgs: [habit.habit_id, date],
+    );
+  }
 }
