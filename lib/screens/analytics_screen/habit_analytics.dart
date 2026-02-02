@@ -3,6 +3,7 @@ import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/analytics_screen/habit_analytics_repository.dart';
 
+<<<<<<< HEAD
 class HabitAnalytics extends StatefulWidget {
   const HabitAnalytics({required this.profile, super.key});
 
@@ -238,3 +239,7 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
     );
   }
 }
+=======
+I want to create a screen for analytics called 'HabitAnalytics', with constructor const HabitAnalytics(required this.profile, super.key). Here, the user should be able to select one habit from a dropdown list, and when selected the user is also able to select a second habit (however, this is optional). After selecting a habit, below where they selected the user should be able to see: how many times they've completed it in total, average % of the time they complete it for habits of type 'repeating action' (habit.habit_type == 'repeating action'), average percentage for percentage habits (habit.habit_type == 'percentage'), average word count for habits of type 'journal' (habit.habit_type == 'journal') and the average time at which they completed the habit. If both habits are selected, they should be able to see the data for both simultaneously on opposite sides of the screen. However, when two are selected, below there should be a section which states a string which I provide. All of the text described should have variables which I can easily edit so that I can setState() with the appropriate information.
+*/
+>>>>>>> dcc976ddbb9ecabbedc01b3f21e6ad21e59e04ef

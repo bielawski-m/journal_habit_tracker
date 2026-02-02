@@ -4,6 +4,7 @@ import 'package:habit_journal_tracker/services/notification_service.dart';
 
 void main() {
   //TODO: wrap all db calls occurring in order in transactions for data safety
+  //TODO: INLINE COMMMENTS ON ALL PRTS WHERE I GOT HELP FROM ELSEWISE WEBSITES
   WidgetsFlutterBinding.ensureInitialized();
   NotificationService().initNotification();
   runApp(const MainApp());
