@@ -56,6 +56,7 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
         _secondaryTotalCompletions = totalCompletions;
         _secondaryAverageValue = averageValue;
         _secondaryAverageTime = averageTime;
+        // TODO: comparison summary text after big calculations
       }
     });
   }

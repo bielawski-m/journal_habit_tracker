@@ -1,9 +1,7 @@
 import 'package:habit_journal_tracker/models/habit.dart';
-import 'package:habit_journal_tracker/models/journal_habit_question.dart';
 import 'package:habit_journal_tracker/models/journal_question_entry.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
-import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class HabitAnalyticsRepository {
   Future<List<Habit>> getHabits(Profile profile) async {
