@@ -108,7 +108,7 @@ class HabitCreateRepository {
       }
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: ${st as String}");
+      debugPrint("error: $st");
       rethrow;
     }
   }
@@ -144,25 +144,21 @@ class HabitCreateRepository {
     );
 
     final maximumNotificationDayIdQuery = await db.rawQuery(
-      '''SELECT MAX(notification_service_id)
+      '''SELECT MAX(notification_service_id) as maxNotifServiceId
     FROM notification_days''',
     );
-
-    var notification_service_id =
-        (maximumNotificationDayIdQuery.isNotEmpty
-                ? maximumNotificationDayIdQuery
-                          .first['notification_service_id'] ??
-                      0
-                : 0)
-            as int;
-
+    int notification_service_id = 0;
+    if (maximumNotificationDayIdQuery.first['maxNotifServiceId'] != null) {
+      notification_service_id = int.parse(
+        maximumNotificationDayIdQuery.first['maxNotifServiceId'].toString(),
+      );
+    }
     List<String> uuidStrings = [];
     for (int i = 0; i < selected_days.length; i++) {
       notification_service_id++;
       String day = selected_days[i];
       String uuidString2 = uuid.v4();
       uuidStrings.add(uuidString2);
-
       var newNotificationDay = Notification_Day(
         notification_day_id: uuidString2,
         notification_id: uuidString,
@@ -177,7 +173,7 @@ class HabitCreateRepository {
       );
     }
 
-    _createSystemManualNotification(
+    await _createSystemManualNotification(
       profile_is_private,
       name,
       selected_days,
@@ -239,6 +235,7 @@ class HabitCreateRepository {
       }
       final int daysUntilNextWeekday = (nextWeekday - now.weekday + 7) % 7;
       final date = now.add(Duration(days: daysUntilNextWeekday));
+
       // feed into NotificationService(),schedule_notification_day
       String title = '';
       String body = '';
@@ -286,7 +283,7 @@ class HabitCreateRepository {
       );
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: ${st as String}");
+      debugPrint("error: $st}");
       rethrow;
     }
   }
@@ -316,9 +313,9 @@ class HabitCreateRepository {
       );
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: ${st as String}");
+      debugPrint("error: $st");
       rethrow;
     }
-    createJournalDetails(habit_id, questions, question_amount - 1);
+    await createJournalDetails(habit_id, questions, question_amount - 1);
   }
 }

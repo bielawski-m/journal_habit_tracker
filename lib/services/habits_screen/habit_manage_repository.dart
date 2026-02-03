@@ -70,6 +70,19 @@ class HabitManageRepository {
   Future<void> deleteHabit(Habit habit) async {
     final db = await DatabaseService().database;
 
+    final notificationIdsMapQuery = await db.rawQuery(
+      '''SELECT notification_days.notification_service_id as notif_id
+        FROM notifications, notification_days
+        WHERE notifications.habit_id = ?
+        AND notification_days.notification_id = notifications.notification_id
+      ''',
+      [habit.habit_id],
+    );
+    for (var notifIdMapQuery in notificationIdsMapQuery) {
+      int notification_id = int.parse(notifIdMapQuery['notif_id'].toString());
+      NotificationService().deleteNotificationId(id: notification_id);
+    }
+
     await db.transaction((txn) async {
       await _routineEmptyCheck(txn, habit);
 
