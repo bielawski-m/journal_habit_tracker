@@ -11,7 +11,6 @@ class SettingsRepository {
     //TODO: automatic notif sync
   }
 
-  //TODO: reference https://docs.flutter.dev/data-and-backend/serialization/json
   Future<void> profileExport(Profile profile) async {
     final String jsonString = await _convertToJsonString(profile);
     await Clipboard.setData(ClipboardData(text: jsonString));

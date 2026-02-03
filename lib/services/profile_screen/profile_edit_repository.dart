@@ -97,5 +97,6 @@ class ProfileEditRepository {
       where: 'profile_id = ?',
       whereArgs: [profile.profile_id],
     );
+    //TODO: deleting all notifications
   }
 }
