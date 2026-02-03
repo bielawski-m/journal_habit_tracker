@@ -5,12 +5,11 @@ import 'package:habit_journal_tracker/models/notification.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'dart:convert';
+import 'dart:math';
+
+import 'package:habit_journal_tracker/services/settings_screen/kernel_density_estimation.dart';
 
 class SettingsRepository {
-  Future<void> automaticNotificationSync(Profile profile) async {
-    //TODO: automatic notif sync
-  }
-
   Future<void> profileExport(Profile profile) async {
     final String jsonString = await _convertToJsonString(profile);
     await Clipboard.setData(ClipboardData(text: jsonString));
@@ -157,5 +156,9 @@ class SettingsRepository {
     };
 
     return jsonEncode(combinedJson);
+  }
+
+  Future<void> automaticNotificationSync(Profile profile) async {
+    //TODO: automatic notif sync
   }
 }

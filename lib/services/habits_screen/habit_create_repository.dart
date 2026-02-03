@@ -86,11 +86,7 @@ class HabitCreateRepository {
           break;
 
         case 'automatic':
-          await createAutomaticNotifications(
-            profile_is_private,
-            name,
-            uuidString,
-          );
+          // are made when user syncs automatic notifs in settings
           break;
 
         case 'manual':
@@ -111,14 +107,6 @@ class HabitCreateRepository {
       debugPrint("error: $st");
       rethrow;
     }
-  }
-
-  Future<void> createAutomaticNotifications(
-    bool profile_is_private,
-    String name,
-    String habit_id,
-  ) async {
-    //TODO: set up automatic notifications (essentially make an empty daily manual notification then progressively change it day by day from data gained - first need to complete hatching off habits tho)
   }
 
   Future<void> createManualNotifications(

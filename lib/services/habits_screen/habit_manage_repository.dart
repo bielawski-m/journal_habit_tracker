@@ -338,10 +338,10 @@ class HabitManageRepository {
       case 'off':
         break;
       case 'manual':
-        await _deleteManualNotifications(habit);
+        await _deleteNotifications(habit);
         break;
       case 'automatic':
-        //TODO: fix when automatic notifs implemented
+        await _deleteNotifications(habit);
         break;
     }
 
@@ -369,16 +369,12 @@ class HabitManageRepository {
         );
         break;
       case 'automatic':
-        await HabitCreateRepository().createAutomaticNotifications(
-          isPrivate,
-          name,
-          habit.habit_id,
-        );
+        // are made when the user syncs automatic notifs in settings
         break;
     }
   }
 
-  Future<void> _deleteManualNotifications(Habit habit) async {
+  Future<void> _deleteNotifications(Habit habit) async {
     final db = await DatabaseService().database;
 
     var mapQuery = await db.rawQuery(
