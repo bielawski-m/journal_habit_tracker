@@ -26,8 +26,9 @@ class Settings extends StatelessWidget {
     }
 
     await _repository.profileExport(profile);
-    if (context.mounted)
+    if (context.mounted) {
       ShowErrorPopup.showError(context, 'JSON copied to clipboard.');
+    }
   }
 
   void _onProfileLogout(BuildContext context) async {

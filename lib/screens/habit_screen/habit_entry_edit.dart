@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
-import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
 import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_entry_edit_repository.dart';
 
@@ -35,7 +34,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
 
   void _onEntryDelete() async {
     await _repository.deleteHabitEntry(habit, date);
-    Navigator.pop(context, true);
+    if (mounted) Navigator.pop(context, true);
   }
 
   Future<void> _initialiseVariables() async {

@@ -21,8 +21,8 @@ class _ProfileCreateState extends State<ProfileCreate> {
     try {
       await _repository.importProfile(_importJsonController.text);
     } catch (e, st) {
-      print(e);
-      print(st);
+      debugPrint(e.toString());
+      debugPrint(st.toString());
       if (mounted) {
         ShowErrorPopup.showError(context, 'Error inserting profile.');
       }
