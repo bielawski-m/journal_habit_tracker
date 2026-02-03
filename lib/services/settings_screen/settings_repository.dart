@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
-import 'package:habit_journal_tracker/models/manual_notification.dart';
+import 'package:habit_journal_tracker/models/notification.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'dart:convert';
@@ -29,8 +29,8 @@ class SettingsRepository {
     List<Map<String, Object?>> habitDetailsMap = [];
     List<Map<String, Object?>> journalHabitQuestionsMap = [];
     List<Map<String, Object?>> journalQuestionEntriesMap = [];
-    List<Map<String, Object?>> manualNotificationsMap = [];
-    List<Map<String, Object?>> manualNotificationDaysMap = [];
+    List<Map<String, Object?>> notificationsMap = [];
+    List<Map<String, Object?>> notificationDaysMap = [];
     List<Map<String, Object?>> percentageHabitDetails = [];
     List<Map<String, Object?>> percentageHabitEntries = [];
     List<Map<String, Object?>> repeatingActionEntries = [];
@@ -105,21 +105,21 @@ class SettingsRepository {
         journalHabitQuestionsMap.addAll(_journalHabitQuestionsMap);
       }
 
-      final _manualNotificationsMap = await db.query(
-        'manual_notifications',
+      final _notificationsMap = await db.query(
+        'notifications',
         where: 'habit_id = ?',
         whereArgs: [habit.habit_id],
       );
-      manualNotificationsMap.addAll(_manualNotificationsMap);
+      notificationsMap.addAll(_notificationsMap);
 
-      for (var notifMap in _manualNotificationsMap) {
-        final notif = Manual_Notification.fromMap(notifMap);
-        final _manualNotificationDaysMap = await db.query(
-          'manual_notification_days',
+      for (var notifMap in _notificationsMap) {
+        final notif = Notification.fromMap(notifMap);
+        final _notificationDaysMap = await db.query(
+          'notification_days',
           where: 'notification_id = ?',
           whereArgs: [notif.notification_id],
         );
-        manualNotificationDaysMap.addAll(_manualNotificationDaysMap);
+        notificationDaysMap.addAll(_notificationDaysMap);
       }
 
       if (habit.habit_type == 'percentage') {
@@ -146,8 +146,8 @@ class SettingsRepository {
       'habit_details': habitDetailsMap,
       'journal_habit_questions': journalHabitQuestionsMap,
       'journal_question_entries': journalQuestionEntriesMap,
-      'manual_notifications': manualNotificationsMap,
-      'manual_notification_days': manualNotificationDaysMap,
+      'notifications': notificationsMap,
+      'notification_days': notificationDaysMap,
       'percentage_habit_details': percentageHabitDetails,
       'percentage_habit_entries': percentageHabitEntries,
       'profile_authentications': profileAuthenticationsMap,

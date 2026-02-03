@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Notification;
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/habit_detail.dart';
 import 'package:habit_journal_tracker/models/journal_habit_question.dart';
-import 'package:habit_journal_tracker/models/manual_notification.dart';
-import 'package:habit_journal_tracker/models/manual_notification_day.dart';
+import 'package:habit_journal_tracker/models/notification.dart';
+import 'package:habit_journal_tracker/models/notification_day.dart';
 import 'package:habit_journal_tracker/models/percentage_habit_detail.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
@@ -131,20 +131,21 @@ class HabitCreateRepository {
     final db = await DatabaseService().database;
     var uuid = Uuid();
     var uuidString = uuid.v4();
-    var newManualNotification = Manual_Notification(
+    var newNotification = Notification(
       notification_id: uuidString,
       habit_id: habit_id,
+      notification_type: 'manual',
       time_of_day: selected_time_in_min,
     );
     await db.insert(
-      'manual_notifications',
-      newManualNotification.toMap(),
+      'notifications',
+      newNotification.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
     final maximumNotificationDayIdQuery = await db.rawQuery(
       '''SELECT MAX(notification_service_id)
-    FROM manual_notification_days''',
+    FROM notification_days''',
     );
 
     var notification_service_id =
@@ -162,7 +163,7 @@ class HabitCreateRepository {
       String uuidString2 = uuid.v4();
       uuidStrings.add(uuidString2);
 
-      var newManualNotificationDay = Manual_Notification_Day(
+      var newNotificationDay = Notification_Day(
         notification_day_id: uuidString2,
         notification_id: uuidString,
         notification_service_id: notification_service_id,
@@ -170,8 +171,8 @@ class HabitCreateRepository {
       );
 
       await db.insert(
-        'manual_notification_days',
-        newManualNotificationDay.toMap(),
+        'notification_days',
+        newNotificationDay.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }
@@ -202,7 +203,7 @@ class HabitCreateRepository {
       // get the id from manual_notification_day
       final List<Map<String, dynamic>> idMapList = await db.rawQuery(
         '''SELECT notification_service_id
-      FROM manual_notification_days
+      FROM notification_days
       WHERE notification_day_id = ?
       ''',
         [uuid],
