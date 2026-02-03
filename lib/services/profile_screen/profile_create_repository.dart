@@ -156,19 +156,18 @@ class ProfileCreateRepository {
         );
       }
 
-      for (var manualNotificationsMap in decodedJson['manual_notifications']) {
+      for (var notificationsMap in decodedJson['notifications']) {
         await txn.insert(
-          'manual_notifications',
-          manualNotificationsMap,
+          'notifications',
+          notificationsMap,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
 
-      for (var manualNotificationDaysMap
-          in decodedJson['manual_notification_days']) {
+      for (var notificationDaysMap in decodedJson['notification_days']) {
         await txn.insert(
-          'manual_notification_days',
-          manualNotificationDaysMap,
+          'notification_days',
+          notificationDaysMap,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }

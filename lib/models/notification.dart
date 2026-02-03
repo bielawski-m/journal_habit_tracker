@@ -2,14 +2,16 @@
 
 import 'package:habit_journal_tracker/models/data_model.dart';
 
-class Manual_Notification implements DataModel {
+class Notification implements DataModel {
   final String notification_id;
   final String habit_id;
+  final String notification_type;
   final int time_of_day;
 
-  Manual_Notification({
+  Notification({
     required this.notification_id,
     required this.habit_id,
+    required this.notification_type,
     required this.time_of_day,
   });
 
@@ -18,15 +20,17 @@ class Manual_Notification implements DataModel {
     return {
       'notification_id': notification_id,
       'habit_id': habit_id,
+      'notification_type': notification_type,
       'time_of_day': time_of_day,
     };
   }
 
   @override
-  factory Manual_Notification.fromMap(Map<String, dynamic> map) {
-    return Manual_Notification(
+  factory Notification.fromMap(Map<String, dynamic> map) {
+    return Notification(
       notification_id: map['notification_id'],
       habit_id: map['habit_id'],
+      notification_type: map['notification_type'],
       time_of_day: map['time_of_day'],
     );
   }

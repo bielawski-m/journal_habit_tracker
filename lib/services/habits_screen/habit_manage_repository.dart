@@ -369,10 +369,10 @@ class HabitManageRepository {
     final db = await DatabaseService().database;
 
     var mapQuery = await db.rawQuery(
-      '''SELECT manual_notification_days.notification_service_id
-    FROM manual_notification_days, manual_notifications
-    WHERE manual_notification_days.notification_id = manual_notifications.notification_id
-    AND manual_notifications.habit_id = '${habit.habit_id}'
+      '''SELECT notification_days.notification_service_id
+    FROM notification_days, notifications
+    WHERE notification_days.notification_id = notifications.notification_id
+    AND notifications.habit_id = '${habit.habit_id}'
     ''',
     );
 
@@ -383,7 +383,7 @@ class HabitManageRepository {
     }
 
     await db.delete(
-      'manual_notifications',
+      'notifications',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
@@ -404,7 +404,7 @@ class HabitManageRepository {
 
     final mapQuery = await db.query(
       columns: ['time_of_day'],
-      'manual_notifications',
+      'notifications',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
@@ -422,13 +422,11 @@ class HabitManageRepository {
     final db = await DatabaseService().database;
     List<String> days = [];
 
-    final mapQuery = await db.rawQuery(
-      '''SELECT manual_notification_days.day_of_week
-    FROM manual_notifications, manual_notification_days
-    WHERE manual_notifications.notification_id = manual_notification_days.notification_id
-    AND manual_notifications.habit_id = '${habit.habit_id}'
-    ''',
-    );
+    final mapQuery = await db.rawQuery('''SELECT notification_days.day_of_week
+    FROM notifications, notification_days
+    WHERE notifications.notification_id = notification_days.notification_id
+    AND notifications.habit_id = '${habit.habit_id}'
+    ''');
 
     for (int i = 0; i < mapQuery.length; i++) {
       days.add(mapQuery[i]['day_of_week'].toString());

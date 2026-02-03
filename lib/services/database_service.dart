@@ -81,18 +81,19 @@ class DatabaseService {
       FOREIGN KEY(entry_id) REFERENCES entries(entry_id) ON DELETE CASCADE, 
       FOREIGN KEY(question_id) REFERENCES journal_habit_questions(question_id) ON DELETE CASCADE
       )''');
-    await db.execute('''CREATE TABLE manual_notifications(
+    await db.execute('''CREATE TABLE notifications(
       notification_id TEXT PRIMARY KEY, 
       habit_id TEXT, 
+      notification_type STRING,
       time_of_day INTEGER, 
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )'''); //here, the time_of_day is used in minutes
-    await db.execute('''CREATE TABLE manual_notification_days(
+    await db.execute('''CREATE TABLE notification_days(
       notification_day_id TEXT PRIMARY KEY,
       notification_id TEXT,
       notification_service_id INTEGER, 
       day_of_week TEXT,
-      FOREIGN KEY(notification_id) REFERENCES manual_notifications(notification_id) ON DELETE CASCADE
+      FOREIGN KEY(notification_id) REFERENCES notifications(notification_id) ON DELETE CASCADE
       )''');
     await db.execute('''CREATE TABLE percentage_habit_details(
       habit_id TEXT PRIMARY KEY, 
