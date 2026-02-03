@@ -25,13 +25,9 @@ class MainApp extends StatelessWidget {
 
 // time plan
 
-// change manual_notifications to notifications, and manual_notification_days to notification_days, using habit_details to query what the notification type is to not have redundancy
-// -> go through all repositories and ensure this doesnt break shit
-
-// on deleting a profile/habit, go through the notification days and delete said notification_service_ids from the notif service
-
 // automatic notification kde
 
 // wrap all simultaneous db calls in repositories in transactions for data safety 
+// -> change all queries to not be possible to sql inject
 
 // comments on all parts where i got help from other websites through references on nea.docx
