@@ -1,5 +1,12 @@
-class KernelDensityEstimation {}
+import 'dart:math';
 
+class KernelDensityEstimation {
+  double gaussianKernel(double x) {
+    return (exp(pow(-x, 2) / 2)) / sqrt(2 * pi);
+  }
+}
+
+// https://www.youtube.com/watch?v=6sGOMbC5xdE -> explains the summation very well, making the other one understandable
 // incredibly useful - https://towardsdatascience.com/kernel-density-estimation-explained-step-by-step-7cc5b5bc4517/
 // plan - list of values for a week (1 week = 10080 min therefore 2016 intervals of 5min in a week)
 // this list of values calculated with a gaussian kernel kde
