@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/screens/account_screen/account_login.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
 import 'package:habit_journal_tracker/screens/profile_screen/profile_edit.dart';
 import 'package:habit_journal_tracker/services/profile_screen/profiles_repository.dart';
@@ -18,34 +17,6 @@ class _ProfileSelectState extends State<ProfileSelect> {
   final ProfileSelectRepository _repository = ProfileSelectRepository();
 
   late Future<List<Profile>> _profilesFuture;
-
-  Future<bool?> _showLogoutDialog() async {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Log out'),
-          content: const Text(
-            'Are you sure?\nThis will remove all local data about this account. (including unsynced changes)',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(false);
-              },
-              child: const Text('No'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop(true);
-              },
-              child: const Text('Yes'),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
   Future<List<Profile>> _loadProfiles() async {
     final data = await _repository.loadProfileData();
@@ -131,10 +102,6 @@ class _ProfileSelectState extends State<ProfileSelect> {
     }
   }
 
-  Future<void> _onLoggedout() async {
-    await _repository.deleteLocalUserData();
-  }
-
   @override
   void initState() {
     super.initState();
@@ -198,34 +165,10 @@ class _ProfileSelectState extends State<ProfileSelect> {
           );
         },
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'Log out',
-              onPressed: () async {
-                // navigator declared prior otherwise linter complains
-                final navigator = Navigator.of(context);
-                bool? loggedOut = await _showLogoutDialog();
-                if (loggedOut != true) {
-                  return;
-                }
-                await _onLoggedout();
-                navigator.pushReplacement(
-                  MaterialPageRoute(builder: (_) => AccountLogin()),
-                );
-              },
-            ),
-            FloatingActionButton(
-              onPressed: _onNewProfilePressed,
-              child: const Icon(Icons.add),
-            ),
-          ],
-        ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: FloatingActionButton(
+        onPressed: _onNewProfilePressed,
+        child: const Icon(Icons.add),
       ),
     );
   }
