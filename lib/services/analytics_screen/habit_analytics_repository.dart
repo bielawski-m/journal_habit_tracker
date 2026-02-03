@@ -146,4 +146,46 @@ class HabitAnalyticsRepository {
 
     return averageTime;
   }
+
+  Future<String> getHabitSummaryText(
+    Habit primaryHabit,
+    Habit secondaryHabit,
+  ) async {
+    final db = await DatabaseService().database;
+    String summaryText = '';
+
+    // fuck difficulty, get when habit1 occurs, compare with habit 2 and 'on days you do habit 1, you have a XY% chance of doing habit 2.'
+
+    final primaryHabitDates = await db.rawQuery(
+      '''SELECT entries.entry_date as entry_date
+    FROM entries
+    WHERE entries.habit_id = ?''',
+      [primaryHabit.habit_id],
+    );
+    final int primaryHabitCount = primaryHabitDates.length;
+
+    int primaryAndSecondaryCount = 0;
+    for (var habitDates in primaryHabitDates) {
+      String date = habitDates['entry_date'].toString();
+      final bothEntriesOccur = await db.rawQuery(
+        '''SELECT entries.*
+      FROM entries
+      WHERE entries.entry_date = ?
+      AND entries.habit_id = ?
+      ''',
+        [date, secondaryHabit.habit_id],
+      );
+      if (bothEntriesOccur.isNotEmpty) {
+        primaryAndSecondaryCount++;
+      }
+    }
+
+    double percentage = ((primaryAndSecondaryCount / primaryHabitCount) * 100);
+    String percentageString = percentage.toStringAsFixed(1);
+
+    summaryText =
+        'On days when ${primaryHabit.name} is completed, ${secondaryHabit.name} has a $percentageString% chance of being completed.';
+
+    return summaryText;
+  }
 }
