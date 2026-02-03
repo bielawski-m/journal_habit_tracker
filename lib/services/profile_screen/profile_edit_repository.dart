@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
+import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'package:habit_journal_tracker/services/profile_screen/pbkdf2_hash.dart';
 import 'package:habit_journal_tracker/services/profile_screen/profile_create_repository.dart';
 
@@ -84,19 +85,36 @@ class ProfileEditRepository {
 
   void deleteProfile(Profile profile) async {
     final db = await DatabaseService().database;
-    await db.delete(
-      'profiles',
-      where: 'profile_id = ?',
-      whereArgs: [profile.profile_id],
+
+    final notificationIdsMapQuery = await db.rawQuery(
+      '''SELECT notification_days.notification_service_id as notif_id
+        FROM habits, notifications, notification_days
+        WHERE habits.profile_id = ?
+        AND habits.habit_id = notifications.habit_id
+        AND notification_days.notification_id = notifications.notification_id
+      ''',
+      [profile.profile_id],
     );
-    if (profile.is_private == 0) {
-      return;
+    for (var notifIdMapQuery in notificationIdsMapQuery) {
+      int notification_id = int.parse(notifIdMapQuery['notif_id'].toString());
+      NotificationService().deleteNotificationId(id: notification_id);
     }
-    await db.delete(
-      'profile_authentications',
-      where: 'profile_id = ?',
-      whereArgs: [profile.profile_id],
-    );
-    //TODO: deleting all notifications
+
+    await db.transaction((txn) async {
+      //go thru all habits, if notifications, delete ^_^
+      await txn.delete(
+        'profiles',
+        where: 'profile_id = ?',
+        whereArgs: [profile.profile_id],
+      );
+      if (profile.is_private == 0) {
+        return;
+      }
+      await txn.delete(
+        'profile_authentications',
+        where: 'profile_id = ?',
+        whereArgs: [profile.profile_id],
+      );
+    });
   }
 }
