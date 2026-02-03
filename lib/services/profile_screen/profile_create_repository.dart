@@ -23,11 +23,11 @@ class ProfileCreateRepository {
     String uuidString = uuid.v4();
 
     try {
-      _createProfile(uuidString, name, is_private, Iso8601Time);
+      await _createProfile(uuidString, name, is_private, Iso8601Time);
       if (is_private == 0) {
         return;
       }
-      createProfileAuthentication(uuidString, password, useFaceId);
+      await createProfileAuthentication(uuidString, password, useFaceId);
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
