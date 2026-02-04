@@ -15,8 +15,20 @@ class HabitAnalyticsRepository {
     );
     for (var habitMap in habitsMapQuery) {
       Habit habit = Habit.fromMap(habitMap);
-      habitsList.add(habit);
+
+      final habitEntries = await db.rawQuery(
+        '''SELECT entries.*
+      FROM entries
+      WHERE entries.habit_id = ?''',
+        [habit.habit_id],
+      );
+
+      if (habitEntries.isNotEmpty) {
+        habitsList.add(habit);
+      }
     }
+
+    //TODO: cant do habits iwthout one entry
 
     return habitsList;
   }
