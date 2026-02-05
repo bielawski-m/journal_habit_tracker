@@ -261,7 +261,6 @@ class SettingsRepository {
       roundedTimeCompletions,
     );
 
-    //TODO: separate kdegraph into 7 of 1440min, get peaks of all of these then top 4
     double maxValue = 0;
     int maxValueSpot = 0;
     for (int i = 0; i < KDEgraph.length; i++) {
@@ -273,7 +272,7 @@ class SettingsRepository {
 
     int weekDayCount = maxValueSpot ~/ 1440;
     int timeInMinutes = maxValueSpot % 1440;
-
+    //TODO: do this first
     //TODO: get max values for all seven days, add in top 4 (1 per day) into a list of times and send itno autoNotifs
 
     _replaceAutomaticNotifications(habit_id);
@@ -302,6 +301,7 @@ class SettingsRepository {
     );
 
     //add in new
+    //TODO: do this second
     //TODO: do :p
   }
 }
