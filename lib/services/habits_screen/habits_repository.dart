@@ -70,41 +70,34 @@ class HabitsRepository {
     final db = await DatabaseService().database;
 
     int daysSinceWeekBegun = date.weekday - DateTime.monday;
+    DateTime weekBegun = date.subtract(Duration(days: daysSinceWeekBegun));
 
-    DateTime weekBegun = DateTime(
-      date.year,
-      date.month,
-      date.day - daysSinceWeekBegun,
-    );
-    String day1 = formatDate(weekBegun);
-    String day2 = formatDate(weekBegun.add(const Duration(days: 1)));
-    String day3 = formatDate(weekBegun.add(const Duration(days: 2)));
-    String day4 = formatDate(weekBegun.add(const Duration(days: 3)));
-    String day5 = formatDate(weekBegun.add(const Duration(days: 4)));
-    String day6 = formatDate(weekBegun.add(const Duration(days: 5)));
-    String day7 = formatDate(weekBegun.add(const Duration(days: 6)));
+    return await _weeklyCompletionsRecursive(habit, weekBegun, 0);
+  }
 
-    //sqlite has no date feature, i have to do OR for 7 separate days for all the days
-    final weeklyCompletionsMapQuery = await db.rawQuery(
-      '''SELECT COUNT(*) as weeklyCompletions
-        FROM entries
-        WHERE entries.habit_id = ?
-        AND (entries.entry_date = ?
-        OR entries.entry_date = ?
-        OR entries.entry_date = ?
-        OR entries.entry_date = ?
-        OR entries.entry_date = ?
-        OR entries.entry_date = ?
-        OR entries.entry_date = ?
-        )
-    ''',
-      [habit.habit_id, day1, day2, day3, day4, day5, day6, day7],
+  Future<int> _weeklyCompletionsRecursive(
+    Habit habit,
+    DateTime date,
+    int dayCount,
+  ) async {
+    final db = await DatabaseService().database;
+
+    if (dayCount == 7) return 0;
+
+    final String dateString = formatDate(date);
+
+    final completedTodayMapQuery = await db.rawQuery(
+      '''SELECT entries.*
+    FROM entries
+    WHERE entries.habit_id = ?
+    AND entries.entry_date = ?''',
+      [habit.habit_id, dateString],
     );
 
-    final int weeklyCompletions = int.parse(
-      weeklyCompletionsMapQuery.first['weeklyCompletions'].toString(),
-    );
+    int completedToday = 0;
+    if (completedTodayMapQuery.isNotEmpty) completedToday = 1;
 
-    return weeklyCompletions;
+    return completedToday +
+        await _weeklyCompletionsRecursive(habit, date, dayCount + 1);
   }
 }
