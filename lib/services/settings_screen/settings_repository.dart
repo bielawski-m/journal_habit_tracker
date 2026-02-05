@@ -1,16 +1,20 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' hide Notification;
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/notification.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
+import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
+import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:habit_journal_tracker/services/settings_screen/kernel_density_estimation.dart';
+import 'package:path/path.dart';
 
 class SettingsRepository {
   Future<void> profileExport(Profile profile) async {
@@ -161,7 +165,10 @@ class SettingsRepository {
     return jsonEncode(combinedJson);
   }
 
-  Future<void> automaticNotificationSync(Profile profile) async {
+  Future<void> automaticNotificationSync(
+    Profile profile,
+    BuildContext context,
+  ) async {
     //TODO: automatic notif sync
     // get all dates, convert to minutes from from midnight to the nearest 5min
     // return error if no entries
@@ -184,11 +191,14 @@ class SettingsRepository {
     }
 
     for (int i = 0; i < habitIds.length; i++) {
-      await _habitAutomaticNotifSync(habitIds[i]);
+      if (context.mounted) await _habitAutomaticNotifSync(habitIds[i], context);
     }
   }
 
-  Future<void> _habitAutomaticNotifSync(String habit_id) async {
+  Future<void> _habitAutomaticNotifSync(
+    String habit_id,
+    BuildContext context,
+  ) async {
     final db = await DatabaseService().database;
 
     // fetching only the last 60 days - allows user to change over time
@@ -210,11 +220,15 @@ class SettingsRepository {
       '''SELECT entries.entry_time_completed, entries.entry_date
       FROM entries
       WHERE entries.habit_id = ?
-      AND entries.entry_date = ?
+      AND (entries.entry_date = ?
       $sqlQuery
-      ''',
+      )''',
       sqlValues,
     );
+
+    if (entryMapQuery.isEmpty) {
+      return;
+    }
 
     List<int> roundedTimeCompletions = [];
     for (var entryMap in entryMapQuery) {
@@ -228,7 +242,7 @@ class SettingsRepository {
       // adjusting so that different days of the week are accounted for
       int day = int.parse(dateString.substring(0, 2));
       int month = int.parse(dateString.substring(3, 5));
-      int year = int.parse(dateString.substring(7, 10));
+      int year = int.parse(dateString.substring(6, 10));
 
       int weekdayAdjust = DateTime(year, month, day).weekday - 1;
 
@@ -243,10 +257,51 @@ class SettingsRepository {
       }
     }
 
-    List<int> KDEgraph = KernelDensityEstimation().KDEcalculate(
+    List<double> KDEgraph = KernelDensityEstimation().KDEcalculate(
       roundedTimeCompletions,
     );
 
-    // get completions goal, get [completions_goal] top values, considering only one per day
+    //TODO: separate kdegraph into 7 of 1440min, get peaks of all of these then top 4
+    double maxValue = 0;
+    int maxValueSpot = 0;
+    for (int i = 0; i < KDEgraph.length; i++) {
+      if (KDEgraph[i] > maxValue) {
+        maxValue = KDEgraph[i];
+        maxValueSpot = i;
+      }
+    }
+
+    int weekDayCount = maxValueSpot ~/ 1440;
+    int timeInMinutes = maxValueSpot % 1440;
+
+    //TODO: get max values for all seven days, add in top 4 (1 per day) into a list of times and send itno autoNotifs
+
+    _replaceAutomaticNotifications(habit_id);
+  }
+
+  Future<void> _replaceAutomaticNotifications(String habit_id) async {
+    final db = await DatabaseService().database;
+
+    // delete old
+    var mapQuery = await db.rawQuery(
+      '''SELECT notification_days.notification_service_id
+    FROM notification_days, notifications
+    WHERE notification_days.notification_id = notifications.notification_id
+    AND notifications.habit_id = '$habit_id'
+    ''',
+    );
+    for (int i = 0; i < mapQuery.length; i++) {
+      int id = int.parse(mapQuery[i]['notification_service_id'].toString());
+
+      await NotificationService().deleteNotificationId(id: id);
+    }
+    await db.delete(
+      'notifications',
+      where: 'habit_id = ?',
+      whereArgs: [habit_id],
+    );
+
+    //add in new
+    //TODO: do :p
   }
 }
