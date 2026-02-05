@@ -47,7 +47,7 @@ class Settings extends StatelessWidget {
   }
 
   void _onAutomaticNotifSync(BuildContext context) async {
-    await _repository.automaticNotificationSync(profile);
+    await _repository.automaticNotificationSync(profile, context);
   }
 
   @override

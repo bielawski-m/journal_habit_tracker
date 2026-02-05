@@ -2,7 +2,7 @@ import 'dart:math';
 
 class KernelDensityEstimation {
   double _gaussianKernel(double x) {
-    return (exp(pow(-x, 2) / 2)) / sqrt(2 * pi);
+    return (exp(-pow(x, 2) / 2)) / sqrt(2 * pi);
   }
 
   double _standardDeviation(List<int> numList) {
@@ -24,21 +24,29 @@ class KernelDensityEstimation {
     return (1.06 * standardDeviation * pow(n, -0.2));
   }
 
-  List<int> KDEcalculate(List<int> values) {
+  // https://www.youtube.com/watch?v=6sGOMbC5xdE -> explains it all simply, making the other one understandable
+  // incredibly useful -> https://towardsdatascience.com/kernel-density-estimation-explained-step-by-step-7cc5b5bc4517/
+  List<double> KDEcalculate(List<int> values) {
+    final standardDeviation = _standardDeviation(values);
+    final n = values.length;
+    // final h = _silvermansRuleOfThumb(standardDeviation, n);
+    //-> testing with this made me find it oversmoothes heavily, leading to me instead switchign to a far softer bandwidth
+    final h = 90;
+
     const minutesInAWeek = 10080;
-    List<int> KDE = List.filled(minutesInAWeek, 0);
+
+    List<double> KDE = List.filled(minutesInAWeek, 0);
 
     for (int i = 0; i < values.length; i++) {
-      for (int j = 0; j < KDE.length; j++) {}
+      for (int j = 0; j < KDE.length; j++) {
+        KDE[j] += _gaussianKernel((j - values[i]) / h);
+      }
     }
+
+    for (int i = 0; i < KDE.length; i++) {
+      KDE[i] /= (n * h);
+    }
+
+    return KDE;
   }
-
-  // make all into one function that calls private funcoins
 }
-
-// https://www.youtube.com/watch?v=6sGOMbC5xdE -> explains the summation very well, making the other one understandable
-// incredibly useful - https://towardsdatascience.com/kernel-density-estimation-explained-step-by-step-7cc5b5bc4517/
-// plan - list of values for a week (1 week = 10080 min therefore 2016 intervals of 5min in a week)
-// this list of values calculated with a gaussian kernel kde
-// from this, pick out x (where x is the completions_goal) of the top values (as long as they don't coincide on the same day - split list into 7 separate lists and pick out num 1 peaks for x lists)
-// 3am to 3am

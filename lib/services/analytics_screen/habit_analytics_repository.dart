@@ -28,8 +28,6 @@ class HabitAnalyticsRepository {
       }
     }
 
-    //TODO: cant do habits iwthout one entry
-
     return habitsList;
   }
 
