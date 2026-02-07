@@ -24,11 +24,14 @@ class RoutineManageRepository {
     final db = await DatabaseService().database;
     List<Habit> routineHabits = [];
 
-    var habitMapQuery = await db.rawQuery('''SELECT habits.*
+    var habitMapQuery = await db.rawQuery(
+      '''SELECT habits.*
     FROM habits, routine_tasks
-    WHERE routine_tasks.routine_id = '${routine.routine_id}'
+    WHERE routine_tasks.routine_id = ?
     AND habits.habit_id = routine_tasks.habit_id
-    ''');
+    ''',
+      [routine.routine_id],
+    );
 
     for (int i = 0; i < habitMapQuery.length; i++) {
       final Habit habit = Habit.fromMap(habitMapQuery[i]);
@@ -42,11 +45,14 @@ class RoutineManageRepository {
     final db = await DatabaseService().database;
     List<Habit> availableHabits = [];
 
-    var profileMapQuery = await db.rawQuery('''SELECT profiles.*
+    var profileMapQuery = await db.rawQuery(
+      '''SELECT profiles.*
     FROM profiles, routines
-    WHERE routines.routine_id = '${routine.routine_id}'
+    WHERE routines.routine_id = ?
     AND profiles.profile_id = routines.profile_id
-    ''');
+    ''',
+      [routine.routine_id],
+    );
 
     availableHabits = await RoutineCreateRepository().loadHabits(
       Profile.fromMap(profileMapQuery.first),
@@ -58,10 +64,13 @@ class RoutineManageRepository {
   Future<void> deleteRoutine(Routine routine) async {
     final db = await DatabaseService().database;
 
-    var habitIdMapQuery = await db.rawQuery('''SELECT routine_tasks.habit_id
+    var habitIdMapQuery = await db.rawQuery(
+      '''SELECT routine_tasks.habit_id
     FROM routine_tasks
-    WHERE routine_id = '${routine.routine_id}' 
-    ''');
+    WHERE routine_id = ?
+    ''',
+      [routine.routine_id],
+    );
 
     // get all habits in routine, set habit_details.in_routine to 0
     await db.transaction((txn) async {

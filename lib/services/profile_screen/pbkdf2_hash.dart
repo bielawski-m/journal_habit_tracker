@@ -22,9 +22,12 @@ class PBKDF2_Hash {
     Uint8List saltList = Uint8List.fromList(base64Decode(salt));
     final pbkdf2 = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64));
     final pbkdf2Params = Pbkdf2Parameters(saltList, 100000, 32);
+
     pbkdf2.init(pbkdf2Params);
+
     final passwordBytes = Uint8List.fromList(utf8.encode(password));
     var key = pbkdf2.process(passwordBytes);
+
     return base64Encode(key);
   }
 }

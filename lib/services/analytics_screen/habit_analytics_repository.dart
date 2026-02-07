@@ -164,8 +164,6 @@ class HabitAnalyticsRepository {
     final db = await DatabaseService().database;
     String summaryText = '';
 
-    // fuck difficulty, get when habit1 occurs, compare with habit 2 and 'on days you do habit 1, you have a XY% chance of doing habit 2.'
-
     final primaryHabitDates = await db.rawQuery(
       '''SELECT entries.entry_date as entry_date
     FROM entries
