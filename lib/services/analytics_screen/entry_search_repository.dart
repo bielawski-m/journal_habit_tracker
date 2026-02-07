@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 
 class EntrySearchRepository {
@@ -59,7 +59,7 @@ class EntrySearchRepository {
         return true;
       }
 
-      // PER - if percentageGreater/percentageLess/percentageEqual isnt a value 0-100 or percentage conditions is selected without any of them
+      // PER - if percentageGreater/percentageLess/percentageEqual isnt a value 0-100 or if percentage conditions is selected without any percentage conditions being selected
       if (habit.habit_type == 'percentage') {
         bool invalidPercentageConditions = false;
         final String? percentageGreaterValueString =
@@ -117,9 +117,8 @@ class EntrySearchRepository {
         }
       }
 
-      // if the journal entry search is invalid
+      // JOU - if the journal entry search provided doesn't start/end with quotation marks, or the quotation marks have nothing inbetween
       if (habit.habit_type == 'journal') {
-        // else, searches it all
         if (conditions['journalWords'] != []) {
           List<String> words = conditions['journalWords'];
 
@@ -200,12 +199,15 @@ class EntrySearchRepository {
       condition = '0';
     }
 
-    var entriesMapQuery = await db.rawQuery('''SELECT entries.*
+    var entriesMapQuery = await db.rawQuery(
+      '''SELECT entries.*
       FROM entries, repeating_action_entries
-      WHERE entries.habit_id = '${habit.habit_id}'
+      WHERE entries.habit_id = ?
       AND entries.entry_id = repeating_action_entries.entry_id
-      AND repeating_action_entries.habit_completed = '$condition'
-      ''');
+      AND repeating_action_entries.habit_completed = ?
+      ''',
+      [habit.habit_id, condition],
+    );
 
     return entriesMapQuery;
   }
@@ -236,13 +238,16 @@ class EntrySearchRepository {
       int lessThan = (percentage_out_of * (lessThanRaw / 100)).round();
       int greaterThan = (percentage_out_of * (greaterThanRaw / 100)).round();
 
-      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      entriesMapQuery = await db.rawQuery(
+        '''SELECT entries.*
             FROM entries, percentage_habit_entries
-            WHERE entries.habit_id = '${habit.habit_id}'
+            WHERE entries.habit_id = ?
             AND entries.entry_id = percentage_habit_entries.entry_id
-            AND percentage_habit_entries.percentage_completed < '$lessThan'
-            AND percentage_habit_entries.percentage_completed > '$greaterThan'
-      ''');
+            AND percentage_habit_entries.percentage_completed < ?
+            AND percentage_habit_entries.percentage_completed > ?
+      ''',
+        [habit.habit_id, lessThan, greaterThan],
+      );
     }
     //  x < entry
     else if (conditions['percentageLess'] != null) {
@@ -250,12 +255,15 @@ class EntrySearchRepository {
 
       int lessThan = (percentage_out_of * (lessThanRaw / 100)).round();
 
-      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      entriesMapQuery = await db.rawQuery(
+        '''SELECT entries.*
       FROM entries, percentage_habit_entries
-      WHERE entries.habit_id = '${habit.habit_id}'
+      WHERE entries.habit_id = ?
       AND entries.entry_id = percentage_habit_entries.entry_id
-      AND percentage_habit_entries.percentage_completed < '$lessThan'
-''');
+      AND percentage_habit_entries.percentage_completed < ?
+''',
+        [habit.habit_id, lessThan],
+      );
     }
     // entry < y
     else if (conditions['percentageGreater'] != null) {
@@ -263,12 +271,15 @@ class EntrySearchRepository {
 
       int greaterThan = (percentage_out_of * (greaterThanRaw / 100)).round();
 
-      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      entriesMapQuery = await db.rawQuery(
+        '''SELECT entries.*
       FROM entries, percentage_habit_entries
-      WHERE entries.habit_id = '${habit.habit_id}'
+      WHERE entries.habit_id = ?
       AND entries.entry_id = percentage_habit_entries.entry_id
-      AND percentage_habit_entries.percentage_completed > '$greaterThan'
-''');
+      AND percentage_habit_entries.percentage_completed > ?
+''',
+        [habit.habit_id, greaterThan],
+      );
     }
     // entry = z
     else {
@@ -276,12 +287,15 @@ class EntrySearchRepository {
 
       int equalTo = (percentage_out_of * (equalToRaw / 100)).round();
 
-      entriesMapQuery = await db.rawQuery('''SELECT entries.*
+      entriesMapQuery = await db.rawQuery(
+        '''SELECT entries.*
       FROM entries, percentage_habit_entries
-      WHERE entries.habit_id = '${habit.habit_id}'
+      WHERE entries.habit_id = ?
       AND entries.entry_id = percentage_habit_entries.entry_id
-      AND percentage_habit_entries.percentage_completed = '$equalTo'
-''');
+      AND percentage_habit_entries.percentage_completed = ?
+''',
+        [habit.habit_id, equalTo],
+      );
     }
 
     return entriesMapQuery;
@@ -297,7 +311,7 @@ class EntrySearchRepository {
     // get list of words
     List<String> words = conditions!['journalWords'];
     String SQLQueryAddition = '';
-    List<String> SQLTextAddition = [];
+    List<String> SQLTextAddition = [habit.habit_id];
     for (int i = 0; i < words.length; i++) {
       String validWord = words[i].substring(1, words[i].length - 1);
       SQLQueryAddition += 'AND response_text like ?';
@@ -306,7 +320,7 @@ class EntrySearchRepository {
 
     entriesMapQuery = await db.rawQuery('''SELECT entries.*
     FROM entries, journal_question_entries
-    WHERE entries.habit_id = '${habit.habit_id}'
+    WHERE entries.habit_id = ?
     AND entries.entry_id = journal_question_entries.entry_id
     $SQLQueryAddition
 ''', SQLTextAddition);

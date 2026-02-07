@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/profile_screen/profiles.dart';
-import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
-import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/are_you_sure_dialog.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/bottom_navigation_bar.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/settings_screen/settings_repository.dart';
 
 class Settings extends StatelessWidget {

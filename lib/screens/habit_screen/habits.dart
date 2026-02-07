@@ -4,8 +4,8 @@ import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
-import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/bottom_navigation_bar.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class Habits extends StatefulWidget {

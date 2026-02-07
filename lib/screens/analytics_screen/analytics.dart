@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/analytics_screen/entry_search.dart';
 import 'package:habit_journal_tracker/screens/analytics_screen/habit_analytics.dart';
-import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/bottom_navigation_bar.dart';
 
 class Analytics extends StatelessWidget {
   const Analytics({required this.profile, super.key});

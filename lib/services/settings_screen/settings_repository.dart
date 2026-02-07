@@ -5,7 +5,7 @@ import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/notification.dart';
 import 'package:habit_journal_tracker/models/notification_day.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
@@ -287,13 +287,6 @@ class SettingsRepository {
 
     List<(int, double)> roundedMaxValueWeekdays = [];
 
-    // //TODO: make it so that it first goes back habit_length, then it rounds to the nearest 5min after the kde is complete
-    // // rounding to nearest 5min
-    // if (timeInMinutes % 5 > 2) {
-    //   roundedTimeCompletions.add(timeInMinutes + (5 - timeInMinutes % 5));
-    // } else {
-    //   roundedTimeCompletions.add((timeInMinutes - (timeInMinutes % 5)));
-    // }
     for (var weekday in maxValueWeekdays) {
       final int timeInMinutes = weekday.$1;
 

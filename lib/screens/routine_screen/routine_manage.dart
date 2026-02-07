@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
-import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/are_you_sure_dialog.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routine_manage_repository.dart';
 
 class RoutineManage extends StatefulWidget {

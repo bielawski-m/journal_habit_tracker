@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/analytics_screen/analytics.dart';
 import 'package:habit_journal_tracker/screens/habit_screen/habits.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routines.dart';
@@ -6,7 +7,7 @@ import 'package:habit_journal_tracker/screens/settings_screen/settings.dart';
 
 class AppBottomNavigationBar extends StatelessWidget {
   final int currentIndex;
-  final dynamic profile; // replace `dynamic` with your actual Profile type
+  final Profile profile;
 
   const AppBottomNavigationBar({
     super.key,

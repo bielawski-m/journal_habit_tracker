@@ -4,7 +4,7 @@ import 'package:habit_journal_tracker/models/routine.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_create.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_manage.dart';
 import 'package:habit_journal_tracker/screens/routine_screen/routine_session.dart';
-import 'package:habit_journal_tracker/services/common_widgets/bottom_navigation_bar.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/bottom_navigation_bar.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routines_repository.dart';
 
 class Routines extends StatefulWidget {
