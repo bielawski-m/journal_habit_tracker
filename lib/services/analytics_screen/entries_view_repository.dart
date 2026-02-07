@@ -42,8 +42,8 @@ class EntriesViewRepository {
   ) {
     Map<String, List<Habit>> entriesSortedMap = {};
 
-    // making into map of msSinceEpoch, List<Habit> for easier merge sort
-    Map<int, List<Habit>> dateTimeEntriesMap = {};
+    List<MapEntry<int, List<Habit>>> dateTimeEntriesList = [];
+
     for (var stringDate in entries.keys) {
       int year = int.parse(stringDate.substring(6, 10));
       int month = int.parse(stringDate.substring(3, 5));
@@ -54,10 +54,11 @@ class EntriesViewRepository {
         month,
         day,
       ).millisecondsSinceEpoch;
-      dateTimeEntriesMap.addAll({dateInMsSinceEpoch: entries[stringDate]!});
-    }
 
-    var dateTimeEntriesList = dateTimeEntriesMap.entries.toList();
+      dateTimeEntriesList.add(
+        MapEntry(dateInMsSinceEpoch, entries[stringDate]!),
+      );
+    }
 
     var entriesSortedList = _mergeSort(dateTimeEntriesList);
 
@@ -97,7 +98,7 @@ class EntriesViewRepository {
     int i = 0, j = 0;
 
     while (i < left.length && j < right.length) {
-      if (left[i].key < right[i].key) {
+      if (left[i].key <= right[j].key) {
         result.add(left[i]);
         i += 1;
       } else {
