@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/services/common_widgets/are_you_sure_dialog.dart';
-import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/are_you_sure_dialog.dart';
+import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/profile_screen/profile_edit_repository.dart';
 
 class ProfileEdit extends StatefulWidget {
