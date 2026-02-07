@@ -26,8 +26,8 @@ class KernelDensityEstimation {
     return (1.06 * standardDeviation * pow(n, -0.2));
   }
 
-  // https://www.youtube.com/watch?v=6sGOMbC5xdE -> explains it all simply, making the other one understandable
-  // incredibly useful -> https://towardsdatascience.com/kernel-density-estimation-explained-step-by-step-7cc5b5bc4517/
+  // https://www.youtube.com/watch?v=6sGOMbC5xdE -> explains it all simply, making the other one easily understandable
+  // https://towardsdatascience.com/kernel-density-estimation-explained-step-by-step-7cc5b5bc4517/ -> shows a step-by-step guide on implementing a KDE
   List<double> KDEcalculate(List<int> values) {
     final n = values.length;
     // final standardDeviation = _standardDeviation(values);

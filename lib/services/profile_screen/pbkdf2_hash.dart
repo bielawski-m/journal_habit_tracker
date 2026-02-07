@@ -17,7 +17,8 @@ class PBKDF2_Hash {
     return base64.encode(saltBytes);
   }
 
-  // mostly inspired by https://mojoauth.com/hashing/pbkdf2-in-dart/, however it was outdated and i had to learn how to use the library myself
+  // mostly inspired by https://mojoauth.com/hashing/pbkdf2-in-dart/, however it was outdated and i had to learn how to use the library through documentation
+  // https://pub.dev/packages/pointycastle -> documentation
   String pbkdf2Hash(String password, String salt) {
     Uint8List saltList = Uint8List.fromList(base64Decode(salt));
     final pbkdf2 = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64));
