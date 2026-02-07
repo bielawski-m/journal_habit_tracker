@@ -194,7 +194,6 @@ class HabitCreateRepository {
       );
       final resultMap = idMapList.first;
       final notification_service_id = resultMap['notification_service_id'];
-      // get appropriate next weekday for each weekday
       final int nextWeekday;
       switch (dayString) {
         case 'Mon':
@@ -224,7 +223,6 @@ class HabitCreateRepository {
       final int daysUntilNextWeekday = (nextWeekday - now.weekday + 7) % 7;
       final date = now.add(Duration(days: daysUntilNextWeekday));
 
-      // feed into NotificationService(),schedule_notification_day
       String title = '';
       String body = '';
       int hour = selected_time_in_min ~/ 60;
@@ -240,7 +238,6 @@ class HabitCreateRepository {
       }
       body = 'Click to mark this habit completed!';
       // if not private, title should be habit name
-      // W speed
       await NotificationService().scheduleNotificationDay(
         id: notification_service_id,
         title: title,
