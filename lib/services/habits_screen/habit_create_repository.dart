@@ -25,83 +25,87 @@ class HabitCreateRepository {
     int selected_time_in_min,
     List<String> selected_days,
   ) async {
+    final db = await DatabaseService().database;
     String Iso8601Time = DateTime.now().toIso8601String();
 
     var uuid = Uuid();
     String uuidString = uuid.v4();
 
     try {
-      final db = await DatabaseService().database;
       // create habit
-      var newHabit = Habit(
-        habit_id: uuidString,
-        profile_id: profile.profile_id,
-        name: name,
-        habit_type: habit_type,
-        habit_length: habit_length,
-        created_timestamp: Iso8601Time,
-        modified_timestamp: Iso8601Time,
-      );
-      await db.insert(
-        'habits',
-        newHabit.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-      // create habit_details
-      var newHabitDetails = Habit_Detail(
-        habit_id: uuidString,
-        in_routine: 0,
-        completions_goal: completions_goal,
-        notifications_type: notifications_type,
-      );
-      await db.insert(
-        'habit_details',
-        newHabitDetails.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-      switch (habit_type) {
-        case 'repeating action':
-          break;
+      await db.transaction((txn) async {
+        var newHabit = Habit(
+          habit_id: uuidString,
+          profile_id: profile.profile_id,
+          name: name,
+          habit_type: habit_type,
+          habit_length: habit_length,
+          created_timestamp: Iso8601Time,
+          modified_timestamp: Iso8601Time,
+        );
+        await txn.insert(
+          'habits',
+          newHabit.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        // create habit_details
+        var newHabitDetails = Habit_Detail(
+          habit_id: uuidString,
+          in_routine: 0,
+          completions_goal: completions_goal,
+          notifications_type: notifications_type,
+        );
+        await txn.insert(
+          'habit_details',
+          newHabitDetails.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        switch (habit_type) {
+          case 'repeating action':
+            break;
 
-        case 'percentage':
-          await createPercentageDetails(uuidString, percentage_out_of);
-          break;
+          case 'percentage':
+            await createPercentageDetails(uuidString, percentage_out_of, txn);
+            break;
 
-        case 'journal':
-          await createJournalDetails(
-            uuidString,
-            questions,
-            questions.length - 1,
-          );
-          break;
+          case 'journal':
+            await createJournalDetails(
+              uuidString,
+              questions,
+              questions.length - 1,
+              txn,
+            );
+            break;
 
-        default:
-          throw ArgumentError(
-            'habit_type not repeating action, percentage or journal',
-          );
-      }
-      bool profile_is_private = profile.is_private == 1;
-      switch (notifications_type) {
-        case 'off':
-          break;
+          default:
+            throw ArgumentError(
+              'habit_type not repeating action, percentage or journal',
+            );
+        }
+        bool profile_is_private = profile.is_private == 1;
+        switch (notifications_type) {
+          case 'off':
+            break;
 
-        case 'automatic':
-          // are made when user syncs automatic notifs in settings
-          break;
+          case 'automatic':
+            // are made when user syncs automatic notifs in settings
+            break;
 
-        case 'manual':
-          await createManualNotifications(
-            profile_is_private,
-            name,
-            uuidString,
-            selected_time_in_min,
-            selected_days,
-          );
-          break;
+          case 'manual':
+            await createManualNotifications(
+              profile_is_private,
+              name,
+              uuidString,
+              selected_time_in_min,
+              selected_days,
+              txn,
+            );
+            break;
 
-        default:
-          throw ArgumentError('notifications_type invalid');
-      }
+          default:
+            throw ArgumentError('notifications_type invalid');
+        }
+      });
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: $st");
@@ -115,8 +119,8 @@ class HabitCreateRepository {
     String habit_id,
     int selected_time_in_min,
     List<String> selected_days,
+    Transaction txn,
   ) async {
-    final db = await DatabaseService().database;
     var uuid = Uuid();
     var uuidString = uuid.v4();
     var newNotification = Notification(
@@ -125,13 +129,13 @@ class HabitCreateRepository {
       notification_type: 'manual',
       time_of_day: selected_time_in_min,
     );
-    await db.insert(
+    await txn.insert(
       'notifications',
       newNotification.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final maximumNotificationDayIdQuery = await db.rawQuery(
+    final maximumNotificationDayIdQuery = await txn.rawQuery(
       '''SELECT MAX(notification_service_id) as maxNotifServiceId
     FROM notification_days''',
     );
@@ -154,7 +158,7 @@ class HabitCreateRepository {
         day_of_week: day,
       );
 
-      await db.insert(
+      await txn.insert(
         'notification_days',
         newNotificationDay.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -167,6 +171,7 @@ class HabitCreateRepository {
       selected_days,
       selected_time_in_min,
       uuidStrings,
+      txn,
     );
   }
 
@@ -177,15 +182,15 @@ class HabitCreateRepository {
     int selected_time_in_min,
     List<String> uuidStrings,
     // selected_days matches with uuid_strings -> the day matches the string of the notification_day_id entry in manual_notification_days
+    Transaction txn,
   ) async {
-    final db = await DatabaseService().database;
     final now = tz.TZDateTime.now(tz.local);
     // for every weekday selected:
     for (int i = 0; i < selected_days.length; i++) {
       String dayString = selected_days[i];
       String uuid = uuidStrings[i];
       // get the id from manual_notification_day
-      final List<Map<String, dynamic>> idMapList = await db.rawQuery(
+      final List<Map<String, dynamic>> idMapList = await txn.rawQuery(
         '''SELECT notification_service_id
       FROM notification_days
       WHERE notification_day_id = ?
@@ -254,14 +259,14 @@ class HabitCreateRepository {
   Future<void> createPercentageDetails(
     String habit_id,
     int percentage_out_of,
+    Transaction txn,
   ) async {
     try {
-      final db = await DatabaseService().database;
       var newHabitDetail = Percentage_Habit_Detail(
         habit_id: habit_id,
         percentage_out_of: percentage_out_of,
       );
-      await db.insert(
+      await txn.insert(
         'percentage_habit_details',
         newHabitDetail.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -277,12 +282,12 @@ class HabitCreateRepository {
     String habit_id,
     List<String> questions,
     int question_amount,
+    Transaction txn,
   ) async {
     if (question_amount == -1) {
       return;
     }
     try {
-      final db = await DatabaseService().database;
       var uuid = Uuid();
       var uuidString = uuid.v4();
       var newHabitDetail = Journal_Habit_Question(
@@ -291,7 +296,7 @@ class HabitCreateRepository {
         question_text: questions[question_amount],
         question_order: question_amount,
       );
-      await db.insert(
+      await txn.insert(
         'journal_habit_questions',
         newHabitDetail.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -301,6 +306,6 @@ class HabitCreateRepository {
       debugPrint("error: $st");
       rethrow;
     }
-    await createJournalDetails(habit_id, questions, question_amount - 1);
+    await createJournalDetails(habit_id, questions, question_amount - 1, txn);
   }
 }

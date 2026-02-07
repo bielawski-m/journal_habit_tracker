@@ -14,6 +14,7 @@ class ProfileCreateRepository {
     String? password,
     bool? useFaceId,
   ) async {
+    final db = await DatabaseService().database;
     int is_private;
     is_private = isPrivate ? 1 : 0;
 
@@ -23,11 +24,13 @@ class ProfileCreateRepository {
     String uuidString = uuid.v4();
 
     try {
-      await _createProfile(uuidString, name, is_private, Iso8601Time);
-      if (is_private == 0) {
-        return;
-      }
-      await createProfileAuthentication(uuidString, password, useFaceId);
+      await db.transaction((txn) async {
+        await _createProfile(uuidString, name, is_private, Iso8601Time, txn);
+        if (is_private == 0) {
+          return;
+        }
+        await createProfileAuthentication(uuidString, password, useFaceId, txn);
+      });
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -39,7 +42,8 @@ class ProfileCreateRepository {
     String uuidString,
     String name,
     int is_private,
-    Iso8601Time,
+    String Iso8601Time,
+    Transaction txn,
   ) async {
     var newProfile = Profile(
       profile_id: uuidString,
@@ -49,8 +53,7 @@ class ProfileCreateRepository {
       modified_timestamp: Iso8601Time,
     );
 
-    final db = await DatabaseService().database;
-    await db.insert(
+    await txn.insert(
       'profiles',
       newProfile.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -61,6 +64,7 @@ class ProfileCreateRepository {
     String uuidString,
     String? password,
     bool? useFaceId,
+    Transaction txn,
   ) async {
     int faceid_enabled;
     faceid_enabled = useFaceId! ? 1 : 0;
@@ -75,8 +79,7 @@ class ProfileCreateRepository {
       faceid_enabled: faceid_enabled,
     );
 
-    final db = await DatabaseService().database;
-    await db.insert(
+    await txn.insert(
       'profile_authentications',
       newProfileAuthentication.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,

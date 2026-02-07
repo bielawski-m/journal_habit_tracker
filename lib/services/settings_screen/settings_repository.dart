@@ -246,7 +246,7 @@ class SettingsRepository {
       int minutes = int.parse(timeCompleted.substring(3, 5));
       int timeInMinutes = (hours * 60) + minutes;
 
-      // adjusting so that different days of the week are accounted for
+      // adjusting so that different days of the week are accounted for in KDE
       int day = int.parse(dateString.substring(0, 2));
       int month = int.parse(dateString.substring(3, 5));
       int year = int.parse(dateString.substring(6, 10));
@@ -269,7 +269,7 @@ class SettingsRepository {
     int maxValueSpot = 0;
     for (int i = 0; i < KDEgraph.length; i++) {
       if (KDEgraph[i] >= maxValue) {
-        // >= to favour later times, lesser likelihood of being notified  at 12am due to bandwidth smoothing out late data
+        // >= to favour later times, lightly lesser likelihood of being notified at 12am due to bandwidth smoothing out late data
         maxValue = KDEgraph[i];
         maxValueSpot = i;
       }
@@ -323,25 +323,29 @@ class SettingsRepository {
       }
       return;
     }
-    await _removePriorAutomaticNotifications(habit_id);
-    for (int i = 0; i < completionsGoal; i++) {
-      if (context.mounted) {
-        await _addAutomaticNotification(
-          habit_id,
-          roundedMaxValueWeekdays[i].$1,
-          context,
-        );
+    await db.transaction((txn) async {
+      await _removePriorAutomaticNotifications(habit_id, txn);
+      for (int i = 0; i < completionsGoal; i++) {
+        if (context.mounted) {
+          await _addAutomaticNotification(
+            habit_id,
+            roundedMaxValueWeekdays[i].$1,
+            context,
+            txn,
+          );
+        }
       }
-    }
-    if (context.mounted) {
-      ShowErrorPopup.showError(context, 'Automatic notifications synced.');
-    }
+      if (context.mounted) {
+        ShowErrorPopup.showError(context, 'Automatic notifications synced.');
+      }
+    });
   }
 
-  Future<void> _removePriorAutomaticNotifications(String habit_id) async {
-    final db = await DatabaseService().database;
-
-    var notificationServiceIdMapQuery = await db.rawQuery(
+  Future<void> _removePriorAutomaticNotifications(
+    String habit_id,
+    Transaction txn,
+  ) async {
+    var notificationServiceIdMapQuery = await txn.rawQuery(
       '''SELECT notification_days.notification_service_id
     FROM notification_days, notifications
     WHERE notification_days.notification_id = notifications.notification_id
@@ -356,7 +360,7 @@ class SettingsRepository {
 
       await NotificationService().deleteNotificationId(id: id);
     }
-    await db.delete(
+    await txn.delete(
       'notifications',
       where: 'habit_id = ?',
       whereArgs: [habit_id],
@@ -367,8 +371,8 @@ class SettingsRepository {
     String habit_id,
     int timeInWeekMinutes,
     BuildContext context,
+    Transaction txn,
   ) async {
-    final db = await DatabaseService().database;
     final notifUuidString = Uuid().v4();
     final notifDayUuidString = Uuid().v4();
     int timeInMinutes = timeInWeekMinutes % 1440;
@@ -413,13 +417,13 @@ class SettingsRepository {
       notification_type: 'automatic',
       time_of_day: timeInMinutes,
     );
-    await db.insert(
+    await txn.insert(
       'notifications',
       newNotification.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final maximumNotificationDayIdQuery = await db.rawQuery(
+    final maximumNotificationDayIdQuery = await txn.rawQuery(
       '''SELECT MAX(notification_service_id) as maxNotifServiceId
     FROM notification_days''',
     );
@@ -436,13 +440,13 @@ class SettingsRepository {
       notification_service_id: notification_service_id + 1,
       day_of_week: stringDay,
     );
-    await db.insert(
+    await txn.insert(
       'notification_days',
       newNotificationDay.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final notifServiceDataMapQuery = await db.rawQuery(
+    final notifServiceDataMapQuery = await txn.rawQuery(
       '''SELECT profiles.is_private, habits.name
     FROM profiles, habits
     WHERE profiles.profile_id = habits.profile_id

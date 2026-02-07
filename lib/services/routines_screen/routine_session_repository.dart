@@ -9,12 +9,15 @@ class RoutineSessionRepository {
     Queue<MapEntry<Habit, int>> habitQueue = Queue();
     final db = await DatabaseService().database;
 
-    var habitQuery = await db.rawQuery('''SELECT habits.*
+    var habitQuery = await db.rawQuery(
+      '''SELECT habits.*
     FROM habits, routine_tasks
-    WHERE routine_tasks.routine_id = '${routine.routine_id}'
+    WHERE routine_tasks.routine_id = ?
     AND habits.habit_id = routine_tasks.habit_id
     ORDER BY routine_tasks.task_order ASC
-    ''');
+    ''',
+      [routine.routine_id],
+    );
 
     for (int i = 0; i < habitQuery.length; i++) {
       Habit habit = Habit.fromMap(habitQuery[i]);

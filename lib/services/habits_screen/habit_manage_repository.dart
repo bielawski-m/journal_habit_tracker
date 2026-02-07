@@ -138,91 +138,96 @@ class HabitManageRepository {
 
     try {
       final db = await DatabaseService().database;
-
-      if (habit.habit_type != habit_type) {
-        var profileMap = await db.rawQuery('''SELECT profiles.*
+      await db.transaction((txn) async {
+        if (habit.habit_type != habit_type) {
+          var profileMap = await db.rawQuery(
+            '''SELECT profiles.*
         FROM habits, profiles
         WHERE profiles.profile_id = habits.profile_id
-        AND habits.habit_id = '${habit.habit_id}' 
-        ''');
+        AND habits.habit_id = ?
+        ''',
+            [habit.habit_id],
+          );
 
-        var profile = Profile.fromMap(profileMap.first);
+          var profile = Profile.fromMap(profileMap.first);
 
-        await db.delete(
+          await txn.delete(
+            'habits',
+            where: 'habit_id = ?',
+            whereArgs: [habit.habit_id],
+          );
+
+          await HabitCreateRepository().createHabit(
+            profile,
+            name,
+            habit_type,
+            habit_length,
+            completions_goal,
+            notifications_type,
+            percentage_out_of,
+            questions,
+            selected_time_in_min,
+            selected_days,
+          );
+
+          return;
+        }
+
+        // getting notifications_type to later detect if change was made to it
+        var notificationsTypeMapQuery = await txn.query(
+          'habit_details',
+          where: 'habit_id = ?',
+          whereArgs: [habit.habit_id],
+          columns: ['notifications_type'],
+        );
+
+        await txn.update(
           'habits',
+          {
+            'name': name,
+            'habit_type': habit_type,
+            'habit_length': habit_length,
+            'modified_timestamp': Iso8601Time,
+          },
+          where: 'habit_id = ?',
+          whereArgs: [habit.habit_id],
+        );
+        await txn.update(
+          'habit_details',
+          {
+            'completions_goal': completions_goal,
+            'notifications_type': notifications_type,
+          },
           where: 'habit_id = ?',
           whereArgs: [habit.habit_id],
         );
 
-        await HabitCreateRepository().createHabit(
-          profile,
+        switch (habit.habit_type) {
+          case 'repeating_action':
+            break;
+
+          case 'percentage':
+            await _updatePercentageHabit(habit, percentage_out_of, txn);
+            break;
+
+          case 'journal':
+            await _updateJournalHabit(habit, questions, txn);
+            break;
+        }
+
+        // if the notifications_type has changed
+        var oldNotificationsType =
+            notificationsTypeMapQuery.first['notifications_type'];
+        await _updateNotificationsType(
+          habit,
           name,
-          habit_type,
-          habit_length,
-          completions_goal,
+          oldNotificationsType as String,
           notifications_type,
-          percentage_out_of,
-          questions,
-          selected_time_in_min,
           selected_days,
+          selected_time_in_min,
+          txn,
         );
-
-        return;
-      }
-
-      // getting notifications_type to later detect if change was made to it
-      var notificationsTypeMapQuery = await db.query(
-        'habit_details',
-        where: 'habit_id = ?',
-        whereArgs: [habit.habit_id],
-        columns: ['notifications_type'],
-      );
-
-      await db.update(
-        'habits',
-        {
-          'name': name,
-          'habit_type': habit_type,
-          'habit_length': habit_length,
-          'modified_timestamp': Iso8601Time,
-        },
-        where: 'habit_id = ?',
-        whereArgs: [habit.habit_id],
-      );
-      await db.update(
-        'habit_details',
-        {
-          'completions_goal': completions_goal,
-          'notifications_type': notifications_type,
-        },
-        where: 'habit_id = ?',
-        whereArgs: [habit.habit_id],
-      );
-
-      switch (habit.habit_type) {
-        case 'repeating_action':
-          break;
-
-        case 'percentage':
-          await _updatePercentageHabit(habit, percentage_out_of);
-          break;
-
-        case 'journal':
-          await _updateJournalHabit(habit, questions);
-          break;
-      }
-
-      // if the notifications_type has changed
-      var oldNotificationsType =
-          notificationsTypeMapQuery.first['notifications_type'];
-      await _updateNotificationsType(
-        habit,
-        name,
-        oldNotificationsType as String,
-        notifications_type,
-        selected_days,
-        selected_time_in_min,
-      );
+      });
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -233,10 +238,9 @@ class HabitManageRepository {
   Future<void> _updatePercentageHabit(
     Habit habit,
     int percentage_out_of,
+    Transaction txn,
   ) async {
-    final db = await DatabaseService().database;
-
-    await db.delete(
+    await txn.delete(
       'percentage_habit_details',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -245,13 +249,16 @@ class HabitManageRepository {
     await HabitCreateRepository().createPercentageDetails(
       habit.habit_id,
       percentage_out_of,
+      txn,
     );
   }
 
-  Future<void> _updateJournalHabit(Habit habit, List<String> questions) async {
-    final db = await DatabaseService().database;
-
-    await db.delete(
+  Future<void> _updateJournalHabit(
+    Habit habit,
+    List<String> questions,
+    Transaction txn,
+  ) async {
+    await txn.delete(
       'journal_habit_questions',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -261,6 +268,7 @@ class HabitManageRepository {
       habit.habit_id,
       questions,
       questions.length - 1,
+      txn,
     );
   }
 
@@ -318,26 +326,29 @@ class HabitManageRepository {
     String notifications_type,
     List<String> selected_days,
     int selected_time_in_min,
+    Transaction txn,
   ) async {
-    final db = await DatabaseService().database;
     // deleting old notif types
     switch (oldNotificationsType) {
       case 'off':
         break;
       case 'manual':
-        await _deleteNotifications(habit);
+        await _deleteNotifications(habit, txn);
         break;
       case 'automatic':
-        await _deleteNotifications(habit);
+        await _deleteNotifications(habit, txn);
         break;
     }
 
     // getting whether the profile is private for creating notification types
-    var profilesMapQuery = await db.rawQuery('''SELECT profiles.is_private
+    var profilesMapQuery = await txn.rawQuery(
+      '''SELECT profiles.is_private
     FROM profiles, habits
     WHERE profiles.profile_id = habits.profile_id
-    AND habits.habit_id = '${habit.habit_id}'
-    ''');
+    AND habits.habit_id = ?
+    ''',
+      [habit.habit_id],
+    );
 
     bool isPrivate =
         int.parse(profilesMapQuery.first['is_private'].toString()) == 1;
@@ -353,6 +364,7 @@ class HabitManageRepository {
           habit.habit_id,
           selected_time_in_min,
           selected_days,
+          txn,
         );
         break;
       case 'automatic':
@@ -361,15 +373,14 @@ class HabitManageRepository {
     }
   }
 
-  Future<void> _deleteNotifications(Habit habit) async {
-    final db = await DatabaseService().database;
-
-    var mapQuery = await db.rawQuery(
+  Future<void> _deleteNotifications(Habit habit, Transaction txn) async {
+    var mapQuery = await txn.rawQuery(
       '''SELECT notification_days.notification_service_id
     FROM notification_days, notifications
     WHERE notification_days.notification_id = notifications.notification_id
-    AND notifications.habit_id = '${habit.habit_id}'
+    AND notifications.habit_id = ?
     ''',
+      [habit.habit_id],
     );
 
     for (int i = 0; i < mapQuery.length; i++) {
@@ -378,7 +389,7 @@ class HabitManageRepository {
       await NotificationService().deleteNotificationId(id: id);
     }
 
-    await db.delete(
+    await txn.delete(
       'notifications',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -418,11 +429,14 @@ class HabitManageRepository {
     final db = await DatabaseService().database;
     List<String> days = [];
 
-    final mapQuery = await db.rawQuery('''SELECT notification_days.day_of_week
+    final mapQuery = await db.rawQuery(
+      '''SELECT notification_days.day_of_week
     FROM notifications, notification_days
     WHERE notifications.notification_id = notification_days.notification_id
-    AND notifications.habit_id = '${habit.habit_id}'
-    ''');
+    AND notifications.habit_id = ?
+    ''',
+      [habit.habit_id],
+    );
 
     for (int i = 0; i < mapQuery.length; i++) {
       days.add(mapQuery[i]['day_of_week'].toString());

@@ -1,3 +1,5 @@
+// ignore_for_file: unused_element
+
 import 'dart:math';
 
 class KernelDensityEstimation {
@@ -31,7 +33,7 @@ class KernelDensityEstimation {
     // final standardDeviation = _standardDeviation(values);
     // final h = _silvermansRuleOfThumb(standardDeviation, n);
     //-> testing with silverman's rule of thumb made me find it oversmoothes heavily, leading to me instead switching to a far softer bandwidth from trial-and-error testing.
-    // -> this also means that the code for standard deviation is not used.
+    //-> this also means that the code for standard deviation is not used.
     final h = 90;
 
     const minutesInAWeek = 10080;

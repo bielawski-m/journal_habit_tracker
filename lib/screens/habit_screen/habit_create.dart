@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_create_repository.dart';
-import 'package:sqflite/sqlite_api.dart';
 
 class HabitCreate extends StatefulWidget {
   const HabitCreate({required this.profile, super.key});
@@ -93,7 +92,7 @@ class _HabitCreateState extends State<HabitCreate> {
       int minutes = _selectedTime.minute;
       selected_time_in_min = (hours * 60) + minutes;
       selected_days = _selectedDays.toList();
-    } //TODO: change it so that something else is called which then calls the original function so that txn is able to be enforced everywhere
+    }
     _repository.createHabit(
       profile,
       name,

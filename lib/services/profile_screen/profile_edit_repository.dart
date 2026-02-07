@@ -22,60 +22,61 @@ class ProfileEditRepository {
       String uuidString = profile.profile_id;
 
       final db = await DatabaseService().database;
-      await db.update(
-        'profiles',
-        {
-          'name': name,
-          'is_private': is_private,
-          'modified_timestamp': Iso8601Time,
-        },
-        where: 'profile_id = ?',
-        whereArgs: [profile.profile_id],
-      );
-
-      // if the profile updates from non private to non private -> no extra change
-      if (profile.is_private == 0 && is_private == 0) {
-        return;
-      }
-
-      // if the profile updates from private to private -> update profile authentications
-      if (profile.is_private == 1 && is_private == 1) {
-        int faceid_enabled;
-        faceid_enabled = useFaceId! ? 1 : 0;
-        final PBKDF2 = PBKDF2_Hash();
-        String password_salt = PBKDF2.generateSalt();
-        String password_hash = PBKDF2.pbkdf2Hash(password!, password_salt);
-        await db.update(
-          'profile_authentications',
+      await db.transaction((txn) async {
+        await txn.update(
+          'profiles',
           {
-            'password_hash': password_hash,
-            'password_salt': password_salt,
-            'faceid_enabled': faceid_enabled,
+            'name': name,
+            'is_private': is_private,
+            'modified_timestamp': Iso8601Time,
           },
           where: 'profile_id = ?',
           whereArgs: [profile.profile_id],
         );
-      }
 
-      // if the profile updates from non private to private -> create profile_authentications
-      if (profile.is_private == 0 && is_private == 1) {
-        ProfileCreateRepository().createProfileAuthentication(
-          uuidString,
-          password,
-          useFaceId,
-        );
-      }
+        // if the profile updates from non private to non private -> no extra change
+        if (profile.is_private == 0 && is_private == 0) {
+          return;
+        }
 
-      // if the profile updates from private to non private -> delete profile_authentications
-      if (profile.is_private == 1 && is_private == 0) {
-        await db.delete(
-          'profile_authentications',
-          where: 'profile_id = ?',
-          whereArgs: [profile.profile_id],
-        );
-      }
+        // if the profile updates from private to private -> update profile authentications
+        if (profile.is_private == 1 && is_private == 1) {
+          int faceid_enabled;
+          faceid_enabled = useFaceId! ? 1 : 0;
+          final PBKDF2 = PBKDF2_Hash();
+          String password_salt = PBKDF2.generateSalt();
+          String password_hash = PBKDF2.pbkdf2Hash(password!, password_salt);
+          await txn.update(
+            'profile_authentications',
+            {
+              'password_hash': password_hash,
+              'password_salt': password_salt,
+              'faceid_enabled': faceid_enabled,
+            },
+            where: 'profile_id = ?',
+            whereArgs: [profile.profile_id],
+          );
+        }
 
-      // updating profile authentication
+        // if the profile updates from non private to private -> create profile_authentications
+        if (profile.is_private == 0 && is_private == 1) {
+          ProfileCreateRepository().createProfileAuthentication(
+            uuidString,
+            password,
+            useFaceId,
+            txn,
+          );
+        }
+
+        // if the profile updates from private to non private -> delete profile_authentications
+        if (profile.is_private == 1 && is_private == 0) {
+          await txn.delete(
+            'profile_authentications',
+            where: 'profile_id = ?',
+            whereArgs: [profile.profile_id],
+          );
+        }
+      });
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
