@@ -67,8 +67,6 @@ class HabitsRepository {
   }
 
   Future<int> getWeeklyCompletions(Habit habit, DateTime date) async {
-    final db = await DatabaseService().database;
-
     int daysSinceWeekBegun = date.weekday - DateTime.monday;
     DateTime weekBegun = date.subtract(Duration(days: daysSinceWeekBegun));
 
