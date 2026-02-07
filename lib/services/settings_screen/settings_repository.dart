@@ -20,6 +20,7 @@ class SettingsRepository {
     await Clipboard.setData(ClipboardData(text: jsonString));
   }
 
+  // https://docs.flutter.dev/data-and-backend/serialization/json -> helped understand how to use JSON with flutter/dart
   Future<String> _convertToJsonString(Profile profile) async {
     final db = await DatabaseService().database;
 

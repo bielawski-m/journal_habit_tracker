@@ -75,6 +75,7 @@ class EntriesViewRepository {
     return entriesSortedMap;
   }
 
+  // https://www.w3schools.com/dsa/dsa_algo_mergesort.php -> used to ensure my implementation is correct
   List<MapEntry<int, List<Habit>>> _mergeSort(
     List<MapEntry<int, List<Habit>>> list,
   ) {

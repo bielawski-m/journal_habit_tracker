@@ -4,6 +4,11 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
 
+// https://www.youtube.com/watch?v=uKz8tWbMuUw
+// https://www.youtube.com/watch?v=i98p9dJ4lhI
+// -> helped with implementing the basics
+// https://pub.dev/packages/flutter_local_notifications
+// -> as youtube tutorials were outdated, helped understand how to use notifications currently
 class NotificationService {
   final notificationsPlugin = FlutterLocalNotificationsPlugin();
   bool _isInitialised = false;
@@ -13,6 +18,8 @@ class NotificationService {
   Future<void> initNotification() async {
     if (_isInitialised) return; // prevent re-initialization
 
+    // https://blog.stackademic.com/how-to-detect-the-device-in-flutter-25aca541581f
+    // -> some things are android-only for notifications, needed to implement so
     if (Platform.isAndroid) {
       FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
           FlutterLocalNotificationsPlugin();
