@@ -3,18 +3,16 @@ import 'package:flutter/widgets.dart' hide Notification;
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/notification.dart';
+import 'package:habit_journal_tracker/models/notification_day.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
 import 'package:habit_journal_tracker/services/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'dart:convert';
-import 'dart:math';
-
 import 'package:habit_journal_tracker/services/settings_screen/kernel_density_estimation.dart';
-import 'package:path/path.dart';
+import 'package:sqflite/sqlite_api.dart';
+import 'package:uuid/uuid.dart';
 
 class SettingsRepository {
   Future<void> profileExport(Profile profile) async {
@@ -169,9 +167,6 @@ class SettingsRepository {
     Profile profile,
     BuildContext context,
   ) async {
-    //TODO: automatic notif sync
-    // get all dates, convert to minutes from from midnight to the nearest 5min
-    // return error if no entries
     final db = await DatabaseService().database;
 
     // for every habit
@@ -184,6 +179,12 @@ class SettingsRepository {
       ''',
       [profile.profile_id],
     );
+
+    if (automaticNotifHabitIdsMapQuery.isEmpty) {
+      if (context.mounted) {
+        ShowErrorPopup.showError(context, 'No habits to sync.');
+      }
+    }
 
     List<String> habitIds = [];
     for (int i = 0; i < automaticNotifHabitIdsMapQuery.length; i++) {
@@ -226,11 +227,17 @@ class SettingsRepository {
       sqlValues,
     );
 
-    if (entryMapQuery.isEmpty) {
+    if (entryMapQuery.length < 7) {
+      if (context.mounted) {
+        ShowErrorPopup.showError(
+          context,
+          'Not enough days completed to sync automatic notifications.',
+        );
+      }
       return;
     }
 
-    List<int> roundedTimeCompletions = [];
+    List<int> weekAdjustedTimeCompletions = [];
     for (var entryMap in entryMapQuery) {
       String timeCompleted = entryMap['entry_time_completed'].toString();
       String dateString = entryMap['entry_date'].toString();
@@ -249,48 +256,110 @@ class SettingsRepository {
       const minutesInADay = 1440;
       timeInMinutes += (minutesInADay * weekdayAdjust);
 
-      // rounding to nearest 5min
-      if (timeInMinutes % 5 > 2) {
-        roundedTimeCompletions.add(timeInMinutes + (5 - timeInMinutes % 5));
-      } else {
-        roundedTimeCompletions.add((timeInMinutes - (timeInMinutes % 5)));
-      }
+      weekAdjustedTimeCompletions.add(timeInMinutes);
     }
 
     List<double> KDEgraph = KernelDensityEstimation().KDEcalculate(
-      roundedTimeCompletions,
+      weekAdjustedTimeCompletions,
     );
+
+    List<(int, double)> maxValueWeekdays = [];
 
     double maxValue = 0;
     int maxValueSpot = 0;
     for (int i = 0; i < KDEgraph.length; i++) {
-      if (KDEgraph[i] > maxValue) {
+      if (KDEgraph[i] >= maxValue) {
+        // >= to favour later times, lesser likelihood of being notified  at 12am due to bandwidth smoothing out late data
         maxValue = KDEgraph[i];
         maxValueSpot = i;
       }
+
+      if ((i + 1) % 1440 == 0) {
+        maxValueWeekdays.add((maxValueSpot, maxValue));
+        maxValue = 0;
+        maxValueSpot = 0;
+      }
     }
 
-    int weekDayCount = maxValueSpot ~/ 1440;
-    int timeInMinutes = maxValueSpot % 1440;
-    //TODO: do this first
-    //TODO: get max values for all seven days, add in top 4 (1 per day) into a list of times and send itno autoNotifs
+    maxValueWeekdays.sort(
+      (a, b) => b.$2.compareTo(a.$2),
+    ); // sorts by largest double value;
 
-    _replaceAutomaticNotifications(habit_id);
+    List<(int, double)> roundedMaxValueWeekdays = [];
+
+    // //TODO: make it so that it first goes back habit_length, then it rounds to the nearest 5min after the kde is complete
+    // // rounding to nearest 5min
+    // if (timeInMinutes % 5 > 2) {
+    //   roundedTimeCompletions.add(timeInMinutes + (5 - timeInMinutes % 5));
+    // } else {
+    //   roundedTimeCompletions.add((timeInMinutes - (timeInMinutes % 5)));
+    // }
+    for (var weekday in maxValueWeekdays) {
+      final int timeInMinutes = weekday.$1;
+
+      if (timeInMinutes % 5 > 2) {
+        roundedMaxValueWeekdays.add((
+          timeInMinutes + (5 - timeInMinutes % 5),
+          weekday.$2,
+        ));
+      } else {
+        roundedMaxValueWeekdays.add((
+          timeInMinutes - (timeInMinutes % 5),
+          weekday.$2,
+        ));
+      }
+    }
+
+    var completionsGoalMapQuery = await db.rawQuery(
+      '''SELECT habit_details.completions_goal
+    FROM habit_details
+    WHERE habit_details.habit_id = ?
+''',
+      [habit_id],
+    );
+
+    int completionsGoal = int.parse(
+      completionsGoalMapQuery.first['completions_goal'].toString(),
+    );
+    if (completionsGoal == 0) {
+      if (context.mounted) {
+        ShowErrorPopup.showError(
+          context,
+          'Completions goal for habit invalid for automatic notifications.',
+        );
+      }
+      return;
+    }
+    await _removePriorAutomaticNotifications(habit_id);
+    for (int i = 0; i < completionsGoal; i++) {
+      if (context.mounted) {
+        await _addAutomaticNotification(
+          habit_id,
+          roundedMaxValueWeekdays[i].$1,
+          context,
+        );
+      }
+    }
+    if (context.mounted) {
+      ShowErrorPopup.showError(context, 'Automatic notifications synced.');
+    }
   }
 
-  Future<void> _replaceAutomaticNotifications(String habit_id) async {
+  Future<void> _removePriorAutomaticNotifications(String habit_id) async {
     final db = await DatabaseService().database;
 
-    // delete old
-    var mapQuery = await db.rawQuery(
+    var notificationServiceIdMapQuery = await db.rawQuery(
       '''SELECT notification_days.notification_service_id
     FROM notification_days, notifications
     WHERE notification_days.notification_id = notifications.notification_id
-    AND notifications.habit_id = '$habit_id'
+    AND notifications.habit_id = ?
     ''',
+      [habit_id],
     );
-    for (int i = 0; i < mapQuery.length; i++) {
-      int id = int.parse(mapQuery[i]['notification_service_id'].toString());
+    for (int i = 0; i < notificationServiceIdMapQuery.length; i++) {
+      int id = int.parse(
+        notificationServiceIdMapQuery[i]['notification_service_id'].toString(),
+      );
 
       await NotificationService().deleteNotificationId(id: id);
     }
@@ -299,9 +368,130 @@ class SettingsRepository {
       where: 'habit_id = ?',
       whereArgs: [habit_id],
     );
+  }
 
-    //add in new
-    //TODO: do this second
-    //TODO: do :p
+  Future<void> _addAutomaticNotification(
+    String habit_id,
+    int timeInWeekMinutes,
+    BuildContext context,
+  ) async {
+    final db = await DatabaseService().database;
+    final notifUuidString = Uuid().v4();
+    final notifDayUuidString = Uuid().v4();
+    int timeInMinutes = timeInWeekMinutes % 1440;
+    int day = timeInWeekMinutes ~/ 1440;
+    String stringDay = '';
+    int hour = timeInMinutes ~/ 60;
+    int minute = timeInMinutes % 60;
+
+    switch (day) {
+      case 0:
+        stringDay = 'Mon';
+        break;
+
+      case 1:
+        stringDay = 'Tue';
+        break;
+
+      case 2:
+        stringDay = 'Wed';
+        break;
+
+      case 3:
+        stringDay = 'Thu';
+        break;
+
+      case 4:
+        stringDay = 'Fri';
+        break;
+
+      case 5:
+        stringDay = 'Sat';
+        break;
+
+      case 6:
+        stringDay = 'Sun';
+        break;
+    }
+
+    var newNotification = Notification(
+      notification_id: notifUuidString,
+      habit_id: habit_id,
+      notification_type: 'automatic',
+      time_of_day: timeInMinutes,
+    );
+    await db.insert(
+      'notifications',
+      newNotification.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+
+    final maximumNotificationDayIdQuery = await db.rawQuery(
+      '''SELECT MAX(notification_service_id) as maxNotifServiceId
+    FROM notification_days''',
+    );
+    int notification_service_id = 0;
+    if (maximumNotificationDayIdQuery.first['maxNotifServiceId'] != null) {
+      notification_service_id = int.parse(
+        maximumNotificationDayIdQuery.first['maxNotifServiceId'].toString(),
+      );
+    }
+
+    var newNotificationDay = Notification_Day(
+      notification_day_id: notifDayUuidString,
+      notification_id: notifUuidString,
+      notification_service_id: notification_service_id + 1,
+      day_of_week: stringDay,
+    );
+    await db.insert(
+      'notification_days',
+      newNotificationDay.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+
+    final notifServiceDataMapQuery = await db.rawQuery(
+      '''SELECT profiles.is_private, habits.name
+    FROM profiles, habits
+    WHERE profiles.profile_id = habits.profile_id
+    AND habits.habit_id = ?''',
+      [habit_id],
+    );
+    bool profile_is_private =
+        notifServiceDataMapQuery.first['is_private'].toString() == "1";
+
+    String name = notifServiceDataMapQuery.first['name'].toString();
+
+    DateTime now = DateTime.now();
+
+    final int zeroIndexedNowWeekday = now.weekday - 1;
+
+    final int daysUntilNextWeekday = (day - zeroIndexedNowWeekday + 7) % 7;
+    final date = now.add(Duration(days: daysUntilNextWeekday));
+
+    String title = '';
+    String body = '';
+    int year = date.year;
+    int month = date.month;
+    day = date.day;
+
+    // if private, title should not reflect habit
+    if (profile_is_private == false) {
+      title = '\'$name\' habit starts now!';
+    } else {
+      title = 'A private habit starts now!';
+    }
+    body = 'Click to mark this habit completed!';
+    // if not private, title should be habit name
+    // W speed
+    await NotificationService().scheduleNotificationDay(
+      id: notification_service_id + 1,
+      title: title,
+      body: body,
+      hour: hour,
+      minute: minute,
+      year: year,
+      month: month,
+      day: day,
+    );
   }
 }
