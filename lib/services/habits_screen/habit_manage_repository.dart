@@ -115,7 +115,6 @@ class HabitManageRepository {
       return;
     }
 
-    debugPrint('ONLY ONE IN ROUTINE, DELETED');
     await txn.delete(
       'routines',
       where: 'routine_id = ?',
@@ -268,7 +267,6 @@ class HabitManageRepository {
   Future<bool> requiresWarning(
     Habit habit,
     String habit_type,
-    int completions_goal,
     int percentage_out_of,
     List<String> questions,
   ) async {
@@ -276,17 +274,6 @@ class HabitManageRepository {
 
     //habit type changes
     if (habit.habit_type != habit_type) {
-      return true;
-    }
-
-    //completions goal changes
-    var habitDetailsMapQuery = await db.query(
-      'habit_details',
-      where: 'habit_id = ?',
-      whereArgs: [habit.habit_id],
-    );
-
-    if (habitDetailsMapQuery.first['completions_goal'] != completions_goal) {
       return true;
     }
 
