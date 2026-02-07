@@ -145,7 +145,6 @@ class _HabitManageState extends State<HabitManage> {
     if (await _repository.requiresWarning(
       habit,
       habit_type,
-      completions_goal,
       percentage_out_of,
       questions,
     )) {
