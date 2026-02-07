@@ -84,7 +84,7 @@ class HabitsRepository {
 
     if (dayCount == 7) return 0;
 
-    final String dateString = formatDate(date);
+    final String dateString = formatDate(date.add(Duration(days: dayCount)));
 
     final completedTodayMapQuery = await db.rawQuery(
       '''SELECT entries.*
