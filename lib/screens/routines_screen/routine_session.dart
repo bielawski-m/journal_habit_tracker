@@ -2,7 +2,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/services/routines_screen/routine_session_repository.dart';
 
 class RoutineSession extends StatefulWidget {
