@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_create.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_manage.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_create.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_entry_edit.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_manage.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/bottom_navigation_bar.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/common_services/format_date.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
-import 'package:habit_journal_tracker/screens/habit_screen/habit_entry_edit.dart';
+import 'package:habit_journal_tracker/screens/habits_screen/habit_entry_edit.dart';
 import 'package:habit_journal_tracker/services/analytics_screen/entries_view_repository.dart';
 
 class EntriesView extends StatefulWidget {

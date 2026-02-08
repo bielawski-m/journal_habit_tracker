@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:habit_journal_tracker/services/profile_screen/private_profile_select_dialogue_repository.dart';
+import 'package:habit_journal_tracker/services/profiles_screen/private_profile_select_dialogue_repository.dart';
 
 class PrivateProfileUnlockDialog extends StatelessWidget {
   PrivateProfileUnlockDialog({
