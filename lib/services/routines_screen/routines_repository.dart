@@ -1,13 +1,13 @@
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/routine.dart';
+import 'package:habit_journal_tracker/services/common_services/format_date.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
-import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class RoutinesRepository {
   Future<List<MapEntry<Routine, bool>>> loadRoutineData(Profile profile) async {
     final db = await DatabaseService().database;
     List<MapEntry<Routine, bool>> routineData = [];
-    final currentDateString = HabitsRepository().formatDate(DateTime.now());
+    final currentDateString = FormatDate().formatDate(DateTime.now());
 
     var routineMapQuery = await db.query(
       'routines',

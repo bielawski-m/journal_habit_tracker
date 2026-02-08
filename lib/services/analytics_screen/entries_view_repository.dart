@@ -1,7 +1,7 @@
 import 'package:habit_journal_tracker/models/entry.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
+import 'package:habit_journal_tracker/services/common_services/format_date.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
-import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class EntriesViewRepository {
   Future<Map<String, List<Habit>>> getEntriesMap(
@@ -68,7 +68,7 @@ class EntriesViewRepository {
 
     for (var entry in entriesSortedList) {
       DateTime date = DateTime.fromMillisecondsSinceEpoch(entry.key);
-      String dateString = HabitsRepository().formatDate(date);
+      String dateString = FormatDate().formatDate(date);
       entriesSortedMap[dateString] = entry.value;
     }
 

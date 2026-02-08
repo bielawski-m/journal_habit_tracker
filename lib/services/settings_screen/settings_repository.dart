@@ -6,8 +6,8 @@ import 'package:habit_journal_tracker/models/notification.dart';
 import 'package:habit_journal_tracker/models/notification_day.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/services/common_services/format_date.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
-import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'dart:convert';
 import 'package:habit_journal_tracker/services/settings_screen/kernel_density_estimation.dart';
@@ -213,7 +213,7 @@ class SettingsRepository {
     sqlValues.add(habit_id);
     for (int i = 0; i < days; i++) {
       DateTime date = DateTime.now().subtract(Duration(days: i));
-      String dateString = HabitsRepository().formatDate(date);
+      String dateString = FormatDate().formatDate(date);
 
       sqlValues.add(dateString);
     }
@@ -232,7 +232,7 @@ class SettingsRepository {
       if (context.mounted) {
         ShowErrorPopup.showError(
           context,
-          'Not enough days completed to sync automatic notifications.',
+          'Not enough days completed to sync automatic notifications. (7 days in last 2 months required)',
         );
       }
       return;
