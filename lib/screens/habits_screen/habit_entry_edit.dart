@@ -15,6 +15,7 @@ class HabitEntryEdit extends StatefulWidget {
 
 class _HabitEntryEditState extends State<HabitEntryEdit> {
   final HabitEntryEditRepository _repository = HabitEntryEditRepository();
+  bool _hasEntryToday = false;
   late Habit habit;
   late String date;
   bool _isLoading = true;
@@ -52,6 +53,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
     }
 
     if (hasEntryToday) {
+      _hasEntryToday = true;
       saveText = 'Edit Entry';
 
       switch (habit.habit_type) {
@@ -324,21 +326,23 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
                   child: Text(saveText),
                 ),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: () {
-                    _onEntryDelete();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
+              if (_hasEntryToday) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      _onEntryDelete();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Colors.red),
+                    ),
+                    child: const Text('Delete Entry'),
                   ),
-                  child: const Text('Delete Entry'),
                 ),
-              ),
+              ],
             ],
           ),
         ),
