@@ -20,8 +20,3 @@ class MainApp extends StatelessWidget {
     );
   }
 }
-
-// time plan
-//TODO: below
-
-// comments on all parts where i got help from other websites through references on nea.docx
