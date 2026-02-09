@@ -251,7 +251,7 @@ class _HabitCreateState extends State<HabitCreate> {
 
             const SizedBox(height: 24),
             const Text(
-              'Habit Length (minutes)',
+              'Habit Length',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
 
