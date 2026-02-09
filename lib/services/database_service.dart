@@ -2,12 +2,14 @@ import 'package:habit_journal_tracker/models/data_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
+// based largely on https://github.com/justsandip/flutter-sqflite-example
 class DatabaseService {
   static final DatabaseService _databaseService = DatabaseService._internal();
   factory DatabaseService() => _databaseService;
   DatabaseService._internal();
 
   static Database? _database;
+
   Future<Database> get database async {
     if (_database != null) return _database!;
 
