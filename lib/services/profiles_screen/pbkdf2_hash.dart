@@ -7,7 +7,7 @@ import 'package:pointycastle/key_derivators/pbkdf2.dart';
 import 'package:pointycastle/macs/hmac.dart';
 
 class PBKDF2_Hash {
-  // https://ssojet.com/hashing/pbkdf2-in-dart/ -> mostly taken from here, turning salt into base64 string for db storage my own idea
+  // https://ssojet.com/hashing/pbkdf2-in-dart/ -> generating salt mostly taken from here, turning salt into base64 string for db storage my own idea
   String generateSalt({int length = 16}) {
     final random = Random.secure();
     final saltBytes = Uint8List(length);
@@ -18,7 +18,7 @@ class PBKDF2_Hash {
   }
 
   // mostly inspired by https://mojoauth.com/hashing/pbkdf2-in-dart/, however it was outdated and i had to learn how to use the library through documentation
-  // https://pub.dev/packages/pointycastle -> documentation
+  // https://pub.dev/packages/pointycastle -> said documentation
   String pbkdf2Hash(String password, String salt) {
     Uint8List saltList = Uint8List.fromList(base64Decode(salt));
     final pbkdf2 = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64));
