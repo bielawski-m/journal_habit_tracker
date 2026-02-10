@@ -19,10 +19,11 @@ class PBKDF2_Hash {
 
   // mostly inspired by https://mojoauth.com/hashing/pbkdf2-in-dart/, however it was outdated and i had to learn how to use the library through documentation
   // https://pub.dev/packages/pointycastle -> said documentation
+  // https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html -> 600,000 iterations selected from this source
   String pbkdf2Hash(String password, String salt) {
     Uint8List saltList = Uint8List.fromList(base64Decode(salt));
     final pbkdf2 = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64));
-    final pbkdf2Params = Pbkdf2Parameters(saltList, 100000, 32);
+    final pbkdf2Params = Pbkdf2Parameters(saltList, 600000, 32);
 
     pbkdf2.init(pbkdf2Params);
 
