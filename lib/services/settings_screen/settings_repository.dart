@@ -487,15 +487,13 @@ class SettingsRepository {
     int month = date.month;
     day = date.day;
 
-    // if private, title should not reflect habit
     if (profile_is_private == false) {
       title = '\'$name\' habit starts now!';
     } else {
       title = 'A private habit starts now!';
     }
     body = 'Click to mark this habit completed!';
-    // if not private, title should be habit name
-    // W speed
+
     await NotificationService().scheduleNotificationDay(
       id: notification_service_id + 1,
       title: title,
