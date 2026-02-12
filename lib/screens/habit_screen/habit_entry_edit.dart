@@ -15,6 +15,7 @@ class HabitEntryEdit extends StatefulWidget {
 
 class _HabitEntryEditState extends State<HabitEntryEdit> {
   final HabitEntryEditRepository _repository = HabitEntryEditRepository();
+  bool _hasEntryToday = false;
   late Habit habit;
   late String date;
   bool _isLoading = true;
@@ -53,6 +54,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
 
     if (hasEntryToday) {
       saveText = 'Edit Entry';
+      _hasEntryToday = true;
 
       switch (habit.habit_type) {
         case 'repeating action':
@@ -68,10 +70,17 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
           break;
 
         case 'journal':
-          _journalControllers = await _repository.getJournalResponses(
-            habit,
-            date,
-          );
+          final responses = await _repository.getJournalResponses(habit, date);
+
+          _journalControllers = [];
+
+          for (int i = 0; i < journalQuestions.length; i++) {
+            if (i < responses.length) {
+              _journalControllers.add(responses[i]);
+            } else {
+              _journalControllers.add(TextEditingController());
+            }
+          }
           break;
       }
 
@@ -324,21 +333,23 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
                   child: Text(saveText),
                 ),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: () {
-                    _onEntryDelete();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
+              if (_hasEntryToday) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      _onEntryDelete();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Colors.red),
+                    ),
+                    child: const Text('Delete Entry'),
                   ),
-                  child: const Text('Delete Entry'),
                 ),
-              ),
+              ],
             ],
           ),
         ),

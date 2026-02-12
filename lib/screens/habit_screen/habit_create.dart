@@ -64,7 +64,9 @@ class _HabitCreateState extends State<HabitCreate> {
     List<String> selected_days = [];
     if (habit_type == 'percentage') {
       if (int.tryParse(_percentageController.text) == null ||
-          _percentageController.text == '0') {
+          _percentageController.text == '0' ||
+          int.tryParse(_percentageController.text) == null ||
+          int.parse(_percentageController.text) < 0) {
         ShowErrorPopup.showError(context, 'Percentage selected is not valid.');
         return;
       }
@@ -93,7 +95,7 @@ class _HabitCreateState extends State<HabitCreate> {
       int minutes = _selectedTime.minute;
       selected_time_in_min = (hours * 60) + minutes;
       selected_days = _selectedDays.toList();
-    } //TODO: change it so that something else is called which then calls the original function so that txn is able to be enforced everywhere
+    }
     _repository.createHabit(
       profile,
       name,
@@ -252,7 +254,7 @@ class _HabitCreateState extends State<HabitCreate> {
 
             const SizedBox(height: 24),
             const Text(
-              'Habit Length (minutes)',
+              'Habit Length',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
 
