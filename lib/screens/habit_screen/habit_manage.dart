@@ -111,7 +111,9 @@ class _HabitManageState extends State<HabitManage> {
 
     if (habit_type == 'percentage') {
       if (int.tryParse(_percentageController.text) == null ||
-          _percentageController.text == '0') {
+          _percentageController.text == '0' ||
+          int.tryParse(_percentageController.text) == null ||
+          int.parse(_percentageController.text) < 0) {
         ShowErrorPopup.showError(context, 'Percentage selected is not valid.');
         return;
       }

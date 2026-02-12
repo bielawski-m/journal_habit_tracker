@@ -374,9 +374,23 @@ class SettingsRepository {
     int timeInMinutes = timeInWeekMinutes % 1440;
     int day = timeInWeekMinutes ~/ 1440;
     String stringDay = '';
-    int hour = timeInMinutes ~/ 60;
-    int minute = timeInMinutes % 60;
 
+    final habitLengthMapQuery = await db.rawQuery(
+      '''SELECT habits.habit_length
+    FROM habits
+    WHERE habits.habit_id = ?''',
+      [habit_id],
+    );
+    final int habitLengthInSeconds = int.parse(
+      habitLengthMapQuery.first['habit_length'].toString(),
+    );
+    int adjustedTimeInSeconds = (timeInMinutes * 60) - habitLengthInSeconds;
+    if (adjustedTimeInSeconds < 0) adjustedTimeInSeconds = 0;
+
+    int timeInMinutesAdjusted = adjustedTimeInSeconds ~/ 60;
+
+    int hour = timeInMinutesAdjusted ~/ 60;
+    int minute = timeInMinutesAdjusted % 60;
     switch (day) {
       case 0:
         stringDay = 'Mon';
@@ -467,15 +481,12 @@ class SettingsRepository {
     int month = date.month;
     day = date.day;
 
-    // if private, title should not reflect habit
     if (profile_is_private == false) {
       title = '\'$name\' habit starts now!';
     } else {
       title = 'A private habit starts now!';
     }
     body = 'Click to mark this habit completed!';
-    // if not private, title should be habit name
-    // W speed
     await NotificationService().scheduleNotificationDay(
       id: notification_service_id + 1,
       title: title,
