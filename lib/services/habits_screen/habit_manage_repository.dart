@@ -105,10 +105,13 @@ class HabitManageRepository {
 
     final routine_id = Routine_Task.fromMap(habitMapQuery.first).routine_id;
 
-    final routineTaskMapQuery = await txn.rawQuery('''SELECT COUNT(*) as count
+    final routineTaskMapQuery = await txn.rawQuery(
+      '''SELECT COUNT(*) as count
     FROM routine_tasks
-    WHERE routine_id = '$routine_id'
-    ''');
+    WHERE routine_id = ?
+    ''',
+      [routine_id],
+    );
 
     final int count = int.parse(routineTaskMapQuery.first['count'].toString());
     if (count != 1) {

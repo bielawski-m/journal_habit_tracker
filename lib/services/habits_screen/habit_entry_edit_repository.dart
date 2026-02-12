@@ -234,11 +234,14 @@ class HabitEntryEditRepository {
           whereArgs: [habit.habit_id, date],
         );
 
-        var mapQuery = await txn.rawQuery('''SELECT entries.entry_id
+        var mapQuery = await txn.rawQuery(
+          '''SELECT entries.entry_id
       FROM entries
-      WHERE entries.habit_id = '${habit.habit_id}'
-      AND entry_date = '$date'
-''');
+      WHERE entries.habit_id = ?
+      AND entry_date = ?
+''',
+          [habit.habit_id, date],
+        );
         var entry_id = mapQuery.first['entry_id'].toString();
 
         switch (habit.habit_type) {
