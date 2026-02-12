@@ -153,12 +153,9 @@ class DatabaseService {
 
   Future<int?> getTableRowAmount(String table) async {
     final db = await _databaseService.database;
-    var rows = await db.rawQuery(
-      '''SELECT COUNT(*)
-    FROM ?
-''',
-      [table],
-    );
+    var rows = await db.rawQuery('''SELECT COUNT(*)
+    FROM $table
+''');
     int? count = Sqflite.firstIntValue(rows);
     return count;
   }
