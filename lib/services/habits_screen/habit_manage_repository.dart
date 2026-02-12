@@ -143,7 +143,7 @@ class HabitManageRepository {
       final db = await DatabaseService().database;
       await db.transaction((txn) async {
         if (habit.habit_type != habit_type) {
-          var profileMap = await db.rawQuery(
+          var profileMap = await txn.rawQuery(
             '''SELECT profiles.*
         FROM habits, profiles
         WHERE profiles.profile_id = habits.profile_id
