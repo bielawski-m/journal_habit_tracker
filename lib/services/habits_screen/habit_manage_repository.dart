@@ -140,11 +140,14 @@ class HabitManageRepository {
       final db = await DatabaseService().database;
 
       if (habit.habit_type != habit_type) {
-        var profileMap = await db.rawQuery('''SELECT profiles.*
+        var profileMap = await db.rawQuery(
+          '''SELECT profiles.*
         FROM habits, profiles
         WHERE profiles.profile_id = habits.profile_id
-        AND habits.habit_id = '${habit.habit_id}' 
-        ''');
+        AND habits.habit_id = ?
+        ''',
+          [habit.habit_id],
+        );
 
         var profile = Profile.fromMap(profileMap.first);
 
@@ -371,8 +374,9 @@ class HabitManageRepository {
       '''SELECT notification_days.notification_service_id
     FROM notification_days, notifications
     WHERE notification_days.notification_id = notifications.notification_id
-    AND notifications.habit_id = '${habit.habit_id}'
+    AND notifications.habit_id = ?
     ''',
+      [habit.habit_id],
     );
 
     for (int i = 0; i < mapQuery.length; i++) {
@@ -421,11 +425,14 @@ class HabitManageRepository {
     final db = await DatabaseService().database;
     List<String> days = [];
 
-    final mapQuery = await db.rawQuery('''SELECT notification_days.day_of_week
+    final mapQuery = await db.rawQuery(
+      '''SELECT notification_days.day_of_week
     FROM notifications, notification_days
     WHERE notifications.notification_id = notification_days.notification_id
-    AND notifications.habit_id = '${habit.habit_id}'
-    ''');
+    AND notifications.habit_id = ?
+    ''',
+      [habit.habit_id],
+    );
 
     for (int i = 0; i < mapQuery.length; i++) {
       days.add(mapQuery[i]['day_of_week'].toString());
