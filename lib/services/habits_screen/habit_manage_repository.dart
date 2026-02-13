@@ -333,11 +333,14 @@ class HabitManageRepository {
     }
 
     // getting whether the profile is private for creating notification types
-    var profilesMapQuery = await db.rawQuery('''SELECT profiles.is_private
+    var profilesMapQuery = await db.rawQuery(
+      '''SELECT profiles.is_private
     FROM profiles, habits
     WHERE profiles.profile_id = habits.profile_id
-    AND habits.habit_id = '${habit.habit_id}'
-    ''');
+    AND habits.habit_id = ?
+    ''',
+      [habit.habit_id],
+    );
 
     bool isPrivate =
         int.parse(profilesMapQuery.first['is_private'].toString()) == 1;
