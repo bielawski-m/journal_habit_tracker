@@ -6,6 +6,7 @@ import 'package:habit_journal_tracker/screens/habits_screen/habit_entry_edit.dar
 import 'package:habit_journal_tracker/screens/habits_screen/habit_manage.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/bottom_navigation_bar.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
+import 'package:habit_journal_tracker/services/common_services/format_date.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habits_repository.dart';
 
 class Habits extends StatefulWidget {
@@ -59,7 +60,7 @@ class _HabitsState extends State<Habits> {
     }
     setState(() {
       _selectedDate = _selectedDate.add(Duration(days: difference));
-      _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+      _habitsFuture = _loadHabits(FormatDate().formatDate(_selectedDate));
     });
   }
 
@@ -72,7 +73,7 @@ class _HabitsState extends State<Habits> {
         ),
       );
       if (created == true) {
-        _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+        _habitsFuture = _loadHabits(FormatDate().formatDate(_selectedDate));
         setState(() {});
       }
     }
@@ -83,11 +84,11 @@ class _HabitsState extends State<Habits> {
       final bool? entryUpdated = await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) =>
-              HabitEntryEdit(habit, _repository.formatDate(_selectedDate)),
+              HabitEntryEdit(habit, FormatDate().formatDate(_selectedDate)),
         ),
       );
       if (entryUpdated == true) {
-        _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+        _habitsFuture = _loadHabits(FormatDate().formatDate(_selectedDate));
         setState(() {});
       }
     }
@@ -100,7 +101,7 @@ class _HabitsState extends State<Habits> {
       ).push(MaterialPageRoute(builder: (_) => HabitManage(habit)));
       if (entryUpdated == true) {
         setState(() {
-          _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+          _habitsFuture = _loadHabits(FormatDate().formatDate(_selectedDate));
         });
       }
     }
@@ -110,14 +111,14 @@ class _HabitsState extends State<Habits> {
   void initState() {
     super.initState();
     profile = widget.profile;
-    _habitsFuture = _loadHabits(_repository.formatDate(_selectedDate));
+    _habitsFuture = _loadHabits(FormatDate().formatDate(_selectedDate));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_repository.formatDate(_selectedDate)),
+        title: Text(FormatDate().formatDate(_selectedDate)),
         centerTitle: true,
       ),
       body: FutureBuilder<List<MapEntry<Habit, bool>>>(

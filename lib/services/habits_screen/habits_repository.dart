@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:habit_journal_tracker/models/habit.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
+import 'package:habit_journal_tracker/services/common_services/format_date.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 
 class HabitsRepository {
@@ -45,12 +46,6 @@ class HabitsRepository {
     }
   }
 
-  String formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
-  }
-
   Future<int> getHabitGoal(Habit habit) async {
     final db = await DatabaseService().database;
 
@@ -81,7 +76,9 @@ class HabitsRepository {
 
     if (dayCount == 7) return 0;
 
-    final String dateString = formatDate(date.add(Duration(days: dayCount)));
+    final String dateString = FormatDate().formatDate(
+      date.add(Duration(days: dayCount)),
+    );
 
     final completedTodayMapQuery = await db.rawQuery(
       '''SELECT entries.*
