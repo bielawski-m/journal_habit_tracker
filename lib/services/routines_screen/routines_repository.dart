@@ -24,12 +24,15 @@ class RoutinesRepository {
       // get routine
       Routine routine = routineList[i];
       // get all habits in routine
-      var habitEntryMapQuery = await db.rawQuery('''SELECT entries.entry_id
+      var habitEntryMapQuery = await db.rawQuery(
+        '''SELECT entries.entry_id
       FROM entries, routine_tasks
       WHERE entries.habit_id = routine_tasks.habit_id
-      AND routine_tasks.routine_id = '${routine.routine_id}'
-      AND entries.entry_date = '$currentDateString'
-      ''');
+      AND routine_tasks.routine_id = ?
+      AND entries.entry_date = ?
+      ''',
+        [routine.routine_id, currentDateString],
+      );
 
       if (habitEntryMapQuery.isNotEmpty) {
         routineData.add(MapEntry(routine, true));
@@ -54,8 +57,9 @@ class RoutinesRepository {
         '''SELECT SUM(habits.habit_length) as totalSeconds
       FROM habits, routine_tasks
       WHERE habits.habit_id = routine_tasks.habit_id
-      AND routine_tasks.routine_id = '${routine.routine_id}'
+      AND routine_tasks.routine_id = ?
       ''',
+        [routine.routine_id],
       );
 
       final int total = int.parse(
