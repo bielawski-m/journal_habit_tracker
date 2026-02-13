@@ -1,6 +1,6 @@
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:habit_journal_tracker/services/profile_screen/pbkdf2_hash.dart';
+import 'package:habit_journal_tracker/services/profiles_screen/pbkdf2_hash.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 
 class PrivateProfileSelectDialogueRepository {

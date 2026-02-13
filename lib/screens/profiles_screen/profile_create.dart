@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
-import 'package:habit_journal_tracker/services/profile_screen/profile_create_repository.dart';
+import 'package:habit_journal_tracker/services/profiles_screen/profile_create_repository.dart';
 
 class ProfileCreate extends StatefulWidget {
   const ProfileCreate({super.key});
