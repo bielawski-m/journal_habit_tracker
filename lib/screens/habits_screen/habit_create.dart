@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_create_repository.dart';
-import 'package:sqflite/sqlite_api.dart';
 
 class HabitCreate extends StatefulWidget {
   const HabitCreate({required this.profile, super.key});
