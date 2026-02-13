@@ -24,7 +24,10 @@ class _ProfileCreateState extends State<ProfileCreate> {
       debugPrint(e.toString());
       debugPrint(st.toString());
       if (mounted) {
-        ShowErrorPopup.showError(context, 'Error inserting profile.');
+        ShowErrorPopup.showError(
+          context,
+          'Error inserting profile - invalid JSON.',
+        );
       }
     }
   }
