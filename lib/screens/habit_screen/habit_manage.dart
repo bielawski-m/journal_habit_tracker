@@ -5,9 +5,6 @@ import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.da
 import 'package:habit_journal_tracker/services/habits_screen/habit_manage_repository.dart';
 import 'package:habit_journal_tracker/services/habits_screen/habit_entry_edit_repository.dart';
 
-/// =====================
-/// HABIT MANAGE SCREEN (UI ONLY)
-/// =====================
 class HabitManage extends StatefulWidget {
   const HabitManage(this.habit, {super.key});
 
@@ -316,7 +313,6 @@ class _HabitManageState extends State<HabitManage> {
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
 
-          // default selection
           Slider(
             value: _habitLengthIndex.toDouble(),
             min: 0,

@@ -18,7 +18,6 @@ class ProfileEditRepository {
     String Iso8601Time = DateTime.now().toIso8601String();
 
     try {
-      // updating profile
       String uuidString = profile.profile_id;
 
       final db = await DatabaseService().database;
@@ -74,8 +73,6 @@ class ProfileEditRepository {
           whereArgs: [profile.profile_id],
         );
       }
-
-      // updating profile authentication
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -101,7 +98,6 @@ class ProfileEditRepository {
     }
 
     await db.transaction((txn) async {
-      //go thru all habits, if notifications, delete ^_^
       await txn.delete(
         'profiles',
         where: 'profile_id = ?',

@@ -49,7 +49,6 @@ class Analytics extends StatelessWidget {
                 icon: Icons.bar_chart,
                 onTap: () {
                   _onHabitAnalyticsOpened(context);
-                  // UI only
                 },
               ),
             ],

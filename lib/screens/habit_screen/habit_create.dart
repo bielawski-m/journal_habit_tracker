@@ -258,7 +258,6 @@ class _HabitCreateState extends State<HabitCreate> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
 
-            // default selection
             Slider(
               value: _habitLengthIndex.toDouble(),
               min: 0,

@@ -21,7 +21,6 @@ class _RoutineManageState extends State<RoutineManage> {
   late Routine routine = widget.routine;
   final RoutineManageRepository _repository = RoutineManageRepository();
 
-  // UI-only mock data
   List<Habit> _availableHabits = [];
   List<Habit> _routineHabits = [];
 
@@ -104,7 +103,6 @@ class _RoutineManageState extends State<RoutineManage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Routine name
                   const Text(
                     'Routine Name',
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -120,7 +118,6 @@ class _RoutineManageState extends State<RoutineManage> {
 
                   const SizedBox(height: 32),
 
-                  // Habits in routine
                   const Text(
                     'Habits in Routine',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -171,7 +168,6 @@ class _RoutineManageState extends State<RoutineManage> {
 
                   const SizedBox(height: 32),
 
-                  // Available habits
                   const Text(
                     'Available Habits',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -204,7 +200,6 @@ class _RoutineManageState extends State<RoutineManage> {
               ),
             ),
 
-            // Save button
             Padding(
               padding: const EdgeInsets.all(16),
               child: SizedBox(

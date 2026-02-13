@@ -22,14 +22,12 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   late bool hasEntryToday;
   String saveText = 'Save Entry';
 
-  /// UI-only state
   late bool _repeatYes = true;
   final TextEditingController _percentageController = TextEditingController();
   List<TextEditingController> _journalControllers = [];
 
   TimeOfDay? _selectedTime;
 
-  /// Mock UI inputs
   late int percentageOutOf;
   late List<String> journalQuestions = [];
 

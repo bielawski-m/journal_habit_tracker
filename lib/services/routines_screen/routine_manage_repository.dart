@@ -72,7 +72,6 @@ class RoutineManageRepository {
       [routine.routine_id],
     );
 
-    // get all habits in routine, set habit_details.in_routine to 0
     await db.transaction((txn) async {
       for (int i = 0; i < habitIdMapQuery.length; i++) {
         String habit_id = habitIdMapQuery[i]['habit_id'].toString();
@@ -103,8 +102,6 @@ class RoutineManageRepository {
 
     await db.transaction((txn) async {
       final Iso8601String = DateTime.now().toIso8601String();
-
-      // convert all prior routine_tasks to in_routine: 0
 
       for (int i = 0; i < availableHabits.length; i++) {
         await txn.update(

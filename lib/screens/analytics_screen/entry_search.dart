@@ -20,7 +20,6 @@ class EntrySearchState extends State<EntrySearch> {
   List<Habit> _allHabits = [];
   final Set<Habit> _selectedHabits = {};
 
-  // UI: Map habit -> condition data
   Map<Habit, Map<String, dynamic>> _habitConditions = {};
 
   void _onEntrySearch() async {
@@ -119,7 +118,6 @@ class EntrySearchState extends State<EntrySearch> {
             ),
             const SizedBox(height: 24),
 
-            // For each selected habit, show conditions
             ..._selectedHabits.map((habit) => _buildHabitConditions(habit)),
 
             const SizedBox(height: 32),
@@ -128,7 +126,6 @@ class EntrySearchState extends State<EntrySearch> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // UI-only: data is available in _habitConditions
                   _onEntrySearch();
                 },
                 child: const Text('Search'),
@@ -155,7 +152,6 @@ class EntrySearchState extends State<EntrySearch> {
             ),
             const SizedBox(height: 12),
 
-            // Entry type selection
             const Text(
               'Select Entries',
               style: TextStyle(fontWeight: FontWeight.w600),
@@ -181,7 +177,6 @@ class EntrySearchState extends State<EntrySearch> {
                 },
               ),
             ],
-            // If completed or not
             if (conditions['entryType'] == 'completed_or_not') ...[
               const SizedBox(height: 8),
               Row(
@@ -240,7 +235,6 @@ class EntrySearchState extends State<EntrySearch> {
                 },
               ),
             ],
-            // Percentage habit options
             if (habit.habit_type == 'percentage' &&
                 conditions['entryType'] == 'percentage_conditions') ...[
               const SizedBox(height: 12),
@@ -332,7 +326,6 @@ class EntrySearchState extends State<EntrySearch> {
                 ),
             ],
 
-            // Journal habit options
             if (habit.habit_type == 'journal' &&
                 conditions['entryType'] == 'journal_search') ...[
               Column(

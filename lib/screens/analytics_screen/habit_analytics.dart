@@ -15,16 +15,10 @@ class HabitAnalytics extends StatefulWidget {
 class _HabitAnalyticsState extends State<HabitAnalytics> {
   final HabitAnalyticsRepository _repository = HabitAnalyticsRepository();
   late Profile profile = widget.profile;
-  // UI-only habit list (you will load this later)
   List<Habit> _allHabits = [];
 
   Habit? _primaryHabit;
   Habit? _secondaryHabit;
-
-  /// -----------------------------
-  /// UI-ONLY ANALYTICS VARIABLES
-  /// (easy to setState later)
-  /// -----------------------------
 
   int _primaryTotalCompletions = 0;
   double _primaryAverageValue = 0;
@@ -34,7 +28,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
   double _secondaryAverageValue = 0;
   String _secondaryAverageTime = '--:--';
 
-  // Comparison text (shown only if two habits selected)
   String _comparisonSummaryText =
       'Habit A is completed more consistently than Habit B.';
 
@@ -91,7 +84,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            /// Primary habit selector
             const Text(
               'Select Habit',
               style: TextStyle(fontWeight: FontWeight.w600),
@@ -114,7 +106,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
 
             const SizedBox(height: 16),
 
-            /// Secondary habit selector (optional)
             if (_primaryHabit != null)
               const Text(
                 'Compare With (Optional)',
@@ -142,7 +133,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
 
             const SizedBox(height: 24),
 
-            /// Primary habit analytics
             if (_primaryHabit != null)
               _buildHabitAnalyticsCard(
                 habit: _primaryHabit!,
@@ -151,7 +141,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
                 averageTime: _primaryAverageTime,
               ),
 
-            /// Secondary habit analytics
             if (_secondaryHabit != null)
               _buildHabitAnalyticsCard(
                 habit: _secondaryHabit!,
@@ -160,7 +149,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
                 averageTime: _secondaryAverageTime,
               ),
 
-            /// Comparison section
             if (_primaryHabit != null && _secondaryHabit != null) ...[
               const SizedBox(height: 24),
               const Divider(),
@@ -181,9 +169,6 @@ class _HabitAnalyticsState extends State<HabitAnalytics> {
     );
   }
 
-  /// -----------------------------
-  /// HABIT ANALYTICS CARD (UI)
-  /// -----------------------------
   Widget _buildHabitAnalyticsCard({
     required Habit habit,
     required int totalCompletions,
