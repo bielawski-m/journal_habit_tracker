@@ -119,10 +119,9 @@ class EntrySearchRepository {
 
       // JOU - if the journal entry search provided doesn't start/end with quotation marks, or the quotation marks have nothing inbetween
       if (habit.habit_type == 'journal') {
-        if (conditions['journalWords'] != []) {
-          List<String> words = conditions['journalWords'];
-
-          for (String word in words) {
+        final List<String> journalWords = conditions['journalWords'];
+        if (journalWords.isNotEmpty) {
+          for (String word in journalWords) {
             if (word.startsWith("'") == false ||
                 word.endsWith("'") == false ||
                 word.length <= 2) {
@@ -308,8 +307,8 @@ class EntrySearchRepository {
     List<Map<String, Object?>> entriesMapQuery = [];
     final db = await DatabaseService().database;
 
-    // get list of words
     List<String> words = conditions!['journalWords'];
+
     String SQLQueryAddition = '';
     List<String> SQLTextAddition = [habit.habit_id];
     for (int i = 0; i < words.length; i++) {
@@ -318,13 +317,12 @@ class EntrySearchRepository {
       SQLTextAddition.add('%$validWord%');
     }
 
-    entriesMapQuery = await db.rawQuery('''SELECT entries.*
+    entriesMapQuery = await db.rawQuery('''SELECT DISTINCT entries.*
     FROM entries, journal_question_entries
     WHERE entries.habit_id = ?
     AND entries.entry_id = journal_question_entries.entry_id
     $SQLQueryAddition
 ''', SQLTextAddition);
-
     return entriesMapQuery;
   }
 }

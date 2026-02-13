@@ -186,18 +186,24 @@ class HabitEntryEditRepository {
       questionid_list.add(mapQuery[i]['question_id'] as String);
     }
 
-    for (int i = 0; i < journalControllers.length; i++) {
+    for (int i = 0; i < questionid_list.length; i++) {
       var uuid = Uuid();
       String uuidString = uuid.v4();
+
+      // this means journal controllers can be empty and you still get entries
+      String responseText = '';
+      if (i < journalControllers.length) {
+        responseText = journalControllers[i].text;
+      }
 
       var newJournalQuestionEntry = Journal_Question_Entry(
         journal_question_entry_id: uuidString,
         entry_id: entry_id,
         question_id: questionid_list[i],
-        response_text: journalControllers[i].text,
+        response_text: responseText,
       );
 
-      db.insert(
+      await db.insert(
         'journal_question_entries',
         newJournalQuestionEntry.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -364,10 +370,11 @@ class HabitEntryEditRepository {
     final mapQuery = await db.rawQuery(
       '''SELECT repeating_action_entries.habit_completed
     FROM entries, repeating_action_entries
-    WHERE entries.entry_date = '$date'
-    AND entries.habit_id = '${habit.habit_id}'
+    WHERE entries.entry_date = ?
+    AND entries.habit_id = ?
     AND entries.entry_id = repeating_action_entries.entry_id
     ''',
+      [date, habit.habit_id],
     );
 
     var mapQueryValue = mapQuery.first['habit_completed'];
@@ -385,10 +392,11 @@ class HabitEntryEditRepository {
     final mapQuery = await db.rawQuery(
       '''SELECT percentage_habit_entries.percentage_completed
       FROM entries, percentage_habit_entries
-      WHERE entries.entry_date = '$date'
-      AND entries.habit_id = '${habit.habit_id}'
+      WHERE entries.entry_date = ?
+      AND entries.habit_id = ?
       AND entries.entry_id =  percentage_habit_entries.entry_id
 ''',
+      [date, habit.habit_id],
     );
 
     var mapQueryValue = mapQuery.first['percentage_completed'];
@@ -406,10 +414,11 @@ class HabitEntryEditRepository {
     final mapQuery = await db.rawQuery(
       '''SELECT journal_question_entries.response_text
     FROM entries, journal_question_entries
-    WHERE entries.entry_date = '$date'
-    AND entries.habit_id = '${habit.habit_id}'
+    WHERE entries.entry_date = ?
+    AND entries.habit_id = ?
     AND entries.entry_id = journal_question_entries.entry_id
     ''',
+      [date, habit.habit_id],
     );
 
     var mapQueryValues = mapQuery.toList();
