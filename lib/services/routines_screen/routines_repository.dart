@@ -21,9 +21,7 @@ class RoutinesRepository {
     }
 
     for (int i = 0; i < routineList.length; i++) {
-      // get routine
       Routine routine = routineList[i];
-      // get all habits in routine
       var habitEntryMapQuery = await db.rawQuery(
         '''SELECT entries.entry_id
       FROM entries, routine_tasks

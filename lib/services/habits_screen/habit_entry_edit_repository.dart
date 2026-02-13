@@ -322,9 +322,6 @@ class HabitEntryEditRepository {
   ) async {
     final db = await DatabaseService().database;
 
-    //v3
-    //get every question_id and place them into List<String>
-    // iterate through the list of strings and replace response_text with journalControllres[i].text;
     List<String> question_ids = [];
     var mapQueryQuestionIds = await db.query(
       'journal_habit_questions',

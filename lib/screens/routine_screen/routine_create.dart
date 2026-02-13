@@ -19,7 +19,6 @@ class _RoutineCreateState extends State<RoutineCreate> {
 
   late Profile profile = widget.profile;
 
-  // UI-only mock data
   List<Habit> _availableHabits = [];
 
   final List<Habit> _routineHabits = [];
@@ -70,7 +69,6 @@ class _RoutineCreateState extends State<RoutineCreate> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Routine name
                   const Text(
                     'Routine Name',
                     style: TextStyle(fontWeight: FontWeight.w600),
@@ -86,7 +84,6 @@ class _RoutineCreateState extends State<RoutineCreate> {
 
                   const SizedBox(height: 32),
 
-                  // Selected habits section
                   const Text(
                     'Habits in Routine',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -137,7 +134,6 @@ class _RoutineCreateState extends State<RoutineCreate> {
 
                   const SizedBox(height: 32),
 
-                  // Available habits section
                   const Text(
                     'Available Habits',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
@@ -170,7 +166,6 @@ class _RoutineCreateState extends State<RoutineCreate> {
               ),
             ),
 
-            // Create routine button
             Padding(
               padding: const EdgeInsets.all(16),
               child: SizedBox(

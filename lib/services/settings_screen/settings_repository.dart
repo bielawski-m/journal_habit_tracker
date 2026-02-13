@@ -169,7 +169,6 @@ class SettingsRepository {
   ) async {
     final db = await DatabaseService().database;
 
-    // for every habit
     final automaticNotifHabitIdsMapQuery = await db.rawQuery(
       '''SELECT habits.habit_id
       FROM habits, habit_details

@@ -26,7 +26,6 @@ class _HabitsState extends State<Habits> {
     initialPage: _initialPage,
   );
 
-  /// UI-driven habits state
   late List<MapEntry<Habit, bool>> _habits;
 
   late Future<List<MapEntry<Habit, bool>>> _habitsFuture;
@@ -178,7 +177,6 @@ class _HabitsState extends State<Habits> {
                       trailing: IconButton(
                         icon: const Icon(Icons.tune),
                         onPressed: () {
-                          // pressing habit manage
                           _onHabitManaged(habit);
                         },
                       ),

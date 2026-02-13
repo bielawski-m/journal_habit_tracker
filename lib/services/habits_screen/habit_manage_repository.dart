@@ -323,7 +323,7 @@ class HabitManageRepository {
     int selected_time_in_min,
   ) async {
     final db = await DatabaseService().database;
-    // deleting old notif types
+
     switch (oldNotificationsType) {
       case 'off':
         break;

@@ -20,12 +20,3 @@ class MainApp extends StatelessWidget {
     );
   }
 }
-
-// time plan
-
-// automatic notification kde
-
-// wrap all simultaneous db calls in repositories in transactions for data safety 
-// -> change all queries to not be possible to sql inject
-
-// comments on all parts where i got help from other websites through references on nea.docx

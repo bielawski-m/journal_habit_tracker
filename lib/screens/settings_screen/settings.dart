@@ -59,7 +59,6 @@ class Settings extends StatelessWidget {
           children: [
             const SizedBox(height: 24),
 
-            // Account section
             _SettingsSection(
               title: 'Profiles',
               children: [
@@ -84,7 +83,6 @@ class Settings extends StatelessWidget {
 
             const SizedBox(height: 32),
 
-            // Notifications section
             _SettingsSection(
               title: 'Notifications',
               children: [

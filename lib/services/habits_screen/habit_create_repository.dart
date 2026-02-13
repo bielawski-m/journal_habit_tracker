@@ -32,7 +32,7 @@ class HabitCreateRepository {
 
     try {
       final db = await DatabaseService().database;
-      // create habit
+
       var newHabit = Habit(
         habit_id: uuidString,
         profile_id: profile.profile_id,
@@ -47,13 +47,13 @@ class HabitCreateRepository {
         newHabit.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-      // create habit_details
       var newHabitDetails = Habit_Detail(
         habit_id: uuidString,
         in_routine: 0,
         completions_goal: completions_goal,
         notifications_type: notifications_type,
       );
+
       await db.insert(
         'habit_details',
         newHabitDetails.toMap(),
@@ -180,11 +180,11 @@ class HabitCreateRepository {
   ) async {
     final db = await DatabaseService().database;
     final now = tz.TZDateTime.now(tz.local);
-    // for every weekday selected:
+
     for (int i = 0; i < selected_days.length; i++) {
       String dayString = selected_days[i];
       String uuid = uuidStrings[i];
-      // get the id from manual_notification_day
+
       final List<Map<String, dynamic>> idMapList = await db.rawQuery(
         '''SELECT notification_service_id
       FROM notification_days
@@ -192,6 +192,7 @@ class HabitCreateRepository {
       ''',
         [uuid],
       );
+
       final resultMap = idMapList.first;
       final notification_service_id = resultMap['notification_service_id'];
       final int nextWeekday;
@@ -230,14 +231,14 @@ class HabitCreateRepository {
       int year = date.year;
       int month = date.month;
       int day = date.day;
-      // if private, title should not reflect habit
+
       if (profile_is_private == false) {
         title = '\'$name\' habit starts now!';
       } else {
         title = 'A private habit starts now!';
       }
       body = 'Click to mark this habit completed!';
-      // if not private, title should be habit name
+
       await NotificationService().scheduleNotificationDay(
         id: notification_service_id,
         title: title,
