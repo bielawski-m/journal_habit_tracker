@@ -202,7 +202,7 @@ class SettingsRepository {
   ) async {
     final db = await DatabaseService().database;
 
-    // fetching only the last 60 days - allows user to change over time
+    // fetching only the last 60 days - allows change for user
     const days = 60;
     String sqlQuery = '';
     for (int i = 0; i < (days - 1); i++) {
