@@ -4,7 +4,7 @@ import 'package:habit_journal_tracker/models/profile_authentication.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
-import 'package:habit_journal_tracker/services/profile_screen/pbkdf2_hash.dart';
+import 'package:habit_journal_tracker/services/profiles_screen/pbkdf2_hash.dart';
 import 'dart:convert';
 
 class ProfileCreateRepository {

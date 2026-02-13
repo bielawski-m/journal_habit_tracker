@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:habit_journal_tracker/screens/profile_screen/profiles.dart';
+import 'package:habit_journal_tracker/screens/profiles_screen/profiles.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
 
 void main() {
