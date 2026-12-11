@@ -33,6 +33,16 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local state, secrets and databases
+/state/
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Gradle build output
+/android/build/
+
 # Symbolication related
 app.*.symbols
 
