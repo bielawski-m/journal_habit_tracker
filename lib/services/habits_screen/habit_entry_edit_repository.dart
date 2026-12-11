@@ -16,7 +16,7 @@ class HabitEntryEditRepository {
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
-    return mapQuery.first['percentage_out_of'] as int;
+    return (mapQuery.firstOrNull?['percentage_out_of'] as int?) ?? 0;
   }
 
   Future<List<String>> getJournalQuestions(Habit habit) async {
@@ -42,6 +42,10 @@ class HabitEntryEditRepository {
       where: 'habit_id = ? AND entry_date = ?',
       whereArgs: [habit.habit_id, date],
     );
+
+    if (mapQuery.isEmpty) {
+      return TimeOfDay.now();
+    }
 
     var timeString = mapQuery.first['entry_time_completed']
         .toString(); // e.g. 18:30
@@ -243,6 +247,9 @@ class HabitEntryEditRepository {
 ''',
         [habit.habit_id, date],
       );
+      if (mapQuery.isEmpty) {
+        return;
+      }
       var entry_id = mapQuery.first['entry_id'].toString();
 
       switch (habit.habit_type) {
@@ -374,7 +381,7 @@ class HabitEntryEditRepository {
       [date, habit.habit_id],
     );
 
-    var mapQueryValue = mapQuery.first['habit_completed'];
+    var mapQueryValue = mapQuery.firstOrNull?['habit_completed'];
 
     if (mapQueryValue == 1) {
       return true;
@@ -396,9 +403,9 @@ class HabitEntryEditRepository {
       [date, habit.habit_id],
     );
 
-    var mapQueryValue = mapQuery.first['percentage_completed'];
+    var mapQueryValue = mapQuery.firstOrNull?['percentage_completed'];
 
-    return mapQueryValue.toString();
+    return mapQueryValue?.toString() ?? '0';
   }
 
   Future<List<TextEditingController>> getJournalResponses(

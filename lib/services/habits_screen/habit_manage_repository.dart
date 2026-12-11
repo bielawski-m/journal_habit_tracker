@@ -47,9 +47,11 @@ class HabitManageRepository {
       whereArgs: [habit.habit_id],
     );
 
-    habitCompletionsGoal = int.parse(
-      mapQuery.first['completions_goal'].toString(),
-    );
+    habitCompletionsGoal =
+        int.tryParse(
+          mapQuery.firstOrNull?['completions_goal']?.toString() ?? '',
+        ) ??
+        0;
     return habitCompletionsGoal;
   }
 
@@ -63,7 +65,8 @@ class HabitManageRepository {
       whereArgs: [habit.habit_id],
     );
 
-    notificationType = (mapQuery.first['notifications_type'].toString());
+    notificationType =
+        mapQuery.firstOrNull?['notifications_type']?.toString() ?? 'off';
     return notificationType;
   }
 
@@ -222,11 +225,13 @@ class HabitManageRepository {
 
       // if the notifications_type has changed
       var oldNotificationsType =
-          notificationsTypeMapQuery.first['notifications_type'];
+          (notificationsTypeMapQuery.firstOrNull?['notifications_type']
+                  as String?) ??
+              '';
       await _updateNotificationsType(
         habit,
         name,
-        oldNotificationsType as String,
+        oldNotificationsType,
         notifications_type,
         selected_days,
         selected_time_in_min,
@@ -292,7 +297,7 @@ class HabitManageRepository {
         where: 'habit_id = ?',
         whereArgs: [habit.habit_id],
       );
-      if (percentageHabitDetailsMapQuery.first['percentage_out_of'] !=
+      if (percentageHabitDetailsMapQuery.firstOrNull?['percentage_out_of'] !=
           percentage_out_of) {
         return true;
       }
@@ -421,9 +426,9 @@ class HabitManageRepository {
       whereArgs: [habit.habit_id],
     );
 
-    final int time_of_day_in_min = int.parse(
-      mapQuery.first['time_of_day'].toString(),
-    );
+    final int time_of_day_in_min =
+        int.tryParse(mapQuery.firstOrNull?['time_of_day']?.toString() ?? '') ??
+        540;
 
     final int hour = time_of_day_in_min ~/ 60;
     final int minute = time_of_day_in_min % 60;

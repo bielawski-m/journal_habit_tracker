@@ -224,9 +224,12 @@ class EntrySearchRepository {
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
-    int percentage_out_of = int.parse(
-      percentageMapQuery.first['percentage_out_of'].toString(),
-    );
+    int percentage_out_of =
+        int.tryParse(
+          percentageMapQuery.firstOrNull?['percentage_out_of']?.toString() ??
+              '',
+        ) ??
+        0;
 
     // x < entry < y
     if (conditions!['percentageLess'] != null &&

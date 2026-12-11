@@ -54,9 +54,12 @@ class HabitsRepository {
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
     );
-    int completionsGoal = int.parse(
-      completionsGoalMapQuery.first['completions_goal'].toString(),
-    );
+    int completionsGoal =
+        int.tryParse(
+          completionsGoalMapQuery.firstOrNull?['completions_goal']?.toString() ??
+              '',
+        ) ??
+        0;
     return completionsGoal;
   }
 

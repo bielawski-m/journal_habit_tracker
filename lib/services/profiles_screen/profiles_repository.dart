@@ -37,9 +37,12 @@ class ProfileSelectRepository {
       [profile_id],
     );
 
-    final result = queryResult.first;
+    final result = queryResult.firstOrNull;
+    if (result == null) {
+      return false;
+    }
     final faceid_enabled = result['faceid_enabled'];
-    if (faceid_enabled as int == 1) {
+    if (faceid_enabled == 1) {
       return true;
     } else {
       return false;

@@ -314,9 +314,12 @@ class SettingsRepository {
       [habit_id],
     );
 
-    int completionsGoal = int.parse(
-      completionsGoalMapQuery.first['completions_goal'].toString(),
-    );
+    int completionsGoal =
+        int.tryParse(
+          completionsGoalMapQuery.firstOrNull?['completions_goal']?.toString() ??
+              '',
+        ) ??
+        0;
     if (completionsGoal == 0) {
       if (context.mounted) {
         ShowErrorPopup.showError(

@@ -28,7 +28,8 @@ class RoutineCreateRepository {
       );
 
       // if the habit is not in a routine, add it to the list
-      if (Habit_Detail.fromMap(habitDetailsMapQuery.first).in_routine == 0) {
+      if (habitDetailsMapQuery.isEmpty ||
+          Habit_Detail.fromMap(habitDetailsMapQuery.first).in_routine == 0) {
         habitList.add(habit);
       }
     }

@@ -28,7 +28,10 @@ class PrivateProfileSelectDialogueRepository {
       [profile_id],
     );
 
-    final result = queryResult.first;
+    final result = queryResult.firstOrNull;
+    if (result == null) {
+      return false;
+    }
     final String passwordHash = result['password_hash'];
     final String salt = result['password_salt'];
     final pbkdf2 = PBKDF2_Hash();

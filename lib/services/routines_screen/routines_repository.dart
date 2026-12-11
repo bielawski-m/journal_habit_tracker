@@ -60,9 +60,11 @@ class RoutinesRepository {
         [routine.routine_id],
       );
 
-      final int total = int.parse(
-        habitsMapQuery.first['totalSeconds'].toString(),
-      );
+      final int total =
+          int.tryParse(
+            habitsMapQuery.first['totalSeconds']?.toString() ?? '',
+          ) ??
+          0;
       final int minutes = total ~/ 60;
       final int seconds = total % 60;
 

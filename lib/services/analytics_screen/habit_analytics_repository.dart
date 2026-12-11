@@ -87,15 +87,21 @@ class HabitAnalyticsRepository {
         whereArgs: [habit.habit_id],
       );
 
-      final int percentageSum = int.parse(
-        percentageSumMapQuery.first['percentageSum'].toString(),
-      );
-      final int percentageOutOf = int.parse(
-        percentageOutOfMapQuery.first['percentage_out_of'].toString(),
-      );
+      final int percentageSum =
+          int.tryParse(
+            percentageSumMapQuery.first['percentageSum']?.toString() ?? '',
+          ) ??
+          0;
+      final int percentageOutOf =
+          int.tryParse(
+            percentageOutOfMapQuery.firstOrNull?['percentage_out_of']
+                    ?.toString() ??
+                '',
+          ) ??
+          0;
 
       final int totalCompletions = await getTotalCompletions(habit);
-      if (totalCompletions == 0) return 0;
+      if (totalCompletions == 0 || percentageOutOf == 0) return 0;
 
       averageValue =
           ((percentageSum / percentageOutOf) / totalCompletions) * 100;
