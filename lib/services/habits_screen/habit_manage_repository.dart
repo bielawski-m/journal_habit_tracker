@@ -233,7 +233,7 @@ class HabitManageRepository {
       );
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: ${st as String}");
+      debugPrint("error: $st");
       rethrow;
     }
   }

@@ -116,7 +116,7 @@ class HabitEntryEditRepository {
       }
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: ${st as String}");
+      debugPrint("error: $st");
       rethrow;
     }
   }
@@ -275,7 +275,7 @@ class HabitEntryEditRepository {
       }
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: ${st as String}");
+      debugPrint("error: $st");
       rethrow;
     }
   }

@@ -260,7 +260,7 @@ class HabitCreateRepository {
       );
     } catch (e, st) {
       debugPrint("error: $e");
-      debugPrint("error: $st}");
+      debugPrint("error: $st");
       rethrow;
     }
   }
