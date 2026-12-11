@@ -76,16 +76,29 @@ class _ProfileEditState extends State<ProfileEdit> {
     }
 
     void _OnProfileDelete() async {
-      final _repository = ProfileEditRepository();
+      final repository = ProfileEditRepository();
       var deleted = await showDialog(
         context: context,
         builder: (_) => const AreYouSure(
           'This will permanently delete the profile and all data associated with it.',
         ),
       );
-      if (deleted == true) {
-        _repository.deleteProfile(profile);
-        if (context.mounted) Navigator.pop(context, true);
+      if (deleted != true || !context.mounted) {
+        return;
+      }
+      try {
+        await repository.deleteProfile(profile);
+      } catch (_) {
+        if (context.mounted) {
+          ShowErrorPopup.showError(
+            context,
+            'Could not delete profile. Please try again.',
+          );
+        }
+        return;
+      }
+      if (context.mounted) {
+        Navigator.pop(context, true);
       }
     }
 

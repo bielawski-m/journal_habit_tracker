@@ -80,8 +80,10 @@ class ProfileEditRepository {
     }
   }
 
-  void deleteProfile(Profile profile) async {
+  Future<void> deleteProfile(Profile profile) async {
     final db = await DatabaseService().database;
+    final notificationService = NotificationService();
+    await notificationService.initNotification();
 
     final notificationIdsMapQuery = await db.rawQuery(
       '''SELECT notification_days.notification_service_id as notif_id
@@ -92,9 +94,13 @@ class ProfileEditRepository {
       ''',
       [profile.profile_id],
     );
-    for (var notifIdMapQuery in notificationIdsMapQuery) {
-      int notification_id = int.parse(notifIdMapQuery['notif_id'].toString());
-      NotificationService().deleteNotificationId(id: notification_id);
+    for (final notifIdMapQuery in notificationIdsMapQuery) {
+      final notificationId =
+          int.tryParse(notifIdMapQuery['notif_id']?.toString() ?? '');
+      if (notificationId == null) {
+        continue;
+      }
+      await notificationService.deleteNotificationId(id: notificationId);
     }
 
     await db.transaction((txn) async {
@@ -103,9 +109,6 @@ class ProfileEditRepository {
         where: 'profile_id = ?',
         whereArgs: [profile.profile_id],
       );
-      if (profile.is_private == 0) {
-        return;
-      }
       await txn.delete(
         'profile_authentications',
         where: 'profile_id = ?',
