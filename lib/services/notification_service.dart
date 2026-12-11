@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:habit_journal_tracker/services/database_service.dart';
 
 // https://www.youtube.com/watch?v=uKz8tWbMuUw
 // https://www.youtube.com/watch?v=i98p9dJ4lhI
@@ -94,6 +95,9 @@ class NotificationService {
     required int month,
     required int day,
   }) async {
+    if (!_isInitialised) {
+      await initNotification();
+    }
     var scheduledDate = tz.TZDateTime(tz.local, year, month, day, hour, minute);
     await notificationsPlugin.zonedSchedule(
       id,
@@ -104,6 +108,78 @@ class NotificationService {
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
+  }
+
+  Future<void> cancelOrphanedNotifications() async {
+    if (!_isInitialised) {
+      await initNotification();
+    }
+    final db = await DatabaseService().database;
+    final rows = await db.query(
+      'notification_days',
+      columns: ['notification_service_id'],
+    );
+    final validIds = rows
+        .map((row) => row['notification_service_id'] as int)
+        .toSet();
+    final pending = await notificationsPlugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (!validIds.contains(request.id)) {
+        await notificationsPlugin.cancel(request.id);
+      }
+    }
+  }
+
+  Future<void> scheduleProfileNotifications(Set<String> profileIds) async {
+    if (!_isInitialised) {
+      await initNotification();
+    }
+    final db = await DatabaseService().database;
+    final placeholders = profileIds.map((_) => '?').join(',');
+    final rows = await db.rawQuery('''
+      SELECT notification_days.notification_service_id, notification_days.day_of_week,
+      notifications.time_of_day, habits.name, profiles.is_private
+      FROM notification_days, notifications, habits, profiles
+      WHERE notification_days.notification_id = notifications.notification_id
+      AND notifications.habit_id = habits.habit_id
+      AND habits.profile_id = profiles.profile_id
+      AND profiles.profile_id IN ($placeholders)''', profileIds.toList());
+
+    final now = DateTime.now();
+    for (final row in rows) {
+      final dayString = row['day_of_week']?.toString() ?? '';
+      final weekday = switch (dayString) {
+        'Mon' => DateTime.monday,
+        'Tue' => DateTime.tuesday,
+        'Wed' => DateTime.wednesday,
+        'Thu' => DateTime.thursday,
+        'Fri' => DateTime.friday,
+        'Sat' => DateTime.saturday,
+        'Sun' => DateTime.sunday,
+        _ => 0,
+      };
+      if (weekday == 0) {
+        continue;
+      }
+      final timeInMinutes = (row['time_of_day'] as num?)?.toInt() ?? 0;
+      final daysUntil = (weekday - now.weekday + 7) % 7;
+      final date = now.add(Duration(days: daysUntil));
+      final isPrivate = row['is_private'] == 1;
+      final name = row['name']?.toString() ?? '';
+      final title = isPrivate
+          ? 'A private habit starts now!'
+          : '\'$name\' habit starts now!';
+      await scheduleNotificationDay(
+        id: row['notification_service_id'] as int,
+        title: title,
+        body: 'Click to mark this habit completed!',
+        hour: timeInMinutes ~/ 60,
+        minute: timeInMinutes % 60,
+        year: date.year,
+        month: date.month,
+        day: date.day,
+      );
+    }
   }
 
   Future<void> deleteNotificationId({required int id}) async {

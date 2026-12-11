@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:habit_journal_tracker/models/profile.dart';
 import 'package:habit_journal_tracker/models/profile_authentication.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
+import 'package:habit_journal_tracker/services/notification_service.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 import 'package:habit_journal_tracker/services/profiles_screen/pbkdf2_hash.dart';
@@ -247,9 +248,16 @@ class ProfileCreateRepository {
         }
         await batch.commit(noResult: true);
       });
+      try {
+        await NotificationService().scheduleProfileNotifications(profile_ids);
+      } catch (e) {
+        debugPrint('error: $e');
+      }
     } on ProfileImportException {
       rethrow;
     } on DatabaseException {
       throw const ProfileImportException('import failed');
     }
-  }}
+  }
+
+}
