@@ -7,6 +7,9 @@ import 'package:uuid/uuid.dart';
 import 'package:habit_journal_tracker/services/profiles_screen/pbkdf2_hash.dart';
 import 'dart:convert';
 
+const profileExportFormat = 'habit_journal_tracker_export';
+const profileExportVersion = 1;
+
 class ProfileImportException implements Exception {
   const ProfileImportException(this.message);
 
@@ -106,6 +109,15 @@ class ProfileCreateRepository {
       throw const ProfileImportException('invalid profile json');
     }
     final decoded = decoded_raw;
+
+    final format = decoded['format'];
+    if (format != null && format != profileExportFormat) {
+      throw const ProfileImportException('unknown export format');
+    }
+    final version = decoded['version'];
+    if (version != null && version != profileExportVersion) {
+      throw const ProfileImportException('unsupported export version');
+    }
 
     const table_order = <String>[
       'profiles',

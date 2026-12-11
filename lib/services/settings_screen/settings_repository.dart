@@ -9,6 +9,7 @@ import 'package:habit_journal_tracker/screens/common_widgets/show_error_popup.da
 import 'package:habit_journal_tracker/services/common_services/format_date.dart';
 import 'package:habit_journal_tracker/services/database_service.dart';
 import 'package:habit_journal_tracker/services/notification_service.dart';
+import 'package:habit_journal_tracker/services/profiles_screen/profile_create_repository.dart';
 import 'dart:convert';
 import 'package:habit_journal_tracker/services/settings_screen/kernel_density_estimation.dart';
 import 'package:sqflite/sqlite_api.dart';
@@ -144,6 +145,9 @@ class SettingsRepository {
     }
 
     final combinedJson = {
+      'format': profileExportFormat,
+      'version': profileExportVersion,
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
       'profiles': [profile.toMap()],
       'habits': habitsMap,
       'entries': entriesMap,
