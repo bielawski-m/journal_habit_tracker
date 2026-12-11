@@ -78,9 +78,14 @@ class HabitManageRepository {
       ''',
       [habit.habit_id],
     );
-    for (var notifIdMapQuery in notificationIdsMapQuery) {
-      int notification_id = int.parse(notifIdMapQuery['notif_id'].toString());
-      NotificationService().deleteNotificationId(id: notification_id);
+    final notificationService = NotificationService();
+    for (final notifIdMapQuery in notificationIdsMapQuery) {
+      final notificationId =
+          int.tryParse(notifIdMapQuery['notif_id']?.toString() ?? '');
+      if (notificationId == null) {
+        continue;
+      }
+      await notificationService.deleteNotificationId(id: notificationId);
     }
 
     await db.transaction((txn) async {
@@ -379,10 +384,14 @@ class HabitManageRepository {
       [habit.habit_id],
     );
 
-    for (int i = 0; i < mapQuery.length; i++) {
-      int id = int.parse(mapQuery[i]['notification_service_id'].toString());
-
-      await NotificationService().deleteNotificationId(id: id);
+    final notificationService = NotificationService();
+    for (final row in mapQuery) {
+      final notificationId =
+          int.tryParse(row['notification_service_id']?.toString() ?? '');
+      if (notificationId == null) {
+        continue;
+      }
+      await notificationService.deleteNotificationId(id: notificationId);
     }
 
     await db.delete(

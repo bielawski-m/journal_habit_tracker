@@ -107,6 +107,9 @@ class NotificationService {
   }
 
   Future<void> deleteNotificationId({required int id}) async {
+    if (!_isInitialised) {
+      await initNotification();
+    }
     await notificationsPlugin.cancel(id);
   }
 }
