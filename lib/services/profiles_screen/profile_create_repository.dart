@@ -7,6 +7,15 @@ import 'package:uuid/uuid.dart';
 import 'package:habit_journal_tracker/services/profiles_screen/pbkdf2_hash.dart';
 import 'dart:convert';
 
+class ProfileImportException implements Exception {
+  const ProfileImportException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class ProfileCreateRepository {
   Future<void> createProfile(
     String name,
@@ -87,127 +96,143 @@ class ProfileCreateRepository {
   }
 
   Future<void> importProfile(String text) async {
+    final dynamic decoded_raw;
+    try {
+      decoded_raw = jsonDecode(text);
+    } catch (_) {
+      throw const ProfileImportException('invalid json');
+    }
+    if (decoded_raw is not Map<String, dynamic>) {
+      throw const ProfileImportException('invalid profile json');
+    }
+    final decoded = decoded_raw;
+
+    const table_order = <String>[
+      'profiles',
+      'profile_authentications',
+      'habits',
+      'habit_details',
+      'journal_habit_questions',
+      'entries',
+      'journal_question_entries',
+      'percentage_habit_details',
+      'percentage_habit_entries',
+      'repeating_action_entries',
+      'notifications',
+      'notification_days',
+      'routines',
+      'routine_tasks',
+    ];
+
+    List<Map<String, dynamic>> rowsFor(String table) {
+      final value = decoded[table];
+      if (value == null) {
+        return const [];
+      }
+      if (value is not List) {
+        throw ProfileImportException('invalid $table');
+      }
+      return value.map((row) {
+        if (row is not Map) {
+          throw ProfileImportException('invalid row in $table');
+        }
+        return row.map<String, dynamic>(
+          (key, value) => MapEntry(key.toString(), value),
+        );
+      }).toList();
+    }
+
+    String requireId(Map<String, dynamic> row, String table, String column) {
+      final value = row[column];
+      if (value is! String || value.isEmpty) {
+        throw ProfileImportException('missing $column in $table');
+      }
+      return value;
+    }
+
+    final rows_by_table = <String, List<Map<String, dynamic>>>{
+      for (final table in table_order) table: rowsFor(table),
+    };
+
+    final profiles = rows_by_table['profiles']!;
+    if (profiles.isEmpty) {
+      throw const ProfileImportException('no profile in JSON');
+    }
+
+    final profile_ids = profiles
+        .map((row) => requireId(row, 'profiles', 'profile_id'))
+        .toSet();
+    final habit_ids = rows_by_table['habits']!
+        .map((row) => requireId(row, 'habits', 'habit_id'))
+        .toSet();
+    final entry_ids = rows_by_table['entries']!
+        .map((row) => requireId(row, 'entries', 'entry_id'))
+        .toSet();
+    final question_ids = rows_by_table['journal_habit_questions']!
+        .map(
+          (row) =>
+              requireId(row, 'journal_habit_questions', 'question_id'),
+        )
+        .toSet();
+    final notification_ids = rows_by_table['notifications']!
+        .map((row) => requireId(row, 'notifications', 'notification_id'))
+        .toSet();
+    final routine_ids = rows_by_table['routines']!
+        .map((row) => requireId(row, 'routines', 'routine_id'))
+        .toSet();
+
+    final references = <(String, String, Set<String>)>[
+      ('habits', 'profile_id', profile_ids),
+      ('profile_authentications', 'profile_id', profile_ids),
+      ('routines', 'profile_id', profile_ids),
+      ('habit_details', 'habit_id', habit_ids),
+      ('journal_habit_questions', 'habit_id', habit_ids),
+      ('entries', 'habit_id', habit_ids),
+      ('journal_question_entries', 'entry_id', entry_ids),
+      ('journal_question_entries', 'question_id', question_ids),
+      ('percentage_habit_details', 'habit_id', habit_ids),
+      ('percentage_habit_entries', 'entry_id', entry_ids),
+      ('repeating_action_entries', 'entry_id', entry_ids),
+      ('notifications', 'habit_id', habit_ids),
+      ('notification_days', 'notification_id', notification_ids),
+      ('routine_tasks', 'routine_id', routine_ids),
+      ('routine_tasks', 'habit_id', habit_ids),
+    ];
+    for (final (table, column, valid_ids) in references) {
+      for (final row in rows_by_table[table]!) {
+        final value = requireId(row, table, column);
+        if (!valid_ids.contains(value)) {
+          throw ProfileImportException('unknown $column in $table');
+        }
+      }
+    }
+
     final db = await DatabaseService().database;
-    var decodedJson = jsonDecode(text);
+    try {
+      await db.transaction((txn) async {
+        for (final profile_id in profile_ids) {
+          final existing = await txn.query(
+            'profiles',
+            columns: ['profile_id'],
+            where: 'profile_id = ?',
+            whereArgs: [profile_id],
+          );
+          if (existing.isNotEmpty) {
+            throw const ProfileImportException('profile already exists');
+          }
+        }
 
-    await db.transaction((txn) async {
-      for (var profilesMap in decodedJson['profiles']) {
-        await txn.insert(
-          'profiles',
-          profilesMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var habitMap in decodedJson['habits']) {
-        await txn.insert(
-          'habits',
-          habitMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var entryMap in decodedJson['entries']) {
-        await txn.insert(
-          'entries',
-          entryMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var habitDetailsMap in decodedJson['habit_details']) {
-        await txn.insert(
-          'habit_details',
-          habitDetailsMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var journalHabitQuestionsMap
-          in decodedJson['journal_habit_questions']) {
-        await txn.insert(
-          'journal_habit_questions',
-          journalHabitQuestionsMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var journalQuestionEntriesMap
-          in decodedJson['journal_question_entries']) {
-        await txn.insert(
-          'journal_question_entries',
-          journalQuestionEntriesMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var percentageHabitDetailsMap
-          in decodedJson['percentage_habit_details']) {
-        await txn.insert(
-          'percentage_habit_details',
-          percentageHabitDetailsMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var percentageHabitEntriesMap
-          in decodedJson['percentage_habit_entries']) {
-        await txn.insert(
-          'percentage_habit_entries',
-          percentageHabitEntriesMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var notificationsMap in decodedJson['notifications']) {
-        await txn.insert(
-          'notifications',
-          notificationsMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var notificationDaysMap in decodedJson['notification_days']) {
-        await txn.insert(
-          'notification_days',
-          notificationDaysMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var profileAuthenticationsMap
-          in decodedJson['profile_authentications']) {
-        await txn.insert(
-          'profile_authentications',
-          profileAuthenticationsMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var repeatingActionEntriesMap
-          in decodedJson['repeating_action_entries']) {
-        await txn.insert(
-          'repeating_action_entries',
-          repeatingActionEntriesMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var routinesMap in decodedJson['routines']) {
-        await txn.insert(
-          'routines',
-          routinesMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-
-      for (var routineTasksMap in decodedJson['routine_tasks']) {
-        await txn.insert(
-          'routine_tasks',
-          routineTasksMap,
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-      }
-    });
-  }
-}
+        final batch = txn.batch();
+        for (final table in table_order) {
+          for (final row in rows_by_table[table]!) {
+            batch.insert(table, row);
+          }
+        }
+        await batch.commit(noResult: true);
+      });
+    } on ProfileImportException {
+      rethrow;
+    } on DatabaseException {
+      throw const ProfileImportException('import failed');
+    }
+  }}

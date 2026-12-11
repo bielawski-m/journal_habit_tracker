@@ -17,18 +17,15 @@ class _ProfileCreateState extends State<ProfileCreate> {
   bool _isPrivate = false;
   bool _useFaceId = false;
 
-  void _onProfileImported() async {
+  Future<String?> _importProfile() async {
     try {
       await _repository.importProfile(_importJsonController.text);
-    } catch (e, st) {
+      return null;
+    } on ProfileImportException catch (e) {
+      return e.message;
+    } catch (e) {
       debugPrint(e.toString());
-      debugPrint(st.toString());
-      if (mounted) {
-        ShowErrorPopup.showError(
-          context,
-          'Error inserting profile - invalid JSON.',
-        );
-      }
+      return 'could not import profile';
     }
   }
 
@@ -195,38 +192,77 @@ class _ProfileCreateState extends State<ProfileCreate> {
   }
 
   void _showImportProfilePopup() {
+    var importing = false;
+    String? errorMessage;
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Input JSON'),
-          content: TextField(
-            controller: _importJsonController,
-            maxLines: 8,
-            decoration: const InputDecoration(
-              hintText: 'Paste profile JSON here',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                _onProfileImported();
-
-                Navigator.of(context).pop();
-                Navigator.of(context).pop(true);
-              },
-              child: const Text('Import'),
-            ),
-          ],
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            return AlertDialog(
+              title: const Text('Input JSON'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: _importJsonController,
+                    maxLines: 8,
+                    decoration: const InputDecoration(
+                      hintText: 'Paste profile JSON here',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  if (errorMessage != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      errorMessage!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: importing
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: importing
+                      ? null
+                      : () async {
+                          setDialogState(() {
+                            importing = true;
+                            errorMessage = null;
+                          });
+                          final error = await _importProfile();
+                          if (!mounted) {
+                            return;
+                          }
+                          if (error != null) {
+                            if (dialogContext.mounted) {
+                              setDialogState(() {
+                                importing = false;
+                                errorMessage = error;
+                              });
+                            }
+                            return;
+                          }
+                          if (!dialogContext.mounted) {
+                            return;
+                          }
+                          final navigator = Navigator.of(dialogContext);
+                          navigator.pop();
+                          navigator.pop(true);
+                        },
+                  child: Text(importing ? 'Importing...' : 'Import'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
-  }
-}
+  }}
