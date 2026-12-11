@@ -6,7 +6,7 @@ import 'package:habit_journal_tracker/services/profiles_screen/pbkdf2_hash.dart'
 import 'package:habit_journal_tracker/services/profiles_screen/profile_create_repository.dart';
 
 class ProfileEditRepository {
-  void updateProfile(
+  Future<void> updateProfile(
     Profile profile,
     String name,
     bool isPrivate,
@@ -58,10 +58,11 @@ class ProfileEditRepository {
 
       // if the profile updates from non private to private -> create profile_authentications
       if (profile.is_private == 0 && is_private == 1) {
-        ProfileCreateRepository().createProfileAuthentication(
+        await ProfileCreateRepository().createProfileAuthentication(
           uuidString,
           password,
           useFaceId,
+          db,
         );
       }
 

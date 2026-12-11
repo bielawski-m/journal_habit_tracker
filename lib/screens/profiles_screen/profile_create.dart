@@ -29,7 +29,7 @@ class _ProfileCreateState extends State<ProfileCreate> {
     }
   }
 
-  void _OnProfileCreate() {
+  void _OnProfileCreate() async {
     String name = _nameController.text;
     bool isPrivate = _isPrivate;
     String? password = _passwordController.text;
@@ -47,8 +47,17 @@ class _ProfileCreateState extends State<ProfileCreate> {
       password = null;
       useFaceId = null;
     }
-    _repository.createProfile(name, isPrivate, password, useFaceId);
-    Navigator.pop(context, true);
+    try {
+      await _repository.createProfile(name, isPrivate, password, useFaceId);
+    } catch (_) {
+      if (mounted) {
+        ShowErrorPopup.showError(context, 'could not create profile');
+      }
+      return;
+    }
+    if (mounted) {
+      Navigator.pop(context, true);
+    }
   }
 
   @override

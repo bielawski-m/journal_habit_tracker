@@ -51,7 +51,7 @@ class _ProfileEditState extends State<ProfileEdit> {
 
   @override
   Widget build(BuildContext context) {
-    void _OnProfileEdit() {
+    void _OnProfileEdit() async {
       String name = _nameController.text;
       bool isPrivate = _isPrivate;
       String? password = _passwordController.text;
@@ -70,9 +70,24 @@ class _ProfileEditState extends State<ProfileEdit> {
         useFaceId = null;
       }
 
-      final _repository = ProfileEditRepository();
-      _repository.updateProfile(profile, name, isPrivate, password, useFaceId);
-      Navigator.pop(context, true);
+      final repository = ProfileEditRepository();
+      try {
+        await repository.updateProfile(
+          profile,
+          name,
+          isPrivate,
+          password,
+          useFaceId,
+        );
+      } catch (_) {
+        if (context.mounted) {
+          ShowErrorPopup.showError(context, 'could not update profile');
+        }
+        return;
+      }
+      if (context.mounted) {
+        Navigator.pop(context, true);
+      }
     }
 
     void _OnProfileDelete() async {

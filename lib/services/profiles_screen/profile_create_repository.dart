@@ -77,7 +77,7 @@ class ProfileCreateRepository {
     String uuidString,
     String? password,
     bool? useFaceId,
-    Transaction txn,
+    DatabaseExecutor executor,
   ) async {
     int faceid_enabled;
     faceid_enabled = useFaceId! ? 1 : 0;
@@ -92,7 +92,7 @@ class ProfileCreateRepository {
       faceid_enabled: faceid_enabled,
     );
 
-    await txn.insert(
+    await executor.insert(
       'profile_authentications',
       newProfileAuthentication.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -106,7 +106,7 @@ class ProfileCreateRepository {
     } catch (_) {
       throw const ProfileImportException('invalid json');
     }
-    if (decoded_raw is not Map<String, dynamic>) {
+    if (decoded_raw is! Map<String, dynamic>) {
       throw const ProfileImportException('invalid profile json');
     }
     final decoded = decoded_raw;
@@ -142,11 +142,11 @@ class ProfileCreateRepository {
       if (value == null) {
         return const [];
       }
-      if (value is not List) {
+      if (value is! List) {
         throw ProfileImportException('invalid $table');
       }
       return value.map((row) {
-        if (row is not Map) {
+        if (row is! Map) {
           throw ProfileImportException('invalid row in $table');
         }
         return row.map<String, dynamic>(
