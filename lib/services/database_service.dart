@@ -24,8 +24,9 @@ class DatabaseService {
     return await openDatabase(
       path,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
       onConfigure: _onConfigure,
-      version: 1,
+      version: 2,
     );
   }
 
@@ -134,6 +135,44 @@ class DatabaseService {
       FOREIGN KEY(routine_id) REFERENCES routines(routine_id) ON DELETE CASCADE,
       FOREIGN KEY(habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE
       )''');
+    await db.execute('''CREATE TABLE notification_id_counter(
+      id INTEGER PRIMARY KEY CHECK(id = 1),
+      last_allocated_id INTEGER NOT NULL
+      )''');
+    await db.insert('notification_id_counter', {
+      'id': 1,
+      'last_allocated_id': 0,
+    });
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''CREATE TABLE notification_id_counter(
+        id INTEGER PRIMARY KEY CHECK(id = 1),
+        last_allocated_id INTEGER NOT NULL
+        )''');
+      final rows = await db.rawQuery(
+        'SELECT COALESCE(MAX(notification_service_id), 0) AS max_id FROM notification_days',
+      );
+      final max_id = Sqflite.firstIntValue(rows) ?? 0;
+      await db.insert('notification_id_counter', {
+        'id': 1,
+        'last_allocated_id': max_id,
+      });
+    }
+  }
+
+  Future<int> allocateNotificationId([DatabaseExecutor? executor]) async {
+    final db = executor ?? await _databaseService.database;
+    await db.execute(
+      'UPDATE notification_id_counter SET last_allocated_id = last_allocated_id + 1 WHERE id = 1',
+    );
+    final rows = await db.query(
+      'notification_id_counter',
+      columns: ['last_allocated_id'],
+      where: 'id = 1',
+    );
+    return rows.first['last_allocated_id'] as int;
   }
 
   Future<List<Map<String, dynamic>>> getTableRowsMap(String table) async {

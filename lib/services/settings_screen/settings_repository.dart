@@ -432,21 +432,13 @@ class SettingsRepository {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final maximumNotificationDayIdQuery = await db.rawQuery(
-      '''SELECT MAX(notification_service_id) as maxNotifServiceId
-    FROM notification_days''',
-    );
-    int notification_service_id = 0;
-    if (maximumNotificationDayIdQuery.first['maxNotifServiceId'] != null) {
-      notification_service_id = int.parse(
-        maximumNotificationDayIdQuery.first['maxNotifServiceId'].toString(),
-      );
-    }
+    final notification_service_id =
+        await DatabaseService().allocateNotificationId();
 
     var newNotificationDay = Notification_Day(
       notification_day_id: notifDayUuidString,
       notification_id: notifUuidString,
-      notification_service_id: notification_service_id + 1,
+      notification_service_id: notification_service_id,
       day_of_week: stringDay,
     );
     await db.insert(
@@ -487,7 +479,7 @@ class SettingsRepository {
     }
     body = 'Click to mark this habit completed!';
     await NotificationService().scheduleNotificationDay(
-      id: notification_service_id + 1,
+      id: notification_service_id,
       title: title,
       body: body,
       hour: hour,

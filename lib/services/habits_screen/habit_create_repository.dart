@@ -131,19 +131,10 @@ class HabitCreateRepository {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final maximumNotificationDayIdQuery = await db.rawQuery(
-      '''SELECT MAX(notification_service_id) as maxNotifServiceId
-    FROM notification_days''',
-    );
-    int notification_service_id = 0;
-    if (maximumNotificationDayIdQuery.first['maxNotifServiceId'] != null) {
-      notification_service_id = int.parse(
-        maximumNotificationDayIdQuery.first['maxNotifServiceId'].toString(),
-      );
-    }
     List<String> uuidStrings = [];
     for (int i = 0; i < selected_days.length; i++) {
-      notification_service_id++;
+      final notification_service_id =
+          await DatabaseService().allocateNotificationId();
       String day = selected_days[i];
       String uuidString2 = uuid.v4();
       uuidStrings.add(uuidString2);

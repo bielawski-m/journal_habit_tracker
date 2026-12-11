@@ -222,6 +222,11 @@ class ProfileCreateRepository {
           }
         }
 
+        for (final row in rows_by_table['notification_days']!) {
+          row['notification_service_id'] =
+              await DatabaseService().allocateNotificationId(txn);
+        }
+
         final batch = txn.batch();
         for (final table in table_order) {
           for (final row in rows_by_table[table]!) {
