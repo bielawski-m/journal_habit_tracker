@@ -20,7 +20,6 @@ class SettingsRepository {
     await Clipboard.setData(ClipboardData(text: jsonString));
   }
 
-  // https://docs.flutter.dev/data-and-backend/serialization/json -> helped understand how to use JSON with flutter/dart
   Future<String> _convertToJsonString(Profile profile) async {
     final db = await DatabaseService().database;
 
@@ -170,7 +169,6 @@ class SettingsRepository {
   ) async {
     final db = await DatabaseService().database;
 
-    // for every habit
     final automaticNotifHabitIdsMapQuery = await db.rawQuery(
       '''SELECT habits.habit_id
       FROM habits, habit_details
@@ -203,7 +201,7 @@ class SettingsRepository {
   ) async {
     final db = await DatabaseService().database;
 
-    // fetching only the last 60 days - allows user to change over time
+    // fetching only the last 60 days - allows change for user
     const days = 60;
     String sqlQuery = '';
     for (int i = 0; i < (days - 1); i++) {
@@ -232,7 +230,7 @@ class SettingsRepository {
       if (context.mounted) {
         ShowErrorPopup.showError(
           context,
-          'Not enough days completed to sync automatic notifications. (7 days in last 2 months required)',
+          'Not enough days completed to sync automatic notifications.',
         );
       }
       return;
@@ -247,7 +245,7 @@ class SettingsRepository {
       int minutes = int.parse(timeCompleted.substring(3, 5));
       int timeInMinutes = (hours * 60) + minutes;
 
-      // adjusting so that different days of the week are accounted for in KDE
+      // adjusting so that different days of the week are accounted for
       int day = int.parse(dateString.substring(0, 2));
       int month = int.parse(dateString.substring(3, 5));
       int year = int.parse(dateString.substring(6, 10));
@@ -270,7 +268,7 @@ class SettingsRepository {
     int maxValueSpot = 0;
     for (int i = 0; i < KDEgraph.length; i++) {
       if (KDEgraph[i] >= maxValue) {
-        // >= to favour later times, lightly lesser likelihood of being notified at 12am due to bandwidth smoothing out late data
+        // >= to favour later times, lesser likelihood of being notified  at 12am due to bandwidth smoothing out late data
         maxValue = KDEgraph[i];
         maxValueSpot = i;
       }
@@ -324,29 +322,25 @@ class SettingsRepository {
       }
       return;
     }
-    await db.transaction((txn) async {
-      await _removePriorAutomaticNotifications(habit_id, txn);
-      for (int i = 0; i < completionsGoal; i++) {
-        if (context.mounted) {
-          await _addAutomaticNotification(
-            habit_id,
-            roundedMaxValueWeekdays[i].$1,
-            context,
-            txn,
-          );
-        }
-      }
+    await _removePriorAutomaticNotifications(habit_id);
+    for (int i = 0; i < completionsGoal; i++) {
       if (context.mounted) {
-        ShowErrorPopup.showError(context, 'Automatic notifications synced.');
+        await _addAutomaticNotification(
+          habit_id,
+          roundedMaxValueWeekdays[i].$1,
+          context,
+        );
       }
-    });
+    }
+    if (context.mounted) {
+      ShowErrorPopup.showError(context, 'Automatic notifications synced.');
+    }
   }
 
-  Future<void> _removePriorAutomaticNotifications(
-    String habit_id,
-    Transaction txn,
-  ) async {
-    var notificationServiceIdMapQuery = await txn.rawQuery(
+  Future<void> _removePriorAutomaticNotifications(String habit_id) async {
+    final db = await DatabaseService().database;
+
+    var notificationServiceIdMapQuery = await db.rawQuery(
       '''SELECT notification_days.notification_service_id
     FROM notification_days, notifications
     WHERE notification_days.notification_id = notifications.notification_id
@@ -361,7 +355,7 @@ class SettingsRepository {
 
       await NotificationService().deleteNotificationId(id: id);
     }
-    await txn.delete(
+    await db.delete(
       'notifications',
       where: 'habit_id = ?',
       whereArgs: [habit_id],
@@ -372,15 +366,15 @@ class SettingsRepository {
     String habit_id,
     int timeInWeekMinutes,
     BuildContext context,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
     final notifUuidString = Uuid().v4();
     final notifDayUuidString = Uuid().v4();
     int timeInMinutes = timeInWeekMinutes % 1440;
     int day = timeInWeekMinutes ~/ 1440;
     String stringDay = '';
 
-    final habitLengthMapQuery = await txn.rawQuery(
+    final habitLengthMapQuery = await db.rawQuery(
       '''SELECT habits.habit_length
     FROM habits
     WHERE habits.habit_id = ?''',
@@ -396,7 +390,6 @@ class SettingsRepository {
 
     int hour = timeInMinutesAdjusted ~/ 60;
     int minute = timeInMinutesAdjusted % 60;
-
     switch (day) {
       case 0:
         stringDay = 'Mon';
@@ -433,13 +426,13 @@ class SettingsRepository {
       notification_type: 'automatic',
       time_of_day: timeInMinutes,
     );
-    await txn.insert(
+    await db.insert(
       'notifications',
       newNotification.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final maximumNotificationDayIdQuery = await txn.rawQuery(
+    final maximumNotificationDayIdQuery = await db.rawQuery(
       '''SELECT MAX(notification_service_id) as maxNotifServiceId
     FROM notification_days''',
     );
@@ -456,13 +449,13 @@ class SettingsRepository {
       notification_service_id: notification_service_id + 1,
       day_of_week: stringDay,
     );
-    await txn.insert(
+    await db.insert(
       'notification_days',
       newNotificationDay.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
 
-    final notifServiceDataMapQuery = await txn.rawQuery(
+    final notifServiceDataMapQuery = await db.rawQuery(
       '''SELECT profiles.is_private, habits.name
     FROM profiles, habits
     WHERE profiles.profile_id = habits.profile_id
@@ -493,7 +486,6 @@ class SettingsRepository {
       title = 'A private habit starts now!';
     }
     body = 'Click to mark this habit completed!';
-
     await NotificationService().scheduleNotificationDay(
       id: notification_service_id + 1,
       title: title,

@@ -22,14 +22,12 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
   late bool hasEntryToday;
   String saveText = 'Save Entry';
 
-  /// UI-only state
   late bool _repeatYes = true;
   final TextEditingController _percentageController = TextEditingController();
   List<TextEditingController> _journalControllers = [];
 
   TimeOfDay? _selectedTime;
 
-  /// Mock UI inputs
   late int percentageOutOf;
   late List<String> journalQuestions = [];
 
@@ -55,6 +53,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
     if (hasEntryToday) {
       _hasEntryToday = true;
       saveText = 'Edit Entry';
+      _hasEntryToday = true;
 
       switch (habit.habit_type) {
         case 'repeating action':
@@ -70,10 +69,17 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
           break;
 
         case 'journal':
-          _journalControllers = await _repository.getJournalResponses(
-            habit,
-            date,
-          );
+          final responses = await _repository.getJournalResponses(habit, date);
+
+          _journalControllers = [];
+
+          for (int i = 0; i < journalQuestions.length; i++) {
+            if (i < responses.length) {
+              _journalControllers.add(responses[i]);
+            } else {
+              _journalControllers.add(TextEditingController());
+            }
+          }
           break;
       }
 

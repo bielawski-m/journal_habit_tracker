@@ -62,63 +62,58 @@ class HabitEntryEditRepository {
   ) async {
     try {
       final db = await DatabaseService().database;
-      await db.transaction((txn) async {
-        var uuid = Uuid();
-        String uuidString = uuid.v4();
-        String Iso8601Time = DateTime.now().toIso8601String();
-        String time_completed =
-            '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+      var uuid = Uuid();
+      String uuidString = uuid.v4();
+      String Iso8601Time = DateTime.now().toIso8601String();
+      String time_completed =
+          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
-        var newEntry = Entry(
-          entry_id: uuidString,
-          habit_id: habit.habit_id,
-          entry_date: date,
-          entry_time_completed: time_completed,
-          created_timestamp: Iso8601Time,
-          modified_timestamp: Iso8601Time,
-        );
+      var newEntry = Entry(
+        entry_id: uuidString,
+        habit_id: habit.habit_id,
+        entry_date: date,
+        entry_time_completed: time_completed,
+        created_timestamp: Iso8601Time,
+        modified_timestamp: Iso8601Time,
+      );
 
-        await txn.insert(
-          'entries',
-          newEntry.toMap(),
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+      await db.insert(
+        'entries',
+        newEntry.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
 
-        switch (habit.habit_type) {
-          case 'repeating action':
-            await _createRepeatingActionHabitEntry(
-              uuidString,
-              habit,
-              date,
-              time,
-              repeatYes,
-              txn,
-            );
-            break;
+      switch (habit.habit_type) {
+        case 'repeating action':
+          await _createRepeatingActionHabitEntry(
+            uuidString,
+            habit,
+            date,
+            time,
+            repeatYes,
+          );
+          break;
 
-          case 'percentage':
-            await _createPercentageHabitEntry(
-              uuidString,
-              habit,
-              date,
-              time,
-              percentageController.text,
-              txn,
-            );
-            break;
+        case 'percentage':
+          await _createPercentageHabitEntry(
+            uuidString,
+            habit,
+            date,
+            time,
+            percentageController.text,
+          );
+          break;
 
-          case 'journal':
-            await _createJournalHabitEntry(
-              uuidString,
-              habit,
-              date,
-              time,
-              journalControllers,
-              txn,
-            );
-            break;
-        }
-      });
+        case 'journal':
+          await _createJournalHabitEntry(
+            uuidString,
+            habit,
+            date,
+            time,
+            journalControllers,
+          );
+          break;
+      }
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -132,8 +127,8 @@ class HabitEntryEditRepository {
     String date,
     TimeOfDay time,
     bool repeatYes,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
     int is_completed;
     is_completed = repeatYes ? 1 : 0;
     var newRepeatingActionHabitEntry = Repeating_Action_Entry(
@@ -141,7 +136,7 @@ class HabitEntryEditRepository {
       habit_completed: is_completed,
     );
 
-    await txn.insert(
+    await db.insert(
       'repeating_action_entries',
       newRepeatingActionHabitEntry.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -154,8 +149,8 @@ class HabitEntryEditRepository {
     String date,
     TimeOfDay time,
     String percentageText,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
     int percentage_completed;
     percentage_completed = int.parse(percentageText);
 
@@ -164,7 +159,7 @@ class HabitEntryEditRepository {
       percentage_completed: percentage_completed,
     );
 
-    await txn.insert(
+    await db.insert(
       'percentage_habit_entries',
       newPercentageHabitEntry.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -177,10 +172,11 @@ class HabitEntryEditRepository {
     String date,
     TimeOfDay time,
     List<TextEditingController> journalControllers,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
+
     List<String> questionid_list = [];
-    final mapQuery = await txn.query(
+    final mapQuery = await db.query(
       'journal_habit_questions',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -190,18 +186,24 @@ class HabitEntryEditRepository {
       questionid_list.add(mapQuery[i]['question_id'] as String);
     }
 
-    for (int i = 0; i < journalControllers.length; i++) {
+    for (int i = 0; i < questionid_list.length; i++) {
       var uuid = Uuid();
       String uuidString = uuid.v4();
+
+      // this means journal controllers can be empty and you still get entries
+      String responseText = '';
+      if (i < journalControllers.length) {
+        responseText = journalControllers[i].text;
+      }
 
       var newJournalQuestionEntry = Journal_Question_Entry(
         journal_question_entry_id: uuidString,
         entry_id: entry_id,
         question_id: questionid_list[i],
-        response_text: journalControllers[i].text,
+        response_text: responseText,
       );
 
-      txn.insert(
+      await db.insert(
         'journal_question_entries',
         newJournalQuestionEntry.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -219,63 +221,58 @@ class HabitEntryEditRepository {
   ) async {
     try {
       final db = await DatabaseService().database;
-      await db.transaction((txn) async {
-        String time_completed =
-            '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-        String Iso8601Time = DateTime.now().toIso8601String();
+      String time_completed =
+          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+      String Iso8601Time = DateTime.now().toIso8601String();
 
-        await txn.update(
-          'entries',
-          {
-            'entry_time_completed': time_completed,
-            'modified_timestamp': Iso8601Time,
-          },
-          where: 'habit_id = ? AND entry_date = ?',
-          whereArgs: [habit.habit_id, date],
-        );
+      await db.update(
+        'entries',
+        {
+          'entry_time_completed': time_completed,
+          'modified_timestamp': Iso8601Time,
+        },
+        where: 'habit_id = ? AND entry_date = ?',
+        whereArgs: [habit.habit_id, date],
+      );
 
-        var mapQuery = await txn.rawQuery(
-          '''SELECT entries.entry_id
+      var mapQuery = await db.rawQuery(
+        '''SELECT entries.entry_id
       FROM entries
       WHERE entries.habit_id = ?
       AND entry_date = ?
 ''',
-          [habit.habit_id, date],
-        );
-        var entry_id = mapQuery.first['entry_id'].toString();
+        [habit.habit_id, date],
+      );
+      var entry_id = mapQuery.first['entry_id'].toString();
 
-        switch (habit.habit_type) {
-          case 'repeating action':
-            await _editRepeatingActionHabitEntry(
-              entry_id,
-              habit,
-              date,
-              repeatYes,
-              txn,
-            );
-            break;
+      switch (habit.habit_type) {
+        case 'repeating action':
+          await _editRepeatingActionHabitEntry(
+            entry_id,
+            habit,
+            date,
+            repeatYes,
+          );
+          break;
 
-          case 'percentage':
-            await _editPercentageHabitEntry(
-              entry_id,
-              habit,
-              date,
-              percentageController.text,
-              txn,
-            );
-            break;
+        case 'percentage':
+          await _editPercentageHabitEntry(
+            entry_id,
+            habit,
+            date,
+            percentageController.text,
+          );
+          break;
 
-          case 'journal':
-            await _editJournalHabitEntry(
-              entry_id,
-              habit,
-              date,
-              journalControllers,
-              txn,
-            );
-            break;
-        }
-      });
+        case 'journal':
+          await _editJournalHabitEntry(
+            entry_id,
+            habit,
+            date,
+            journalControllers,
+          );
+          break;
+      }
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -288,11 +285,11 @@ class HabitEntryEditRepository {
     Habit habit,
     String date,
     bool repeatYes,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
     int habit_completed = repeatYes ? 1 : 0;
 
-    await txn.update(
+    await db.update(
       'repeating_action_entries',
       {'habit_completed': habit_completed},
       where: 'entry_id = ?',
@@ -305,11 +302,11 @@ class HabitEntryEditRepository {
     Habit habit,
     String date,
     String percentageString,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
     final percentage = int.parse(percentageString);
 
-    await txn.update(
+    await db.update(
       'percentage_habit_entries',
       {'percentage_completed': percentage},
       where: 'entry_id = ?',
@@ -322,10 +319,11 @@ class HabitEntryEditRepository {
     Habit habit,
     String date,
     List<TextEditingController> journalControllers,
-    Transaction txn,
   ) async {
+    final db = await DatabaseService().database;
+
     List<String> question_ids = [];
-    var mapQueryQuestionIds = await txn.query(
+    var mapQueryQuestionIds = await db.query(
       'journal_habit_questions',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -337,7 +335,7 @@ class HabitEntryEditRepository {
 
     for (int i = 0; i < journalControllers.length; i++) {
       String response_text = journalControllers[i].text;
-      await txn.update(
+      await db.update(
         'journal_question_entries',
         {'response_text': response_text},
         where: 'entry_id = ? AND question_id = ?',

@@ -17,11 +17,10 @@ class HabitsRepository {
         where: 'profile_id = ?',
         whereArgs: [profile.profile_id],
       );
-      // list of habits in the profile
+
       var habitList = habitData.map(Habit.fromMap).toList();
 
       for (var habit in habitList) {
-        // gives you back a variable you can query to see whether the habit is in the entries table
         final result = await db.query(
           'entries',
           where: 'habit_id = ? AND entry_date = ?',

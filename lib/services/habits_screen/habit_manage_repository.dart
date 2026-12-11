@@ -105,13 +105,10 @@ class HabitManageRepository {
 
     final routine_id = Routine_Task.fromMap(habitMapQuery.first).routine_id;
 
-    final routineTaskMapQuery = await txn.rawQuery(
-      '''SELECT COUNT(*) as count
+    final routineTaskMapQuery = await txn.rawQuery('''SELECT COUNT(*) as count
     FROM routine_tasks
-    WHERE routine_id = ?
-    ''',
-      [routine_id],
-    );
+    WHERE routine_id = '$routine_id'
+    ''');
 
     final int count = int.parse(routineTaskMapQuery.first['count'].toString());
     if (count != 1) {
@@ -141,96 +138,94 @@ class HabitManageRepository {
 
     try {
       final db = await DatabaseService().database;
-      await db.transaction((txn) async {
-        if (habit.habit_type != habit_type) {
-          var profileMap = await txn.rawQuery(
-            '''SELECT profiles.*
+
+      if (habit.habit_type != habit_type) {
+        var profileMap = await db.rawQuery(
+          '''SELECT profiles.*
         FROM habits, profiles
         WHERE profiles.profile_id = habits.profile_id
         AND habits.habit_id = ?
         ''',
-            [habit.habit_id],
-          );
-
-          var profile = Profile.fromMap(profileMap.first);
-
-          await txn.delete(
-            'habits',
-            where: 'habit_id = ?',
-            whereArgs: [habit.habit_id],
-          );
-
-          await HabitCreateRepository().createHabit(
-            profile,
-            name,
-            habit_type,
-            habit_length,
-            completions_goal,
-            notifications_type,
-            percentage_out_of,
-            questions,
-            selected_time_in_min,
-            selected_days,
-          );
-
-          return;
-        }
-
-        // getting notifications_type to later detect if change was made to it
-        var notificationsTypeMapQuery = await txn.query(
-          'habit_details',
-          where: 'habit_id = ?',
-          whereArgs: [habit.habit_id],
-          columns: ['notifications_type'],
+          [habit.habit_id],
         );
 
-        await txn.update(
+        var profile = Profile.fromMap(profileMap.first);
+
+        await db.delete(
           'habits',
-          {
-            'name': name,
-            'habit_type': habit_type,
-            'habit_length': habit_length,
-            'modified_timestamp': Iso8601Time,
-          },
-          where: 'habit_id = ?',
-          whereArgs: [habit.habit_id],
-        );
-        await txn.update(
-          'habit_details',
-          {
-            'completions_goal': completions_goal,
-            'notifications_type': notifications_type,
-          },
           where: 'habit_id = ?',
           whereArgs: [habit.habit_id],
         );
 
-        switch (habit.habit_type) {
-          case 'repeating_action':
-            break;
-
-          case 'percentage':
-            await _updatePercentageHabit(habit, percentage_out_of, txn);
-            break;
-
-          case 'journal':
-            await _updateJournalHabit(habit, questions, txn);
-            break;
-        }
-
-        // if the notifications_type has changed
-        var oldNotificationsType =
-            notificationsTypeMapQuery.first['notifications_type'];
-        await _updateNotificationsType(
-          habit,
+        await HabitCreateRepository().createHabit(
+          profile,
           name,
-          oldNotificationsType as String,
+          habit_type,
+          habit_length,
+          completions_goal,
           notifications_type,
-          selected_days,
+          percentage_out_of,
+          questions,
           selected_time_in_min,
-          txn,
+          selected_days,
         );
-      });
+
+        return;
+      }
+
+      // getting notifications_type to later detect if change was made to it
+      var notificationsTypeMapQuery = await db.query(
+        'habit_details',
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+        columns: ['notifications_type'],
+      );
+
+      await db.update(
+        'habits',
+        {
+          'name': name,
+          'habit_type': habit_type,
+          'habit_length': habit_length,
+          'modified_timestamp': Iso8601Time,
+        },
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+      );
+      await db.update(
+        'habit_details',
+        {
+          'completions_goal': completions_goal,
+          'notifications_type': notifications_type,
+        },
+        where: 'habit_id = ?',
+        whereArgs: [habit.habit_id],
+      );
+
+      switch (habit.habit_type) {
+        case 'repeating_action':
+          break;
+
+        case 'percentage':
+          await _updatePercentageHabit(habit, percentage_out_of);
+          break;
+
+        case 'journal':
+          await _updateJournalHabit(habit, questions);
+          break;
+      }
+
+      // if the notifications_type has changed
+      var oldNotificationsType =
+          notificationsTypeMapQuery.first['notifications_type'];
+      await _updateNotificationsType(
+        habit,
+        name,
+        oldNotificationsType as String,
+        notifications_type,
+        selected_days,
+        selected_time_in_min,
+      );
     } catch (e, st) {
       debugPrint("error: $e");
       debugPrint("error: ${st as String}");
@@ -241,9 +236,10 @@ class HabitManageRepository {
   Future<void> _updatePercentageHabit(
     Habit habit,
     int percentage_out_of,
-    Transaction txn,
   ) async {
-    await txn.delete(
+    final db = await DatabaseService().database;
+
+    await db.delete(
       'percentage_habit_details',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -252,16 +248,13 @@ class HabitManageRepository {
     await HabitCreateRepository().createPercentageDetails(
       habit.habit_id,
       percentage_out_of,
-      txn,
     );
   }
 
-  Future<void> _updateJournalHabit(
-    Habit habit,
-    List<String> questions,
-    Transaction txn,
-  ) async {
-    await txn.delete(
+  Future<void> _updateJournalHabit(Habit habit, List<String> questions) async {
+    final db = await DatabaseService().database;
+
+    await db.delete(
       'journal_habit_questions',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],
@@ -271,7 +264,6 @@ class HabitManageRepository {
       habit.habit_id,
       questions,
       questions.length - 1,
-      txn,
     );
   }
 
@@ -329,22 +321,22 @@ class HabitManageRepository {
     String notifications_type,
     List<String> selected_days,
     int selected_time_in_min,
-    Transaction txn,
   ) async {
-    // deleting old notif types
+    final db = await DatabaseService().database;
+
     switch (oldNotificationsType) {
       case 'off':
         break;
       case 'manual':
-        await _deleteNotifications(habit, txn);
+        await _deleteNotifications(habit);
         break;
       case 'automatic':
-        await _deleteNotifications(habit, txn);
+        await _deleteNotifications(habit);
         break;
     }
 
     // getting whether the profile is private for creating notification types
-    var profilesMapQuery = await txn.rawQuery(
+    var profilesMapQuery = await db.rawQuery(
       '''SELECT profiles.is_private
     FROM profiles, habits
     WHERE profiles.profile_id = habits.profile_id
@@ -367,7 +359,6 @@ class HabitManageRepository {
           habit.habit_id,
           selected_time_in_min,
           selected_days,
-          txn,
         );
         break;
       case 'automatic':
@@ -376,8 +367,10 @@ class HabitManageRepository {
     }
   }
 
-  Future<void> _deleteNotifications(Habit habit, Transaction txn) async {
-    var mapQuery = await txn.rawQuery(
+  Future<void> _deleteNotifications(Habit habit) async {
+    final db = await DatabaseService().database;
+
+    var mapQuery = await db.rawQuery(
       '''SELECT notification_days.notification_service_id
     FROM notification_days, notifications
     WHERE notification_days.notification_id = notifications.notification_id
@@ -392,7 +385,7 @@ class HabitManageRepository {
       await NotificationService().deleteNotificationId(id: id);
     }
 
-    await txn.delete(
+    await db.delete(
       'notifications',
       where: 'habit_id = ?',
       whereArgs: [habit.habit_id],

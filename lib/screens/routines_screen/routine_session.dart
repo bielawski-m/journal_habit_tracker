@@ -18,54 +18,32 @@ class _RoutineSessionState extends State<RoutineSession>
     with TickerProviderStateMixin {
   late AnimationController _timerController;
   late Animation<double> _progressAnimation;
-  int _remainingSeconds = 0;
 
   final RoutineSessionRepository _repository = RoutineSessionRepository();
+
   Queue<MapEntry<Habit, int>> _habitQueue = Queue();
-  late Routine routine = widget.routine;
+  int _remainingSeconds = 0;
 
   MapEntry<Habit, int>? get _currentHabit =>
       _habitQueue.isNotEmpty ? _habitQueue.first : null;
 
-  void _onHabitCompleted() async {
-    String date = _repository.getDate();
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => HabitEntryEdit(_habitQueue.first.key, date),
-      ),
+  @override
+  void initState() {
+    super.initState();
+
+    _timerController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
     );
 
-    _timerController.stop();
-    _habitQueue.removeFirst();
-
-    setState(() {});
-  }
-
-  void initialiseVariables() async {
-    Queue<MapEntry<Habit, int>> habitQueue = await _repository.getHabitQueue(
-      routine,
-    );
-    setState(() {
-      _habitQueue = habitQueue;
-    });
-  }
-
-  void startCountdown({
-    required int durationSeconds,
-    VoidCallback? onFinished,
-  }) {
-    _timerController.stop();
-    _timerController.reset();
-
-    setState(() {
-      _remainingSeconds = durationSeconds;
-    });
-
-    _timerController.duration = Duration(seconds: durationSeconds);
+    _progressAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(_timerController);
 
     _timerController.addListener(() {
-      final secondsLeft = (durationSeconds * (1 - _timerController.value))
-          .ceil();
+      final duration = _timerController.duration?.inSeconds ?? 0;
+      final secondsLeft = (duration * (1 - _timerController.value)).ceil();
 
       if (secondsLeft != _remainingSeconds) {
         setState(() {
@@ -74,31 +52,71 @@ class _RoutineSessionState extends State<RoutineSession>
       }
     });
 
-    _timerController.forward().whenComplete(() {
-      onFinished?.call(); // 👈 hook for your next screen / dequeue logic
+    _timerController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _onHabitCompleted();
+      }
     });
-  }
 
-  @override
-  void initState() {
-    super.initState();
     initialiseVariables();
-
-    _timerController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1), // placeholder, overridden later
-    );
-
-    _progressAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.0,
-    ).animate(_timerController);
   }
 
   @override
   void dispose() {
     _timerController.dispose();
     super.dispose();
+  }
+
+  Future<void> initialiseVariables() async {
+    final habitQueue = await _repository.getHabitQueue(widget.routine);
+
+    if (!mounted) return;
+
+    setState(() {
+      _habitQueue = habitQueue;
+    });
+
+    if (_habitQueue.isNotEmpty) {
+      startCountdown(durationSeconds: _habitQueue.first.value);
+    }
+  }
+
+  void startCountdown({required int durationSeconds}) {
+    _timerController.stop();
+    _timerController.reset();
+
+    _timerController.duration = Duration(seconds: durationSeconds);
+
+    setState(() {
+      _remainingSeconds = durationSeconds;
+    });
+
+    _timerController.forward();
+  }
+
+  Future<void> _onHabitCompleted() async {
+    if (_habitQueue.isEmpty) return;
+
+    final currentEntry = _habitQueue.first;
+    final date = _repository.getDate();
+
+    _timerController.stop();
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => HabitEntryEdit(currentEntry.key, date)),
+    );
+
+    if (!mounted) return;
+
+    if (_habitQueue.isNotEmpty) {
+      _habitQueue.removeFirst();
+    }
+
+    setState(() {});
+
+    if (_habitQueue.isNotEmpty) {
+      startCountdown(durationSeconds: _habitQueue.first.value);
+    }
   }
 
   @override
@@ -117,23 +135,12 @@ class _RoutineSessionState extends State<RoutineSession>
 
   Widget _buildActiveHabit(BuildContext context, MapEntry<Habit, int> entry) {
     final habit = entry.key;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_timerController.isAnimating) {
-        startCountdown(
-          durationSeconds: entry.value,
-          onFinished: () {
-            _onHabitCompleted();
-          },
-        );
-      }
-    });
 
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Habit name
           Column(
             children: [
               const Text(
@@ -151,8 +158,6 @@ class _RoutineSessionState extends State<RoutineSession>
               ),
             ],
           ),
-
-          // Timer
           Column(
             children: [
               AnimatedBuilder(
@@ -170,7 +175,6 @@ class _RoutineSessionState extends State<RoutineSession>
                           child: CircularProgressIndicator(
                             value: _progressAnimation.value,
                             strokeWidth: 8,
-
                             backgroundColor: Colors.grey.shade300,
                           ),
                         ),
@@ -186,7 +190,6 @@ class _RoutineSessionState extends State<RoutineSession>
                   );
                 },
               ),
-
               const SizedBox(height: 16),
               const Text(
                 'Timer running...',
@@ -194,23 +197,19 @@ class _RoutineSessionState extends State<RoutineSession>
               ),
             ],
           ),
-
-          // Action button
           Column(
             children: [
               SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: () {
-                    _onHabitCompleted();
-                  },
+                  onPressed: _onHabitCompleted,
                   child: const Text('Continue', style: TextStyle(fontSize: 16)),
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                '${_habitQueue.length - 1} habits remaining',
+                '${_habitQueue.isNotEmpty ? _habitQueue.length - 1 : 0} habits remaining',
                 style: const TextStyle(color: Colors.grey),
               ),
             ],

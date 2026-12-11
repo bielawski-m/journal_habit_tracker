@@ -74,7 +74,6 @@ class _ProfileSelectState extends State<ProfileSelect> {
   }
 
   void _onProfileOpened(Profile profile) async {
-    //TODO: test faceID profile open on device where biometrics work
     if (profile.is_private == 1) {
       final faceIDValid = await _repository.faceIDValid(profile);
       if (mounted) {
