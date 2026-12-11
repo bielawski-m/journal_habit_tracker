@@ -51,6 +51,7 @@ class _HabitEntryEditState extends State<HabitEntryEdit> {
     }
 
     if (hasEntryToday) {
+      _hasEntryToday = true;
       saveText = 'Edit Entry';
       _hasEntryToday = true;
 

@@ -19,6 +19,7 @@ class PrivateProfileSelectDialogueRepository {
   ) async {
     final db = await DatabaseService().database;
     final profile_id = profile.profile_id;
+
     final List<Map<String, dynamic>> queryResult = await db.rawQuery(
       '''SELECT profile_authentications.password_hash, profile_authentications.password_salt
     FROM profile_authentications
@@ -26,10 +27,12 @@ class PrivateProfileSelectDialogueRepository {
 ''',
       [profile_id],
     );
+
     final result = queryResult.first;
     final String passwordHash = result['password_hash'];
     final String salt = result['password_salt'];
     final pbkdf2 = PBKDF2_Hash();
+
     final passwordAttemptHash = pbkdf2.pbkdf2Hash(password, salt);
     if (passwordHash == passwordAttemptHash) {
       return true;
